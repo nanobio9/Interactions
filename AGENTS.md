@@ -19,6 +19,7 @@
 - User-visible strings drawn by `app.js` come from the page's `<script id="strings" type="application/json">` block, never from `app.js` itself.
 - New pages get a card on every language version of the home page (`<code>/index.html` at the site root) under the right course heading.
 - Run `python3 -I tools/check_translations.py` from the repository root after any change to a page's languages or structure.
+- Reference material for building a page (drafts from other tools, textbook excerpts) goes in a directory whose name ends in `-ignore`, such as `Reference-ignore/`. `.gitignore` excludes every `*-ignore/` directory, so it is never published; never link to it from a page.
 
 ## Before finishing a web change
 

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dinâmica orbital — Transferência de Hohmann</title>
+<meta name="description" content="Demonstração interativa: uma viagem de ida e volta Terra–Marte em elipses de transferência de Hohmann, com as janelas de lançamento, a estadia em Marte e as quatro queimas do motor.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="pt" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Dinâmica orbital — Transferência de Hohmann</h1>
+  <p class="lede">A transferência de Hohmann é a forma de menor energia de passar entre duas órbitas circulares e coplanares. Uma primeira queima do motor coloca a nave numa elipse tangente à órbita da Terra no periélio e à de Marte no afélio; uma segunda queima, na outra extremidade, ajusta-a à órbita circular de Marte. Cada trecho dura meio período da elipse de transferência, \(T_t=\pi\sqrt{m/k}\,a_t^{3/2}\approx 259\) dias. Esta animação acompanha a viagem de ida e volta Terra–Marte de Thornton e Marion, <i>Classical Dynamics of Particles and Systems</i>, seção 8.8 (exemplo 8.5 e figura 8-11a), incluindo a longa estadia em Marte enquanto os planetas voltam à posição certa para o regresso.</p>
+</header>
+
+<main>
+<section class="lab">
+  <div class="card plane-card">
+    <canvas id="hohmann-plot" class="hohmann-canvas" aria-label="Animação do Sol, da Terra, de Marte e de uma nave fazendo uma viagem de ida e volta de Hohmann entre as órbitas da Terra e de Marte"></canvas>
+    <div class="legend">
+      <span><i class="dot planet-earth"></i>Terra</span>
+      <span><i class="dot planet-mars"></i>Marte</span>
+      <span><i class="sw craft-path"></i>Trajetória da nave</span>
+      <span><i class="sw transfer-orbit"></i>Elipse de transferência</span>
+      <span><i class="sw phase-arc"></i>Ângulo de fase \(\phi=\theta_\text{Mars}-\theta_\text{Earth}\)</span>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="restart">Reiniciar</button>
+        <span id="phase" class="phase-name" aria-live="polite"></span>
+      </div>
+      <div class="ctrl"><label for="day">Dia</label><input id="day" type="range" min="0" max="1559" step="1" value="0"><output id="day-o" for="day"></output></div>
+      <p class="caption">Um segundo de animação equivale a 20 dias. Arraste o controle deslizante para percorrer o ciclo manualmente.</p>
+    </div>
+
+    <div class="card">
+      <h3>Cronologia</h3>
+      <dl class="readout">
+        <dt>Cada trecho de transferência \(T_t\)</dt><dd id="o-tt"></dd>
+        <dt>Estadia em Marte</dt><dd id="o-wait"></dd>
+        <dt>Viagem completa</dt><dd id="o-total"></dd>
+        <dt>Período sinódico</dt><dd id="o-syn"></dd>
+        <dt>Ciclo mostrado (dois períodos sinódicos)</dt><dd id="o-loop"></dd>
+        <dt>\(\phi\) na partida da Terra</dt><dd id="o-phi-out"></dd>
+        <dt>\(\phi\) na partida de Marte</dt><dd id="o-phi-ret"></dd>
+      </dl>
+      <p class="caption">Thornton e Marion arredondam a estadia para 460 dias (978 dias no total); com órbitas circulares de raios 1 UA e 1,524 UA, obtêm-se 454 dias.</p>
+    </div>
+
+    <div class="card">
+      <h3>Queimas do motor</h3>
+      <dl class="readout">
+        <dt data-burn="1">1. Sair da órbita da Terra</dt><dd data-burn="1" id="o-dv1"></dd>
+        <dt data-burn="2">2. Entrar na órbita de Marte</dt><dd data-burn="2" id="o-dv2"></dd>
+        <dt data-burn="3">3. Sair da órbita de Marte</dt><dd data-burn="3" id="o-dv3"></dd>
+        <dt data-burn="4">4. Entrar na órbita da Terra</dt><dd data-burn="4" id="o-dv4"></dd>
+        <dt>Na órbita da Terra \(v_1\to v_{t1}\)</dt><dd id="o-v1"></dd>
+        <dt>Na órbita de Marte \(v_{t2}\to v_2\)</dt><dd id="o-v2"></dd>
+      </dl>
+      <p class="caption">Variações da velocidade heliocêntrica: + acelera a nave, − a desacelera. O regresso inverte as duas queimas da ida.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "sun": "Sol",
+ "earth": "Terra",
+ "mars": "Marte",
+ "play": "Reproduzir",
+ "pause": "Pausar",
+ "dayUnit": "d",
+ "speedUnit": "km/s",
+ "phaseOut": "Transferência de ida",
+ "phaseMars": "Aguardando em Marte",
+ "phaseRet": "Transferência de volta",
+ "phaseEarth": "De volta à Terra",
+ "phaseWindow": "Aproxima-se a próxima janela de lançamento",
+ "windowOut": "Janela de lançamento: Marte à frente da Terra por {phi}°",
+ "windowRet": "Janela de retorno: Marte à frente da Terra por {phi}°",
+ "burn1": "Queima 1 · {dv} km/s · sair da órbita da Terra",
+ "burn2": "Queima 2 · {dv} km/s · entrar na órbita de Marte",
+ "burn3": "Queima 3 · {dv} km/s · sair da órbita de Marte",
+ "burn4": "Queima 4 · {dv} km/s · entrar na órbita da Terra"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

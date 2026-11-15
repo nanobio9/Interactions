@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>軌道動力學——霍曼轉移</title>
+<meta name="description" content="互動示範：沿霍曼轉移橢圓往返地球與火星，包括發射窗口、在火星上的停留，以及四次引擎點火。">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="tw" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>軌道動力學——霍曼轉移</h1>
+  <p class="lede">霍曼轉移是在兩個共面圓軌道之間轉移時最省能量的方法。第一次引擎點火讓太空船進入一個橢圓軌道，它的近日點與地球軌道相切，遠日點與火星軌道相切；在另一端的第二次點火，則讓太空船併入火星的圓軌道。每一段航程都是轉移橢圓的半個週期，\(T_t=\pi\sqrt{m/k}\,a_t^{3/2}\approx 259\) 天。本動畫依照 Thornton 與 Marion 的 <i>Classical Dynamics of Particles and Systems</i> 第 8.8 節（例題 8.5 與圖 8-11a）中的地球—火星往返任務，也呈現太空船在火星上的長時間停留：要等行星回到合適的相對位置，才能返航。</p>
+</header>
+
+<main>
+<section class="lab">
+  <div class="card plane-card">
+    <canvas id="hohmann-plot" class="hohmann-canvas" aria-label="太陽、地球、火星，以及一艘太空船在地球軌道與火星軌道之間進行霍曼往返的動畫"></canvas>
+    <div class="legend">
+      <span><i class="dot planet-earth"></i>地球</span>
+      <span><i class="dot planet-mars"></i>火星</span>
+      <span><i class="sw craft-path"></i>太空船路徑</span>
+      <span><i class="sw transfer-orbit"></i>轉移橢圓</span>
+      <span><i class="sw phase-arc"></i>相位角 \(\phi=\theta_\text{Mars}-\theta_\text{Earth}\)</span>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="restart">重新開始</button>
+        <span id="phase" class="phase-name" aria-live="polite"></span>
+      </div>
+      <div class="ctrl"><label for="day">天數</label><input id="day" type="range" min="0" max="1559" step="1" value="0"><output id="day-o" for="day"></output></div>
+      <p class="caption">動畫中的一秒相當於 20 天。拖動滑桿可以自行逐步檢視整個週期。</p>
+    </div>
+
+    <div class="card">
+      <h3>時程</h3>
+      <dl class="readout">
+        <dt>每段轉移航程 \(T_t\)</dt><dd id="o-tt"></dd>
+        <dt>在火星停留</dt><dd id="o-wait"></dd>
+        <dt>往返全程</dt><dd id="o-total"></dd>
+        <dt>會合週期</dt><dd id="o-syn"></dd>
+        <dt>動畫週期（兩個會合週期）</dt><dd id="o-loop"></dd>
+        <dt>從地球出發時的\(\phi\)</dt><dd id="o-phi-out"></dd>
+        <dt>從火星出發時的\(\phi\)</dt><dd id="o-phi-ret"></dd>
+      </dl>
+      <p class="caption">Thornton 與 Marion 把停留時間取整為 460 天（全程 978 天）；以半徑 1 AU 與 1.524 AU 的圓軌道計算，結果是 454 天。</p>
+    </div>
+
+    <div class="card">
+      <h3>引擎點火</h3>
+      <dl class="readout">
+        <dt data-burn="1">1. 離開地球軌道</dt><dd data-burn="1" id="o-dv1"></dd>
+        <dt data-burn="2">2. 進入火星軌道</dt><dd data-burn="2" id="o-dv2"></dd>
+        <dt data-burn="3">3. 離開火星軌道</dt><dd data-burn="3" id="o-dv3"></dd>
+        <dt data-burn="4">4. 進入地球軌道</dt><dd data-burn="4" id="o-dv4"></dd>
+        <dt>在地球軌道 \(v_1\to v_{t1}\)</dt><dd id="o-v1"></dd>
+        <dt>在火星軌道 \(v_{t2}\to v_2\)</dt><dd id="o-v2"></dd>
+      </dl>
+      <p class="caption">以太陽為參考的速率變化：+ 表示加速，− 表示減速。回程的兩次點火與去程相反。</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "sun": "太陽",
+ "earth": "地球",
+ "mars": "火星",
+ "play": "播放",
+ "pause": "暫停",
+ "dayUnit": "天",
+ "speedUnit": "km/s",
+ "phaseOut": "去程轉移",
+ "phaseMars": "在火星等待",
+ "phaseRet": "回程轉移",
+ "phaseEarth": "已返回地球",
+ "phaseWindow": "下一個發射窗口即將到來",
+ "windowOut": "發射窗口：火星領先地球 {phi}°",
+ "windowRet": "返航窗口：火星領先地球 {phi}°",
+ "burn1": "第 1 次點火 · {dv} km/s · 離開地球軌道",
+ "burn2": "第 2 次點火 · {dv} km/s · 進入火星軌道",
+ "burn3": "第 3 次點火 · {dv} km/s · 離開火星軌道",
+ "burn4": "第 4 次點火 · {dv} km/s · 進入地球軌道"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

@@ -301,6 +301,16 @@ tbody tr:hover td { background: color-mix(in srgb, var(--accent) 18%, transparen
 /* Radial-green-slope page */
 .green-canvas { aspect-ratio: 3 / 2; touch-action: auto; }
 
+/* Hohmann-transfer page */
+.hohmann-canvas { aspect-ratio: 1 / 1; max-height: 82vh; touch-action: auto; }
+.planet-earth { background: var(--b1); }
+.planet-mars { background: var(--chart-c2); }
+.craft-path { background: var(--warn); }
+.transfer-orbit { background: var(--axis); }
+.phase-arc { background: var(--accent); }
+.phase-name { color: var(--accent); }
+.readout .is-active { color: var(--warn); }
+
 @media (max-width: 900px) {
   .lab { grid-template-columns: minmax(0, 1fr); }
   .frame-controls { grid-template-columns: minmax(0, 1fr); }

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Động lực học quỹ đạo — Chuyển quỹ đạo Hohmann</title>
+<meta name="description" content="Minh họa tương tác: chuyến khứ hồi Trái Đất–Sao Hỏa trên các elip chuyển quỹ đạo Hohmann, với các cửa sổ phóng, thời gian lưu lại trên Sao Hỏa và bốn lần đốt động cơ.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="vi" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Động lực học quỹ đạo — Chuyển quỹ đạo Hohmann</h1>
+  <p class="lede">Chuyển quỹ đạo Hohmann là cách tốn ít năng lượng nhất để chuyển giữa hai quỹ đạo tròn đồng phẳng. Lần đốt động cơ thứ nhất đưa tàu vũ trụ vào một elip tiếp xúc với quỹ đạo Trái Đất ở điểm cận nhật và với quỹ đạo Sao Hỏa ở điểm viễn nhật; lần đốt thứ hai ở đầu kia đưa tàu vào quỹ đạo tròn của Sao Hỏa. Mỗi chặng mất nửa chu kỳ của elip chuyển quỹ đạo, \(T_t=\pi\sqrt{m/k}\,a_t^{3/2}\approx 259\) ngày. Hoạt ảnh này theo chuyến khứ hồi Trái Đất–Sao Hỏa trong Thornton và Marion, <i>Classical Dynamics of Particles and Systems</i>, mục 8.8 (ví dụ 8.5 và hình 8-11a), kể cả thời gian dài lưu lại trên Sao Hỏa trong khi các hành tinh trở lại vị trí thích hợp cho chuyến về.</p>
+</header>
+
+<main>
+<section class="lab">
+  <div class="card plane-card">
+    <canvas id="hohmann-plot" class="hohmann-canvas" aria-label="Hoạt ảnh Mặt Trời, Trái Đất, Sao Hỏa và một tàu vũ trụ thực hiện chuyến khứ hồi Hohmann giữa quỹ đạo Trái Đất và quỹ đạo Sao Hỏa"></canvas>
+    <div class="legend">
+      <span><i class="dot planet-earth"></i>Trái Đất</span>
+      <span><i class="dot planet-mars"></i>Sao Hỏa</span>
+      <span><i class="sw craft-path"></i>Đường đi của tàu</span>
+      <span><i class="sw transfer-orbit"></i>Elip chuyển quỹ đạo</span>
+      <span><i class="sw phase-arc"></i>Góc pha \(\phi=\theta_\text{Mars}-\theta_\text{Earth}\)</span>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="restart">Bắt đầu lại</button>
+        <span id="phase" class="phase-name" aria-live="polite"></span>
+      </div>
+      <div class="ctrl"><label for="day">Ngày</label><input id="day" type="range" min="0" max="1559" step="1" value="0"><output id="day-o" for="day"></output></div>
+      <p class="caption">Một giây hoạt ảnh ứng với 20 ngày. Kéo thanh trượt để tự đi qua chu kỳ.</p>
+    </div>
+
+    <div class="card">
+      <h3>Mốc thời gian</h3>
+      <dl class="readout">
+        <dt>Mỗi chặng chuyển quỹ đạo \(T_t\)</dt><dd id="o-tt"></dd>
+        <dt>Lưu lại trên Sao Hỏa</dt><dd id="o-wait"></dd>
+        <dt>Toàn bộ chuyến khứ hồi</dt><dd id="o-total"></dd>
+        <dt>Chu kỳ giao hội</dt><dd id="o-syn"></dd>
+        <dt>Chu kỳ hiển thị (hai chu kỳ giao hội)</dt><dd id="o-loop"></dd>
+        <dt>\(\phi\) khi rời Trái Đất</dt><dd id="o-phi-out"></dd>
+        <dt>\(\phi\) khi rời Sao Hỏa</dt><dd id="o-phi-ret"></dd>
+      </dl>
+      <p class="caption">Thornton và Marion làm tròn thời gian lưu lại thành 460 ngày (tổng cộng 978 ngày); với quỹ đạo tròn bán kính 1 AU và 1,524 AU, kết quả là 454 ngày.</p>
+    </div>
+
+    <div class="card">
+      <h3>Các lần đốt động cơ</h3>
+      <dl class="readout">
+        <dt data-burn="1">1. Rời quỹ đạo Trái Đất</dt><dd data-burn="1" id="o-dv1"></dd>
+        <dt data-burn="2">2. Vào quỹ đạo Sao Hỏa</dt><dd data-burn="2" id="o-dv2"></dd>
+        <dt data-burn="3">3. Rời quỹ đạo Sao Hỏa</dt><dd data-burn="3" id="o-dv3"></dd>
+        <dt data-burn="4">4. Vào quỹ đạo Trái Đất</dt><dd data-burn="4" id="o-dv4"></dd>
+        <dt>Tại quỹ đạo Trái Đất \(v_1\to v_{t1}\)</dt><dd id="o-v1"></dd>
+        <dt>Tại quỹ đạo Sao Hỏa \(v_{t2}\to v_2\)</dt><dd id="o-v2"></dd>
+      </dl>
+      <p class="caption">Thay đổi tốc độ nhật tâm: + làm tàu nhanh lên, − làm tàu chậm lại. Chuyến về đảo ngược hai lần đốt của chuyến đi.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "sun": "Mặt Trời",
+ "earth": "Trái Đất",
+ "mars": "Sao Hỏa",
+ "play": "Phát",
+ "pause": "Tạm dừng",
+ "dayUnit": "ngày",
+ "speedUnit": "km/s",
+ "phaseOut": "Chuyển quỹ đạo lượt đi",
+ "phaseMars": "Chờ trên Sao Hỏa",
+ "phaseRet": "Chuyển quỹ đạo lượt về",
+ "phaseEarth": "Đã về Trái Đất",
+ "phaseWindow": "Sắp đến cửa sổ phóng tiếp theo",
+ "windowOut": "Cửa sổ phóng: Sao Hỏa đi trước Trái Đất {phi}°",
+ "windowRet": "Cửa sổ trở về: Sao Hỏa đi trước Trái Đất {phi}°",
+ "burn1": "Đốt lần 1 · {dv} km/s · rời quỹ đạo Trái Đất",
+ "burn2": "Đốt lần 2 · {dv} km/s · vào quỹ đạo Sao Hỏa",
+ "burn3": "Đốt lần 3 · {dv} km/s · rời quỹ đạo Sao Hỏa",
+ "burn4": "Đốt lần 4 · {dv} km/s · vào quỹ đạo Trái Đất"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

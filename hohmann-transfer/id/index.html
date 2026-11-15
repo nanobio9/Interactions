@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dinamika Orbit — Transfer Hohmann</title>
+<meta name="description" content="Demo interaktif: perjalanan pulang-pergi Bumi–Mars pada elips transfer Hohmann, dengan jendela peluncuran, masa tinggal di Mars, dan empat kali pembakaran mesin.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="id" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Dinamika Orbit — Transfer Hohmann</h1>
+  <p class="lede">Transfer Hohmann adalah cara dengan energi paling kecil untuk berpindah di antara dua orbit lingkaran yang sebidang. Pembakaran mesin pertama menempatkan wahana pada elips yang menyinggung orbit Bumi di perihelion dan orbit Mars di aphelion; pembakaran kedua di ujung yang lain menyesuaikannya dengan orbit lingkaran Mars. Setiap tahap memakan setengah periode elips transfer, \(T_t=\pi\sqrt{m/k}\,a_t^{3/2}\approx 259\) hari. Animasi ini mengikuti perjalanan pulang-pergi Bumi–Mars dari Thornton dan Marion, <i>Classical Dynamics of Particles and Systems</i>, Bagian 8.8 (Contoh 8.5 dan Gambar 8-11a), termasuk masa tinggal yang panjang di Mars sementara planet-planet kembali ke posisi yang tepat untuk perjalanan pulang.</p>
+</header>
+
+<main>
+<section class="lab">
+  <div class="card plane-card">
+    <canvas id="hohmann-plot" class="hohmann-canvas" aria-label="Animasi Matahari, Bumi, Mars, dan wahana antariksa yang melakukan perjalanan pulang-pergi Hohmann antara orbit Bumi dan orbit Mars"></canvas>
+    <div class="legend">
+      <span><i class="dot planet-earth"></i>Bumi</span>
+      <span><i class="dot planet-mars"></i>Mars</span>
+      <span><i class="sw craft-path"></i>Lintasan wahana</span>
+      <span><i class="sw transfer-orbit"></i>Elips transfer</span>
+      <span><i class="sw phase-arc"></i>Sudut fase \(\phi=\theta_\text{Mars}-\theta_\text{Earth}\)</span>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="restart">Mulai ulang</button>
+        <span id="phase" class="phase-name" aria-live="polite"></span>
+      </div>
+      <div class="ctrl"><label for="day">Hari</label><input id="day" type="range" min="0" max="1559" step="1" value="0"><output id="day-o" for="day"></output></div>
+      <p class="caption">Satu detik animasi setara dengan 20 hari. Geser penggeser untuk menelusuri siklus secara manual.</p>
+    </div>
+
+    <div class="card">
+      <h3>Linimasa</h3>
+      <dl class="readout">
+        <dt>Setiap tahap transfer \(T_t\)</dt><dd id="o-tt"></dd>
+        <dt>Tinggal di Mars</dt><dd id="o-wait"></dd>
+        <dt>Seluruh perjalanan</dt><dd id="o-total"></dd>
+        <dt>Periode sinodis</dt><dd id="o-syn"></dd>
+        <dt>Siklus yang ditampilkan (dua periode sinodis)</dt><dd id="o-loop"></dd>
+        <dt>\(\phi\) saat berangkat dari Bumi</dt><dd id="o-phi-out"></dd>
+        <dt>\(\phi\) saat berangkat dari Mars</dt><dd id="o-phi-ret"></dd>
+      </dl>
+      <p class="caption">Thornton dan Marion membulatkan masa tinggal menjadi 460 hari (978 hari seluruhnya); dengan orbit lingkaran berjari-jari 1 SA dan 1,524 SA, hasilnya 454 hari.</p>
+    </div>
+
+    <div class="card">
+      <h3>Pembakaran mesin</h3>
+      <dl class="readout">
+        <dt data-burn="1">1. Meninggalkan orbit Bumi</dt><dd data-burn="1" id="o-dv1"></dd>
+        <dt data-burn="2">2. Memasuki orbit Mars</dt><dd data-burn="2" id="o-dv2"></dd>
+        <dt data-burn="3">3. Meninggalkan orbit Mars</dt><dd data-burn="3" id="o-dv3"></dd>
+        <dt data-burn="4">4. Memasuki orbit Bumi</dt><dd data-burn="4" id="o-dv4"></dd>
+        <dt>Di orbit Bumi \(v_1\to v_{t1}\)</dt><dd id="o-v1"></dd>
+        <dt>Di orbit Mars \(v_{t2}\to v_2\)</dt><dd id="o-v2"></dd>
+      </dl>
+      <p class="caption">Perubahan kelajuan heliosentris: + mempercepat wahana, − memperlambatnya. Perjalanan pulang membalik dua pembakaran perjalanan pergi.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "sun": "Matahari",
+ "earth": "Bumi",
+ "mars": "Mars",
+ "play": "Putar",
+ "pause": "Jeda",
+ "dayUnit": "hari",
+ "speedUnit": "km/s",
+ "phaseOut": "Transfer pergi",
+ "phaseMars": "Menunggu di Mars",
+ "phaseRet": "Transfer pulang",
+ "phaseEarth": "Kembali di Bumi",
+ "phaseWindow": "Jendela peluncuran berikutnya mendekat",
+ "windowOut": "Jendela peluncuran: Mars mendahului Bumi {phi}°",
+ "windowRet": "Jendela pulang: Mars mendahului Bumi {phi}°",
+ "burn1": "Pembakaran 1 · {dv} km/s · meninggalkan orbit Bumi",
+ "burn2": "Pembakaran 2 · {dv} km/s · memasuki orbit Mars",
+ "burn3": "Pembakaran 3 · {dv} km/s · meninggalkan orbit Mars",
+ "burn4": "Pembakaran 4 · {dv} km/s · memasuki orbit Bumi"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

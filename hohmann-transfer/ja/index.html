@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>軌道力学 — ホーマン遷移</title>
+<meta name="description" content="インタラクティブ・デモ：ホーマン遷移楕円による地球–火星の往復。打ち上げウィンドウ、火星での滞在、4 回のエンジン噴射を示す。">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="ja" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>軌道力学 — ホーマン遷移</h1>
+  <p class="lede">ホーマン遷移は、同一平面上の二つの円軌道の間を移るための最小エネルギーの方法である。1 回目のエンジン噴射で宇宙船は、近日点で地球の軌道に、遠日点で火星の軌道に接する楕円に乗る。反対側での 2 回目の噴射で、火星の円軌道に合わせる。各行程には遷移楕円の半周期、\(T_t=\pi\sqrt{m/k}\,a_t^{3/2}\approx 259\) 日かかる。このアニメーションは Thornton と Marion の <i>Classical Dynamics of Particles and Systems</i> 第 8.8 節（例題 8.5 と図 8-11a）にある地球–火星の往復をたどり、惑星が帰還に適した配置に戻るまでの火星での長い滞在も示す。</p>
+</header>
+
+<main>
+<section class="lab">
+  <div class="card plane-card">
+    <canvas id="hohmann-plot" class="hohmann-canvas" aria-label="太陽・地球・火星と、地球と火星の軌道の間をホーマン遷移で往復する宇宙船のアニメーション"></canvas>
+    <div class="legend">
+      <span><i class="dot planet-earth"></i>地球</span>
+      <span><i class="dot planet-mars"></i>火星</span>
+      <span><i class="sw craft-path"></i>宇宙船の経路</span>
+      <span><i class="sw transfer-orbit"></i>遷移楕円</span>
+      <span><i class="sw phase-arc"></i>位相角 \(\phi=\theta_\text{Mars}-\theta_\text{Earth}\)</span>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="restart">最初から</button>
+        <span id="phase" class="phase-name" aria-live="polite"></span>
+      </div>
+      <div class="ctrl"><label for="day">日数</label><input id="day" type="range" min="0" max="1559" step="1" value="0"><output id="day-o" for="day"></output></div>
+      <p class="caption">アニメーションの 1 秒は 20 日に相当します。スライダーを動かすと、周期を手動でたどれます。</p>
+    </div>
+
+    <div class="card">
+      <h3>タイムライン</h3>
+      <dl class="readout">
+        <dt>各遷移行程 \(T_t\)</dt><dd id="o-tt"></dd>
+        <dt>火星での滞在</dt><dd id="o-wait"></dd>
+        <dt>往復全体</dt><dd id="o-total"></dd>
+        <dt>会合周期</dt><dd id="o-syn"></dd>
+        <dt>表示周期（会合周期の 2 倍）</dt><dd id="o-loop"></dd>
+        <dt>地球出発時の\(\phi\)</dt><dd id="o-phi-out"></dd>
+        <dt>火星出発時の\(\phi\)</dt><dd id="o-phi-ret"></dd>
+      </dl>
+      <p class="caption">Thornton と Marion は滞在を 460 日（全体で 978 日）に丸めているが、半径 1 AU と 1.524 AU の円軌道で計算すると 454 日になる。</p>
+    </div>
+
+    <div class="card">
+      <h3>エンジン噴射</h3>
+      <dl class="readout">
+        <dt data-burn="1">1. 地球軌道を離れる</dt><dd data-burn="1" id="o-dv1"></dd>
+        <dt data-burn="2">2. 火星軌道に入る</dt><dd data-burn="2" id="o-dv2"></dd>
+        <dt data-burn="3">3. 火星軌道を離れる</dt><dd data-burn="3" id="o-dv3"></dd>
+        <dt data-burn="4">4. 地球軌道に入る</dt><dd data-burn="4" id="o-dv4"></dd>
+        <dt>地球軌道で \(v_1\to v_{t1}\)</dt><dd id="o-v1"></dd>
+        <dt>火星軌道で \(v_{t2}\to v_2\)</dt><dd id="o-v2"></dd>
+      </dl>
+      <p class="caption">太陽中心系での速さの変化：+ は加速、− は減速。帰路では往路の 2 回の噴射が逆になる。</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "sun": "太陽",
+ "earth": "地球",
+ "mars": "火星",
+ "play": "再生",
+ "pause": "一時停止",
+ "dayUnit": "日",
+ "speedUnit": "km/s",
+ "phaseOut": "往路の遷移",
+ "phaseMars": "火星で待機",
+ "phaseRet": "復路の遷移",
+ "phaseEarth": "地球に帰還",
+ "phaseWindow": "次の打ち上げウィンドウが近づいている",
+ "windowOut": "打ち上げウィンドウ：火星が地球より {phi}° 先行",
+ "windowRet": "帰還ウィンドウ：火星が地球より {phi}° 先行",
+ "burn1": "噴射 1 · {dv} km/s · 地球軌道を離れる",
+ "burn2": "噴射 2 · {dv} km/s · 火星軌道に入る",
+ "burn3": "噴射 3 · {dv} km/s · 火星軌道を離れる",
+ "burn4": "噴射 4 · {dv} km/s · 地球軌道に入る"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

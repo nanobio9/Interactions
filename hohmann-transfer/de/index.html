@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bahndynamik — Hohmann-Transfer</title>
+<meta name="description" content="Interaktive Demo: ein Hin- und Rückflug Erde–Mars auf Hohmann-Transferellipsen, mit den Startfenstern, dem Aufenthalt auf dem Mars und den vier Triebwerkszündungen.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="de" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Bahndynamik — Hohmann-Transfer</h1>
+  <p class="lede">Der Hohmann-Transfer ist der energetisch günstigste Weg zwischen zwei kreisförmigen, in einer Ebene liegenden Bahnen. Eine erste Triebwerkszündung bringt die Raumsonde auf eine Ellipse, die im Perihel die Erdbahn und im Aphel die Marsbahn berührt; eine zweite Zündung am anderen Ende passt sie an die Kreisbahn des Mars an. Jede Teilstrecke dauert eine halbe Periode der Transferellipse, \(T_t=\pi\sqrt{m/k}\,a_t^{3/2}\approx 259\) Tage. Die Animation folgt dem Hin- und Rückflug Erde–Mars aus Thornton und Marion, <i>Classical Dynamics of Particles and Systems</i>, Abschnitt 8.8 (Beispiel 8.5 und Abbildung 8-11a), einschließlich des langen Aufenthalts auf dem Mars, bis die Planeten wieder richtig für den Rückflug stehen.</p>
+</header>
+
+<main>
+<section class="lab">
+  <div class="card plane-card">
+    <canvas id="hohmann-plot" class="hohmann-canvas" aria-label="Animation von Sonne, Erde, Mars und einer Raumsonde auf einem Hohmann-Hin- und Rückflug zwischen Erd- und Marsbahn"></canvas>
+    <div class="legend">
+      <span><i class="dot planet-earth"></i>Erde</span>
+      <span><i class="dot planet-mars"></i>Mars</span>
+      <span><i class="sw craft-path"></i>Bahn der Raumsonde</span>
+      <span><i class="sw transfer-orbit"></i>Transferellipse</span>
+      <span><i class="sw phase-arc"></i>Phasenwinkel \(\phi=\theta_\text{Mars}-\theta_\text{Earth}\)</span>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="restart">Neustart</button>
+        <span id="phase" class="phase-name" aria-live="polite"></span>
+      </div>
+      <div class="ctrl"><label for="day">Tag</label><input id="day" type="range" min="0" max="1559" step="1" value="0"><output id="day-o" for="day"></output></div>
+      <p class="caption">Eine Sekunde Animation entspricht 20 Tagen. Mit dem Schieberegler lässt sich der Zyklus von Hand durchlaufen.</p>
+    </div>
+
+    <div class="card">
+      <h3>Zeitplan</h3>
+      <dl class="readout">
+        <dt>Jede Transferstrecke \(T_t\)</dt><dd id="o-tt"></dd>
+        <dt>Aufenthalt auf dem Mars</dt><dd id="o-wait"></dd>
+        <dt>Gesamte Reise</dt><dd id="o-total"></dd>
+        <dt>Synodische Periode</dt><dd id="o-syn"></dd>
+        <dt>Gezeigter Zyklus (zwei synodische Perioden)</dt><dd id="o-loop"></dd>
+        <dt>\(\phi\) beim Start von der Erde</dt><dd id="o-phi-out"></dd>
+        <dt>\(\phi\) beim Start vom Mars</dt><dd id="o-phi-ret"></dd>
+      </dl>
+      <p class="caption">Thornton und Marion runden den Aufenthalt auf 460 Tage (978 Tage insgesamt); mit Kreisbahnen der Radien 1 AE und 1,524 AE ergeben sich 454 Tage.</p>
+    </div>
+
+    <div class="card">
+      <h3>Triebwerkszündungen</h3>
+      <dl class="readout">
+        <dt data-burn="1">1. Erdbahn verlassen</dt><dd data-burn="1" id="o-dv1"></dd>
+        <dt data-burn="2">2. In die Marsbahn einschwenken</dt><dd data-burn="2" id="o-dv2"></dd>
+        <dt data-burn="3">3. Marsbahn verlassen</dt><dd data-burn="3" id="o-dv3"></dd>
+        <dt data-burn="4">4. In die Erdbahn einschwenken</dt><dd data-burn="4" id="o-dv4"></dd>
+        <dt>Auf der Erdbahn \(v_1\to v_{t1}\)</dt><dd id="o-v1"></dd>
+        <dt>Auf der Marsbahn \(v_{t2}\to v_2\)</dt><dd id="o-v2"></dd>
+      </dl>
+      <p class="caption">Änderungen der heliozentrischen Geschwindigkeit: + beschleunigt die Sonde, − bremst sie. Der Rückflug kehrt die beiden Zündungen des Hinflugs um.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "sun": "Sonne",
+ "earth": "Erde",
+ "mars": "Mars",
+ "play": "Abspielen",
+ "pause": "Pause",
+ "dayUnit": "d",
+ "speedUnit": "km/s",
+ "phaseOut": "Hinflug",
+ "phaseMars": "Wartezeit auf dem Mars",
+ "phaseRet": "Rückflug",
+ "phaseEarth": "Zurück auf der Erde",
+ "phaseWindow": "Nächstes Startfenster naht",
+ "windowOut": "Startfenster: Mars läuft der Erde um {phi}° voraus",
+ "windowRet": "Rückflugfenster: Mars läuft der Erde um {phi}° voraus",
+ "burn1": "Zündung 1 · {dv} km/s · Erdbahn verlassen",
+ "burn2": "Zündung 2 · {dv} km/s · in die Marsbahn einschwenken",
+ "burn3": "Zündung 3 · {dv} km/s · Marsbahn verlassen",
+ "burn4": "Zündung 4 · {dv} km/s · in die Erdbahn einschwenken"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

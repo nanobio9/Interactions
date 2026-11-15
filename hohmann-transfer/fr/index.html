@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamique orbitale — Transfert de Hohmann</title>
+<meta name="description" content="Démonstration interactive : un aller-retour Terre–Mars sur des ellipses de transfert de Hohmann, avec les fenêtres de lancement, le séjour sur Mars et les quatre allumages du moteur.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="fr" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Dynamique orbitale — Transfert de Hohmann</h1>
+  <p class="lede">Le transfert de Hohmann est la manière la plus économe en énergie de passer d’une orbite circulaire à une autre, dans le même plan. Un premier allumage du moteur place le vaisseau sur une ellipse tangente à l’orbite terrestre au périhélie et à l’orbite de Mars à l’aphélie ; un second allumage, à l’autre extrémité, l’amène sur l’orbite circulaire de Mars. Chaque trajet dure une demi-période de l’ellipse de transfert, \(T_t=\pi\sqrt{m/k}\,a_t^{3/2}\approx 259\) jours. Cette animation suit l’aller-retour Terre–Mars de Thornton et Marion, <i>Classical Dynamics of Particles and Systems</i>, section 8.8 (exemple 8.5 et figure 8-11a), y compris le long séjour sur Mars pendant lequel les planètes reviennent dans la bonne configuration pour le retour.</p>
+</header>
+
+<main>
+<section class="lab">
+  <div class="card plane-card">
+    <canvas id="hohmann-plot" class="hohmann-canvas" aria-label="Animation du Soleil, de la Terre, de Mars et d’un vaisseau effectuant un aller-retour de Hohmann entre les orbites de la Terre et de Mars"></canvas>
+    <div class="legend">
+      <span><i class="dot planet-earth"></i>Terre</span>
+      <span><i class="dot planet-mars"></i>Mars</span>
+      <span><i class="sw craft-path"></i>Trajectoire du vaisseau</span>
+      <span><i class="sw transfer-orbit"></i>Ellipse de transfert</span>
+      <span><i class="sw phase-arc"></i>Angle de phase \(\phi=\theta_\text{Mars}-\theta_\text{Earth}\)</span>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="restart">Recommencer</button>
+        <span id="phase" class="phase-name" aria-live="polite"></span>
+      </div>
+      <div class="ctrl"><label for="day">Jour</label><input id="day" type="range" min="0" max="1559" step="1" value="0"><output id="day-o" for="day"></output></div>
+      <p class="caption">Une seconde d’animation correspond à 20 jours. Faites glisser le curseur pour parcourir le cycle à la main.</p>
+    </div>
+
+    <div class="card">
+      <h3>Chronologie</h3>
+      <dl class="readout">
+        <dt>Chaque trajet de transfert \(T_t\)</dt><dd id="o-tt"></dd>
+        <dt>Séjour sur Mars</dt><dd id="o-wait"></dd>
+        <dt>Aller-retour complet</dt><dd id="o-total"></dd>
+        <dt>Période synodique</dt><dd id="o-syn"></dd>
+        <dt>Cycle affiché (deux périodes synodiques)</dt><dd id="o-loop"></dd>
+        <dt>\(\phi\) au départ de la Terre</dt><dd id="o-phi-out"></dd>
+        <dt>\(\phi\) au départ de Mars</dt><dd id="o-phi-ret"></dd>
+      </dl>
+      <p class="caption">Thornton et Marion arrondissent le séjour à 460 jours (978 jours au total) ; avec des orbites circulaires de rayons 1 UA et 1,524 UA, on obtient 454 jours.</p>
+    </div>
+
+    <div class="card">
+      <h3>Allumages du moteur</h3>
+      <dl class="readout">
+        <dt data-burn="1">1. Quitter l’orbite terrestre</dt><dd data-burn="1" id="o-dv1"></dd>
+        <dt data-burn="2">2. Entrer sur l’orbite de Mars</dt><dd data-burn="2" id="o-dv2"></dd>
+        <dt data-burn="3">3. Quitter l’orbite de Mars</dt><dd data-burn="3" id="o-dv3"></dd>
+        <dt data-burn="4">4. Entrer sur l’orbite terrestre</dt><dd data-burn="4" id="o-dv4"></dd>
+        <dt>Sur l’orbite terrestre \(v_1\to v_{t1}\)</dt><dd id="o-v1"></dd>
+        <dt>Sur l’orbite de Mars \(v_{t2}\to v_2\)</dt><dd id="o-v2"></dd>
+      </dl>
+      <p class="caption">Variations de vitesse héliocentrique : + accélère le vaisseau, − le ralentit. Le retour inverse les deux allumages de l’aller.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "sun": "Soleil",
+ "earth": "Terre",
+ "mars": "Mars",
+ "play": "Lecture",
+ "pause": "Pause",
+ "dayUnit": "j",
+ "speedUnit": "km/s",
+ "phaseOut": "Transfert aller",
+ "phaseMars": "Attente sur Mars",
+ "phaseRet": "Transfert retour",
+ "phaseEarth": "De retour sur Terre",
+ "phaseWindow": "Prochaine fenêtre de lancement en approche",
+ "windowOut": "Fenêtre de lancement : Mars précède la Terre de {phi}°",
+ "windowRet": "Fenêtre de retour : Mars précède la Terre de {phi}°",
+ "burn1": "Allumage 1 · {dv} km/s · quitter l’orbite terrestre",
+ "burn2": "Allumage 2 · {dv} km/s · entrer sur l’orbite de Mars",
+ "burn3": "Allumage 3 · {dv} km/s · quitter l’orbite de Mars",
+ "burn4": "Allumage 4 · {dv} km/s · entrer sur l’orbite terrestre"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

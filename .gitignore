@@ -3,3 +3,6 @@ temp/
 
 # macOS Finder metadata
 .DS_Store
+
+# Reference material for building pages; never published
+*-ignore/

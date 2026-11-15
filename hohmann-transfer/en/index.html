@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbital Dynamics — Hohmann Transfer</title>
+<meta name="description" content="Interactive demo: an Earth–Mars round trip on Hohmann transfer ellipses, with the launch windows, the stay on Mars, and the four engine burns.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="en">
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Orbital Dynamics — Hohmann Transfer</h1>
+  <p class="lede">A Hohmann transfer is the minimum-energy way to move between two circular, coplanar orbits. One engine burn puts the spacecraft on an ellipse that touches Earth’s orbit at perihelion and Mars’ orbit at aphelion; a second burn at the far end matches Mars’ circular orbit. Each leg takes half a period of the transfer ellipse, \(T_t=\pi\sqrt{m/k}\,a_t^{3/2}\approx 259\) days. This animation follows the Earth–Mars round trip of Thornton and Marion, <i>Classical Dynamics of Particles and Systems</i>, Section 8.8 (Example 8.5 and Figure 8-11a), including the long stay on Mars while the planets move back into position for the return.</p>
+</header>
+
+<main>
+<section class="lab">
+  <div class="card plane-card">
+    <canvas id="hohmann-plot" class="hohmann-canvas" aria-label="Animation of the Sun, Earth, Mars and a spacecraft making a Hohmann round trip between the orbits of Earth and Mars"></canvas>
+    <div class="legend">
+      <span><i class="dot planet-earth"></i>Earth</span>
+      <span><i class="dot planet-mars"></i>Mars</span>
+      <span><i class="sw craft-path"></i>Spacecraft path</span>
+      <span><i class="sw transfer-orbit"></i>Transfer ellipse</span>
+      <span><i class="sw phase-arc"></i>Phase angle \(\phi=\theta_\text{Mars}-\theta_\text{Earth}\)</span>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="restart">Restart</button>
+        <span id="phase" class="phase-name" aria-live="polite"></span>
+      </div>
+      <div class="ctrl"><label for="day">Day</label><input id="day" type="range" min="0" max="1559" step="1" value="0"><output id="day-o" for="day"></output></div>
+      <p class="caption">One second of animation is 20 days. Drag the slider to step through the cycle by hand.</p>
+    </div>
+
+    <div class="card">
+      <h3>Timeline</h3>
+      <dl class="readout">
+        <dt>Each transfer leg \(T_t\)</dt><dd id="o-tt"></dd>
+        <dt>Stay on Mars</dt><dd id="o-wait"></dd>
+        <dt>Whole round trip</dt><dd id="o-total"></dd>
+        <dt>Synodic period</dt><dd id="o-syn"></dd>
+        <dt>Cycle shown (two synodic periods)</dt><dd id="o-loop"></dd>
+        <dt>\(\phi\) at launch from Earth</dt><dd id="o-phi-out"></dd>
+        <dt>\(\phi\) at launch from Mars</dt><dd id="o-phi-ret"></dd>
+      </dl>
+      <p class="caption">Thornton and Marion round the stay to 460 days (978 days in all); with circular orbits of radii 1 AU and 1.524 AU it comes out to 454 days.</p>
+    </div>
+
+    <div class="card">
+      <h3>Engine burns</h3>
+      <dl class="readout">
+        <dt data-burn="1">1. Leave Earth’s orbit</dt><dd data-burn="1" id="o-dv1"></dd>
+        <dt data-burn="2">2. Enter Mars’ orbit</dt><dd data-burn="2" id="o-dv2"></dd>
+        <dt data-burn="3">3. Leave Mars’ orbit</dt><dd data-burn="3" id="o-dv3"></dd>
+        <dt data-burn="4">4. Enter Earth’s orbit</dt><dd data-burn="4" id="o-dv4"></dd>
+        <dt>At Earth’s orbit \(v_1\to v_{t1}\)</dt><dd id="o-v1"></dd>
+        <dt>At Mars’ orbit \(v_{t2}\to v_2\)</dt><dd id="o-v2"></dd>
+      </dl>
+      <p class="caption">Heliocentric speed changes: + speeds the spacecraft up, − slows it down. The return trip reverses the two outbound burns.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "sun": "Sun",
+ "earth": "Earth",
+ "mars": "Mars",
+ "play": "Play",
+ "pause": "Pause",
+ "dayUnit": "d",
+ "speedUnit": "km/s",
+ "phaseOut": "Outbound transfer",
+ "phaseMars": "Waiting on Mars",
+ "phaseRet": "Return transfer",
+ "phaseEarth": "Back on Earth",
+ "phaseWindow": "Next launch window approaching",
+ "windowOut": "Launch window: Mars leads Earth by {phi}°",
+ "windowRet": "Return window: Mars leads Earth by {phi}°",
+ "burn1": "Burn 1 · {dv} km/s · leave Earth’s orbit",
+ "burn2": "Burn 2 · {dv} km/s · enter Mars’ orbit",
+ "burn3": "Burn 3 · {dv} km/s · leave Mars’ orbit",
+ "burn4": "Burn 4 · {dv} km/s · enter Earth’s orbit"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

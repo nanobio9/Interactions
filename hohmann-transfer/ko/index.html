@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>궤도 역학 — 호만 전이</title>
+<meta name="description" content="인터랙티브 데모: 호만 전이 타원을 따라 지구와 화성을 왕복하는 비행. 발사 기회, 화성 체류, 네 번의 엔진 분사를 보여 준다.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="ko" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>궤도 역학 — 호만 전이</h1>
+  <p class="lede">호만 전이는 같은 평면에 있는 두 원궤도 사이를 옮겨 가는, 에너지가 가장 적게 드는 방법이다. 첫 번째 엔진 분사로 우주선은 근일점에서 지구 궤도에, 원일점에서 화성 궤도에 접하는 타원에 오른다. 반대편 끝에서의 두 번째 분사로 화성의 원궤도에 맞춘다. 각 구간에는 전이 타원 주기의 절반인 \(T_t=\pi\sqrt{m/k}\,a_t^{3/2}\approx 259\)일이 걸린다. 이 애니메이션은 Thornton과 Marion의 <i>Classical Dynamics of Particles and Systems</i> 8.8절(예제 8.5와 그림 8-11a)에 나오는 지구–화성 왕복 여정을 따라가며, 행성들이 귀환에 알맞은 위치로 돌아올 때까지 화성에 오래 머무는 과정도 보여 준다.</p>
+</header>
+
+<main>
+<section class="lab">
+  <div class="card plane-card">
+    <canvas id="hohmann-plot" class="hohmann-canvas" aria-label="태양, 지구, 화성과, 지구와 화성 궤도 사이를 호만 전이로 왕복하는 우주선의 애니메이션"></canvas>
+    <div class="legend">
+      <span><i class="dot planet-earth"></i>지구</span>
+      <span><i class="dot planet-mars"></i>화성</span>
+      <span><i class="sw craft-path"></i>우주선 경로</span>
+      <span><i class="sw transfer-orbit"></i>전이 타원</span>
+      <span><i class="sw phase-arc"></i>위상각 \(\phi=\theta_\text{Mars}-\theta_\text{Earth}\)</span>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="restart">처음부터</button>
+        <span id="phase" class="phase-name" aria-live="polite"></span>
+      </div>
+      <div class="ctrl"><label for="day">일</label><input id="day" type="range" min="0" max="1559" step="1" value="0"><output id="day-o" for="day"></output></div>
+      <p class="caption">애니메이션 1초는 20일에 해당합니다. 슬라이더를 끌면 주기를 직접 따라가 볼 수 있습니다.</p>
+    </div>
+
+    <div class="card">
+      <h3>일정</h3>
+      <dl class="readout">
+        <dt>각 전이 구간 \(T_t\)</dt><dd id="o-tt"></dd>
+        <dt>화성 체류</dt><dd id="o-wait"></dd>
+        <dt>왕복 전체</dt><dd id="o-total"></dd>
+        <dt>회합 주기</dt><dd id="o-syn"></dd>
+        <dt>표시 주기(회합 주기의 2배)</dt><dd id="o-loop"></dd>
+        <dt>지구 출발 시 \(\phi\)</dt><dd id="o-phi-out"></dd>
+        <dt>화성 출발 시 \(\phi\)</dt><dd id="o-phi-ret"></dd>
+      </dl>
+      <p class="caption">Thornton과 Marion은 체류 기간을 460일(전체 978일)로 어림하지만, 반지름 1 AU와 1.524 AU의 원궤도로 계산하면 454일이 된다.</p>
+    </div>
+
+    <div class="card">
+      <h3>엔진 분사</h3>
+      <dl class="readout">
+        <dt data-burn="1">1. 지구 궤도 이탈</dt><dd data-burn="1" id="o-dv1"></dd>
+        <dt data-burn="2">2. 화성 궤도 진입</dt><dd data-burn="2" id="o-dv2"></dd>
+        <dt data-burn="3">3. 화성 궤도 이탈</dt><dd data-burn="3" id="o-dv3"></dd>
+        <dt data-burn="4">4. 지구 궤도 진입</dt><dd data-burn="4" id="o-dv4"></dd>
+        <dt>지구 궤도에서 \(v_1\to v_{t1}\)</dt><dd id="o-v1"></dd>
+        <dt>화성 궤도에서 \(v_{t2}\to v_2\)</dt><dd id="o-v2"></dd>
+      </dl>
+      <p class="caption">태양 중심 속력의 변화: +는 가속, −는 감속이다. 귀환할 때는 출발할 때의 두 분사를 거꾸로 한다.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "sun": "태양",
+ "earth": "지구",
+ "mars": "화성",
+ "play": "재생",
+ "pause": "일시 정지",
+ "dayUnit": "일",
+ "speedUnit": "km/s",
+ "phaseOut": "출발 전이",
+ "phaseMars": "화성에서 대기",
+ "phaseRet": "귀환 전이",
+ "phaseEarth": "지구로 귀환",
+ "phaseWindow": "다음 발사 기회가 다가옴",
+ "windowOut": "발사 기회: 화성이 지구보다 {phi}° 앞섬",
+ "windowRet": "귀환 기회: 화성이 지구보다 {phi}° 앞섬",
+ "burn1": "분사 1 · {dv} km/s · 지구 궤도 이탈",
+ "burn2": "분사 2 · {dv} km/s · 화성 궤도 진입",
+ "burn3": "분사 3 · {dv} km/s · 화성 궤도 이탈",
+ "burn4": "분사 4 · {dv} km/s · 지구 궤도 진입"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>
