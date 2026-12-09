@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Độ lệch về phía đông của vật rơi — Hai hệ quy chiếu, một đáp số</title>
+<meta name="description" content="Minh họa tương tác: một vật thả từ đỉnh tháp rơi xuống lệch về phía đông so với dây dọi. Nhìn từ không gian, mômen động lượng khiến vật vượt lên trước tháp; nhìn trên Trái Đất, lực Coriolis đẩy vật về phía đông.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="vi" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Độ lệch về phía đông của vật rơi — Hai hệ quy chiếu, một đáp số</h1>
+  <p class="lede">Một hòn đá được thả không vận tốc đầu từ đỉnh một ngọn tháp không rơi đúng vào chân dây dọi: nó chạm đất hơi lệch về phía đông. Thornton và Marion tính độ lệch này hai lần trong mục 10.4 của <i>Classical Dynamics of Particles and Systems</i>: trên Trái Đất đang quay với lực Coriolis (ví dụ 10.3), và từ một hệ quy chiếu quán tính như một quỹ đạo trong trường lực xuyên tâm (ví dụ 10.4). Cả hai đều cho phương trình 10.35, \(d = \tfrac13\,\omega\cos\lambda\,\sqrt{8h^3/g}\). Trên Trái Đất thực, hiệu ứng này rất nhỏ (1,55 cm khi rơi từ độ cao 100 m ở vĩ độ 45°), nên hoạt ảnh dùng một hành tinh được phóng đại, quay nhanh hơn, cùng một ngọn tháp cao bằng một phần đáng kể bán kính hành tinh.</p>
+</header>
+
+<main>
+<section class="twin">
+  <div class="card frame-card">
+    <canvas id="inertial-canvas" class="square-canvas" aria-label="Hệ quy chiếu quán tính nhìn từ phía trên Bắc Cực: ngọn tháp quay cùng Trái Đất và vật rơi vượt lên trước nó"></canvas>
+    <div class="legend">
+      <span><i class="sw puck-path"></i>Quỹ đạo của vật</span>
+      <span><i class="sw tower-mark"></i>Ngọn tháp và đường nối nó với tâm</span>
+      <span><i class="sw radius-line"></i>Đường nối tâm với vật</span>
+    </div>
+  </div>
+  <div class="card frame-card">
+    <canvas id="rot-canvas" class="square-canvas" aria-label="Hệ quy chiếu quay gắn với Trái Đất: ngọn tháp đứng yên và vật rơi bị lực Coriolis đẩy về phía đông"></canvas>
+    <div class="legend">
+      <span><i class="sw force-grav"></i>Trọng lực</span>
+      <span><i class="sw force-cf"></i>Ly tâm</span>
+      <span><i class="sw force-cor"></i>Coriolis</span>
+      <span><i class="sw ink-trace"></i>Ba cách hình dung trong bảng</span>
+    </div>
+  </div>
+</section>
+
+<section class="twin-controls">
+  <div class="card">
+    <div class="row">
+      <button type="button" class="btn" id="play"></button>
+      <button type="button" class="btn" id="restart">Bắt đầu lại</button>
+      <label class="chk"><input type="checkbox" id="arrows" checked>Mũi tên lực</label>
+    </div>
+    <div class="ctrl"><label for="time">Tiến trình rơi</label><input id="time" type="range" min="0" max="1000" step="1" value="0"><output id="time-o" for="time"></output></div>
+    <div class="ctrl"><label for="h">Độ cao tháp \(h/R\)</label><input id="h" type="range" min="0.02" max="0.4" step="0.01" value="0.15"><output id="h-o" for="h"></output></div>
+    <div class="ctrl"><label for="s">Tốc độ quay \(\omega\sqrt{R/g_0}\)</label><input id="s" type="range" min="0.02" max="0.5" step="0.002" value="0.4"><output id="s-o" for="s"></output></div>
+    <p class="caption">Tốc độ quay bằng <span id="o-s-earth"></span> lần của Trái Đất (\(\omega\sqrt{R/g_0} = 0.0588\) đối với Trái Đất). Hình vẽ ở xích đạo, nhìn từ phía trên Bắc Cực: Trái Đất quay ngược chiều kim đồng hồ, nên phía đông nằm bên trái. Mỗi lần rơi được phát trong ba giây.</p>
+  </div>
+
+  <div class="card">
+    <h3>Số đo</h3>
+    <dl class="readout">
+      <dt>Thời gian rơi \(T\) (đơn vị \(\sqrt{R/g_0}\))</dt><dd id="o-T"></dd>
+      <dt>Góc Trái Đất quay được trong lúc rơi, \(\omega T\)</dt><dd id="o-wT"></dd>
+      <dt>Độ lệch \(d/h\), quỹ đạo chính xác</dt><dd id="o-d"></dd>
+      <dt>“Đỉnh tháp chuyển động nhanh hơn”: \(\omega T\)</dt><dd id="o-1"></dd>
+      <dt>“Cùng tốc độ ngang”: \(\tfrac13\omega T\)</dt><dd id="o-13"></dd>
+      <dt>Mômen động lượng: \(\tfrac23\omega T\)</dt><dd id="o-23"></dd>
+      <dt>Phương trình 10.35, \(d/h\)</dt><dd id="o-35"></dd>
+    </dl>
+    <p class="caption">Mọi giá trị đều là \(d/h\), tức độ lệch tính theo tỉ lệ với độ cao. Ba cách hình dung dùng thời gian rơi chính xác \(T\); phương trình 10.35 dùng \(T = \sqrt{2h/g}\) với \(g\) hiệu dụng không đổi.</p>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Trên Trái Đất: lực Coriolis</h3>
+    <p>Trong hệ quy chiếu gắn với Trái Đất, phương trình 10.34 khi không có lực nào khác cho \(\mathbf a_r = \mathbf g - 2\boldsymbol\omega\times\mathbf v_r\). Gia tốc \(\mathbf g\) hiệu dụng đã bao gồm cả hai phần ly tâm, do chuyển động quay của gốc tọa độ và của các trục (phương trình 10.33). Vật rơi chuyển động thẳng xuống với \(\dot z = -gt\), và gia tốc Coriolis do vận tốc hướng xuống này gây ra hướng về phía đông:</p>
+    \[\ddot y = 2\omega g t\cos\lambda, \qquad y = \tfrac13\,\omega g t^3\cos\lambda .\]
+    <p>Lực đẩy tăng theo tốc độ rơi, nên độ lệch tăng theo \(t^3\). Với \(T = \sqrt{2h/g}\), đây chính là phương trình 10.35. Trong hình bên phải, mũi tên lực ly tâm được vẽ tách riêng khỏi trọng lực: ở xích đạo nó hướng thẳng lên, nên chỉ làm yếu trọng lực và giữ dây dọi thẳng đứng.</p>
+  </div>
+
+  <div class="step">
+    <h3>2. Nhìn từ không gian: mômen động lượng</h3>
+    <p>Tại thời điểm được thả, vật chuyển động cùng với đỉnh tháp, nên có cùng vận tốc góc \(\omega\) với Trái Đất. Trọng lực hướng về tâm Trái Đất và không gây mômen lực đối với trục quay, nên mômen động lượng \(m\rho^2\dot\varphi\) được bảo toàn, trong đó \(\rho\) là khoảng cách đến trục. Khi vật rơi, \(\rho\) giảm nên \(\dot\varphi\) tăng: giống như vận động viên trượt băng nghệ thuật thu tay vào, vật bắt đầu quay nhanh hơn Trái Đất và vượt lên trước ngọn tháp. Với \(\rho \propto R + h - \tfrac12 g t^2\),</p>
+    \[\dot\varphi \approx \omega\left(1 + \frac{g t^2}{R}\right), \qquad \Delta\varphi = \frac{\omega g T^3}{3R} .\]
+    <p>Trên mặt đất, góc dôi ra này ứng với một cung \(R\cos\lambda\,\Delta\varphi = \tfrac13\,\omega g T^3\cos\lambda\), cùng một kết quả. Trong hình bên trái, hãy quan sát đường nối tới vật quay vượt lên trước đường nối tới ngọn tháp.</p>
+  </div>
+
+  <div class="step">
+    <h3>3. Vì sao là hai phần ba: hai cách hình dung sai đầy cám dỗ</h3>
+    <p>Viết đáp số dưới dạng \(d = \tfrac23\,h\,\omega T\cos\lambda\) gợi ý so sánh với hai lập luận nhanh, được đánh dấu trên mặt đất trong hình bên phải:</p>
+    <div class="table-wrap">
+      <table class="static-table">
+        <thead>
+          <tr><th>Cách hình dung</th><th>Đại lượng được giữ không đổi</th><th>Độ lệch</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Đỉnh tháp chuyển động nhanh hơn</td><td>Tốc độ dôi ra \(\omega h\cos\lambda\), trong suốt thời gian \(T\)</td><td>\(1\times h\omega T\cos\lambda\)</td></tr>
+          <tr><td>Cùng tốc độ ngang</td><td>Tốc độ \(\rho\dot\varphi\) vuông góc với bán kính</td><td>\(\tfrac13\times h\omega T\cos\lambda\)</td></tr>
+          <tr><td>Mômen động lượng</td><td>\(\rho^2\dot\varphi\)</td><td>\(\tfrac23\times h\omega T\cos\lambda\)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Cách hình dung thứ nhất quên rằng vật khởi đầu với vận tốc góc của Trái Đất và chỉ dần vượt lên trước ngọn tháp trong lúc rơi; cách thứ hai giữ không đổi sai đại lượng. Chỉ có mômen động lượng được bảo toàn mới cho hệ số \(\tfrac23\) của phép tính Coriolis.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. Về hành tinh được phóng đại</h3>
+    <p>Hoạt ảnh theo quỹ đạo chính xác dưới trọng lực \(g_0 R^2/r^2\), được tính bằng phương pháp số. Khi \(h/R\) và \(\omega T\) nhỏ, độ lệch chính xác, ước lượng theo mômen động lượng và phương trình 10.35 trùng nhau. Với tháp cao và quay nhanh, trọng lực yếu đi theo độ cao và thời gian rơi dài hơn \(\sqrt{2h/g}\), nên phương trình 10.35 cho kết quả quá nhỏ, trong khi \(\tfrac23\omega T\) với thời gian rơi thực vẫn sát với kết quả chính xác.</p>
+  </div>
+
+  <div class="step">
+    <h3>5. Trên Trái Đất thực</h3>
+    <div class="ctrl"><label for="real-h">Độ cao \(h\)</label><input id="real-h" type="range" min="1" max="500" step="1" value="100"><output id="real-h-o" for="real-h"></output></div>
+    <div class="ctrl"><label for="lat">Vĩ độ \(\lambda\)</label><input id="lat" type="range" min="0" max="90" step="0.1" value="45"><output id="lat-o" for="lat"></output></div>
+    <dl class="readout">
+      <dt>Thời gian rơi \(\sqrt{2h/g}\)</dt><dd id="o-real-T"></dd>
+      <dt>Độ lệch về phía đông (phương trình 10.35)</dt><dd id="o-real-d"></dd>
+    </dl>
+    <div class="presets">
+      <button type="button" data-real="100,45">Ví dụ 10.3: 100 m ở 45°</button>
+      <button type="button" data-real="188,50.9">Reich (1831): giếng mỏ 188 m ở 50.9° vĩ Bắc</button>
+      <button type="button" data-real="27,42">Bài tập 10-22: tháp đúc đạn chì 27 m ở 42° vĩ Bắc</button>
+    </div>
+    <p class="caption">Reich thả các viên bi xuống một giếng mỏ ở Freiberg và đo được độ lệch trung bình 28 mm, nhỏ hơn giá trị phương trình 10.35 dự đoán; Thornton và Marion cho rằng sự chênh lệch này là do lực cản của không khí.</p>
+  </div>
+
+  <p class="source">Thornton, S. T. và Marion, J. B., <i>Classical Dynamics of Particles and Systems</i>, ấn bản lần thứ 5, mục 10.4, ví dụ 10.3 và 10.4, phương trình 10.33–10.35 và bài tập 10-22.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Phát",
+ "pause": "Tạm dừng",
+ "inertialTitle": "Hệ quy chiếu quán tính (nhìn từ phía trên Bắc Cực)",
+ "rotTitle": "Hệ quy chiếu quay (trên Trái Đất)",
+ "east": "Đông",
+ "toCentre": "về tâm Trái Đất",
+ "released": "điểm thả",
+ "plumb": "tháp = dây dọi"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

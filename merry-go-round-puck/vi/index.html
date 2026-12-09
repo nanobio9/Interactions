@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puck trên đu quay — Lực ly tâm và lực Coriolis</title>
+<meta name="description" content="Minh họa tương tác: một puck không ma sát được đẩy trượt qua một đu quay đang quay, nhìn từ mặt đất (một đường thẳng) và từ trên đu quay (bị lực ly tâm và lực Coriolis làm cong).">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="vi" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Puck trên đu quay — Lực ly tâm và lực Coriolis</h1>
+  <p class="lede">Một sinh viên đứng trên đu quay đang quay với \(\omega\) không đổi đẩy một puck khúc côn cầu trượt trên mặt đu quay nhẵn, không ma sát. Nhìn từ mặt đất, không có gì đẩy puck sang ngang, nên nó trượt theo một đường thẳng. Nhìn từ trên đu quay, cũng puck ấy đi theo một quỹ đạo cong, và người sinh viên cần đến hai lực quán tính để giải thích: lực ly tâm và lực Coriolis. Trang này theo ví dụ 10.2 và hình 10-4 trong Thornton và Marion, <i>Classical Dynamics of Particles and Systems</i>, mục 10.3, với các đơn vị của sách: bán kính \(R = 1\) m và \(\omega = 1\) rad/s, ngược chiều kim đồng hồ.</p>
+</header>
+
+<main>
+<section class="twin">
+  <div class="card frame-card">
+    <canvas id="fixed-canvas" class="square-canvas" aria-label="Hệ quy chiếu cố định: đu quay quay còn puck trượt theo đường thẳng"></canvas>
+    <div class="legend">
+      <span><i class="sw puck-path"></i>Quỹ đạo của puck</span>
+      <span><i class="sw ink-trace"></i>Vết mực puck để lại trên mặt đu quay</span>
+      <span><i class="dot launch-point"></i>Điểm xuất phát (quay cùng đu quay)</span>
+    </div>
+  </div>
+  <div class="card frame-card">
+    <canvas id="rot-canvas" class="square-canvas" aria-label="Hệ quy chiếu quay: đu quay đứng yên còn puck đi theo quỹ đạo cong, với lực ly tâm và lực Coriolis được vẽ trên nó"></canvas>
+    <div class="legend">
+      <span><i class="sw force-cf"></i>Ly tâm \(\omega^2\mathbf r\)</span>
+      <span><i class="sw force-cor"></i>Coriolis \(-2\boldsymbol\omega\times\mathbf v_r\)</span>
+      <span><i class="sw force-net"></i>Tổng \(\mathbf a_r\)</span>
+      <span><i class="sw velocity-arrow"></i>Vận tốc</span>
+    </div>
+  </div>
+</section>
+
+<section class="twin-controls">
+  <div class="card">
+    <div class="row">
+      <button type="button" class="btn" id="play"></button>
+      <button type="button" class="btn" id="restart">Bắt đầu lại</button>
+    </div>
+    <div class="ctrl"><label for="time">Thời gian \(t\) (s)</label><input id="time" type="range" min="0" max="1" step="0.01" value="0"><output id="time-o" for="time"></output></div>
+    <div class="ctrl"><label for="v0">Tốc độ ban đầu \(v_0\) (m/s)</label><input id="v0" type="range" min="0" max="2" step="0.001" value="0.8"><output id="v0-o" for="v0"></output></div>
+    <div class="ctrl"><label for="dir">Hướng (tính từ trục \(x\))</label><input id="dir" type="range" min="0" max="359" step="1" value="90"><output id="dir-o" for="dir"></output></div>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="ink" checked>Vết mực</label>
+      <label class="chk"><input type="checkbox" id="arrows" checked>Mũi tên</label>
+    </div>
+    <p class="caption">Puck luôn xuất phát tại \((x, y) = (-0.5R, 0)\); tốc độ và hướng ban đầu được đo trên đu quay. Một giây hoạt ảnh ứng với một giây chuyển động. Hãy chọn một trường hợp của hình 10-4 trong bảng bên dưới.</p>
+  </div>
+
+  <div class="card">
+    <h3>Số đo</h3>
+    <dl class="readout">
+      <dt>Thời gian</dt><dd id="o-t"></dd>
+      <dt>Tốc độ trong hệ quy chiếu cố định \(|\mathbf v_f|\)</dt><dd id="o-vf"></dd>
+      <dt>Thời gian đến khi trượt ra khỏi mép \(T\)</dt><dd id="o-T"></dd>
+      <dt>Ly tâm \(\omega^2 r\)</dt><dd id="o-acf"></dd>
+      <dt>Coriolis \(2\omega v_r\)</dt><dd id="o-acor"></dd>
+      <dt>Coriolis ÷ ly tâm</dt><dd id="o-ratio"></dd>
+      <dt>Tổng \(|\mathbf a_r|\)</dt><dd id="o-anet"></dd>
+    </dl>
+    <p class="caption">Các gia tốc được đo trên đu quay; nhân với khối lượng \(m\) để được các lực.</p>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Chỉ còn lại hai lực quán tính</h3>
+    <p>Trong một hệ quy chiếu có gốc chuyển động có gia tốc và các trục quay, lực hiệu dụng cho bởi phương trình 10.25:</p>
+    \[\mathbf F_\text{eff} = \mathbf F - m\ddot{\mathbf R}_f - m\dot{\boldsymbol\omega}\times\mathbf r - m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) - 2m\boldsymbol\omega\times\mathbf v_r .\]
+    <p>Trên đu quay, ba số hạng đầu triệt tiêu: mặt đu quay không ma sát và trọng lực được phản lực pháp tuyến cân bằng, nên \(\mathbf F = 0\) trong mặt phẳng; gốc tọa độ nằm ở tâm cố định, nên \(\ddot{\mathbf R}_f = 0\); và \(\omega\) không đổi, nên \(\dot{\boldsymbol\omega} = 0\). Phần còn lại là phương trình 10.26, gồm lực ly tâm và lực Coriolis, không có gì khác:</p>
+    \[\mathbf F_\text{eff} = -m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) - 2m\boldsymbol\omega\times\mathbf v_r .\]
+  </div>
+
+  <div class="step">
+    <h3>2. Nhìn từ mặt đất: một đường thẳng</h3>
+    <p>Không có lực thực nào tác dụng trong mặt phẳng, nên puck chuyển động với vận tốc không đổi trong hệ quy chiếu cố định. Lúc bắt đầu, hai hệ quy chiếu có chung các trục, và phương trình 10.17 (với \(\mathbf V = 0\)) cho vận tốc đó:</p>
+    \[\mathbf v_f = \mathbf v_r + \boldsymbol\omega\times\mathbf r .\]
+    <p>Do đó puck trượt ra khỏi mép khi đường thẳng \(\mathbf r_0 + \mathbf v_f t\) chạm tới vành, điều này cho thời gian \(T\) dưới dạng biểu thức tường minh. Hãy bật vết mực: quỹ đạo cong nhìn thấy trên đu quay chính là đường mà puck sẽ vẽ lên mặt đĩa đang quay khi nó trượt thẳng qua. Nhấp vào một hàng để nạp trường hợp đó.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Trường hợp</th><th>\(v_0\) (m/s)</th><th>Hướng</th><th>\(|\mathbf v_f|\) (m/s)</th><th>\(T\) tính được (s)</th><th>\(T\) trong sách (s)</th></tr>
+        </thead>
+        <tbody>
+          <tr data-preset="a" tabindex="0" role="button"><td>Hình 10-4a</td><td>1.5</td><td>90°</td><td>1.000</td><td>0.87</td><td>0.86</td></tr>
+          <tr data-preset="b" tabindex="0" role="button"><td>Hình 10-4b</td><td>0.8</td><td>90°</td><td>0.300</td><td>2.89</td><td>2.9</td></tr>
+          <tr data-preset="c" tabindex="0" role="button"><td>Hình 10-4c</td><td>0.45</td><td>90°</td><td>0.050</td><td>17.32</td><td>17.3</td></tr>
+          <tr data-preset="d" tabindex="0" role="button"><td>Hình 10-4d</td><td>0.328</td><td>90°</td><td>0.172</td><td>5.04</td><td>5.0</td></tr>
+          <tr data-preset="e" tabindex="0" role="button"><td>Hình 10-4e</td><td>0.47</td><td>45°</td><td>0.372</td><td>3.82</td><td>3.83</td></tr>
+          <tr data-preset="f" tabindex="0" role="button"><td>Hình 10-4f</td><td>0.283</td><td>45°</td><td>0.361</td><td>3.29</td><td>3.3</td></tr>
+          <tr data-preset="p4" tabindex="0" role="button"><td>Bài tập 10-4</td><td>0.5</td><td>90°</td><td>0</td><td>∞</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3>3. Bài tập 10-4: cần cả hai lực</h3>
+    <p>Với \(v_0 = 0.5\) m/s theo hướng \(+y\), ta có \(\mathbf v_r = -\boldsymbol\omega\times\mathbf r\), nên \(\mathbf v_f = 0\): puck đứng yên so với mặt đất và không bao giờ rời khỏi đu quay. Trên đu quay, nó chuyển động tròn theo chiều kim đồng hồ với bán kính \(0.5R\). Không lực quán tính nào, nếu đứng riêng, có thể giải thích chuyển động tròn đó:</p>
+    \[-m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) = +m\omega^2\mathbf r, \qquad -2m\boldsymbol\omega\times\mathbf v_r = 2m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) = -2m\omega^2\mathbf r .\]
+    <p>Lực ly tâm đẩy ra ngoài; lực Coriolis kéo vào trong và mạnh gấp đôi. Tổng của chúng, \(-m\omega^2\mathbf r\), đúng bằng lực hướng tâm mà chuyển động tròn đòi hỏi. Các số đo cho thấy tỉ số luôn bằng 2.</p>
+  </div>
+
+  <p class="source">Thornton, S. T. và Marion, J. B., <i>Classical Dynamics of Particles and Systems</i>, ấn bản lần thứ 5, mục 10.3, ví dụ 10.2, hình 10-4 và bài tập 10-4.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Phát",
+ "pause": "Tạm dừng",
+ "fixedTitle": "Hệ quy chiếu cố định (mặt đất)",
+ "rotTitle": "Hệ quy chiếu quay (đu quay)",
+ "never": "không bao giờ (đứng yên so với mặt đất)"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

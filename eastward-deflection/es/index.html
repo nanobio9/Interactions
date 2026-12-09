@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desviación hacia el este de un cuerpo en caída — dos sistemas, una respuesta</title>
+<meta name="description" content="Demostración interactiva: un cuerpo soltado desde una torre cae al este de la plomada. Visto desde el espacio, el momento angular hace que adelante a la torre; visto desde la Tierra, la fuerza de Coriolis lo empuja hacia el este.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="es" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Desviación hacia el este de un cuerpo en caída — dos sistemas, una respuesta</h1>
+  <p class="lede">Una piedra soltada desde el reposo en lo alto de una torre no cae al pie de la plomada: cae ligeramente al este. Thornton y Marion deducen la desviación dos veces en la sección 10.4 de <i>Classical Dynamics of Particles and Systems</i>: sobre la Tierra en rotación, con la fuerza de Coriolis (ejemplo 10.3), y desde un sistema inercial, como una órbita bajo una fuerza central (ejemplo 10.4). Ambas dan la ecuación 10.35, \(d = \tfrac13\,\omega\cos\lambda\,\sqrt{8h^3/g}\). En la Tierra real el efecto es diminuto (1.55 cm para una caída de 100 m a 45° de latitud), así que la animación usa un planeta exagerado que gira más rápido y una torre que es una fracción apreciable del radio del planeta.</p>
+</header>
+
+<main>
+<section class="twin">
+  <div class="card frame-card">
+    <canvas id="inertial-canvas" class="square-canvas" aria-label="Sistema inercial visto desde encima del Polo Norte: la torre gira con la Tierra y el cuerpo que cae se adelanta a ella"></canvas>
+    <div class="legend">
+      <span><i class="sw puck-path"></i>Trayectoria del cuerpo</span>
+      <span><i class="sw tower-mark"></i>Torre y su línea al centro</span>
+      <span><i class="sw radius-line"></i>Línea del centro al cuerpo</span>
+    </div>
+  </div>
+  <div class="card frame-card">
+    <canvas id="rot-canvas" class="square-canvas" aria-label="Sistema en rotación sobre la Tierra: la torre está quieta y la fuerza de Coriolis empuja hacia el este al cuerpo que cae"></canvas>
+    <div class="legend">
+      <span><i class="sw force-grav"></i>Gravedad</span>
+      <span><i class="sw force-cf"></i>Centrífuga</span>
+      <span><i class="sw force-cor"></i>Coriolis</span>
+      <span><i class="sw ink-trace"></i>Las tres imágenes de la tabla</span>
+    </div>
+  </div>
+</section>
+
+<section class="twin-controls">
+  <div class="card">
+    <div class="row">
+      <button type="button" class="btn" id="play"></button>
+      <button type="button" class="btn" id="restart">Reiniciar</button>
+      <label class="chk"><input type="checkbox" id="arrows" checked>Flechas de fuerza</label>
+    </div>
+    <div class="ctrl"><label for="time">Avance de la caída</label><input id="time" type="range" min="0" max="1000" step="1" value="0"><output id="time-o" for="time"></output></div>
+    <div class="ctrl"><label for="h">Altura de la torre \(h/R\)</label><input id="h" type="range" min="0.02" max="0.4" step="0.01" value="0.15"><output id="h-o" for="h"></output></div>
+    <div class="ctrl"><label for="s">Rotación \(\omega\sqrt{R/g_0}\)</label><input id="s" type="range" min="0.02" max="0.5" step="0.002" value="0.4"><output id="s-o" for="s"></output></div>
+    <p class="caption">La rotación es <span id="o-s-earth"></span> veces la de la Tierra (\(\omega\sqrt{R/g_0} = 0.0588\) para la Tierra). El dibujo está en el ecuador, visto desde encima del Polo Norte: la Tierra gira en sentido antihorario, así que el este queda a la izquierda. Cada caída dura tres segundos.</p>
+  </div>
+
+  <div class="card">
+    <h3>Lecturas</h3>
+    <dl class="readout">
+      <dt>Tiempo de caída \(T\) (en unidades de \(\sqrt{R/g_0}\))</dt><dd id="o-T"></dd>
+      <dt>Giro de la Tierra durante la caída, \(\omega T\)</dt><dd id="o-wT"></dd>
+      <dt>Desviación \(d/h\), órbita exacta</dt><dd id="o-d"></dd>
+      <dt>«La cima se mueve más rápido»: \(\omega T\)</dt><dd id="o-1"></dd>
+      <dt>«Misma velocidad lateral»: \(\tfrac13\omega T\)</dt><dd id="o-13"></dd>
+      <dt>Momento angular: \(\tfrac23\omega T\)</dt><dd id="o-23"></dd>
+      <dt>Ecuación 10.35, \(d/h\)</dt><dd id="o-35"></dd>
+    </dl>
+    <p class="caption">Todos los valores son \(d/h\), la desviación como fracción de la altura. Las tres imágenes usan el tiempo de caída exacto \(T\); la ecuación 10.35 usa \(T = \sqrt{2h/g}\) con una \(g\) efectiva constante.</p>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Sobre la Tierra: la fuerza de Coriolis</h3>
+    <p>En un sistema fijo a la Tierra, la ecuación 10.34 sin ninguna otra fuerza da \(\mathbf a_r = \mathbf g - 2\boldsymbol\omega\times\mathbf v_r\). La \(\mathbf g\) efectiva ya contiene los dos términos centrífugos, debidos a la rotación del origen y de los ejes (ecuación 10.33). Un cuerpo que cae se mueve verticalmente hacia abajo con \(\dot z = -gt\), y la aceleración de Coriolis que produce esta velocidad descendente apunta al este:</p>
+    \[\ddot y = 2\omega g t\cos\lambda, \qquad y = \tfrac13\,\omega g t^3\cos\lambda .\]
+    <p>El empuje crece con la velocidad de caída, de modo que la desviación crece como \(t^3\). Con \(T = \sqrt{2h/g}\) se obtiene la ecuación 10.35. En la imagen de la derecha, la flecha centrífuga se dibuja aparte de la gravedad: en el ecuador apunta verticalmente hacia arriba, así que solo debilita la gravedad y deja la plomada vertical.</p>
+  </div>
+
+  <div class="step">
+    <h3>2. Desde el espacio: el momento angular</h3>
+    <p>En el instante en que se suelta, el cuerpo se mueve con la cima de la torre, así que tiene la misma velocidad angular \(\omega\) que la Tierra. La gravedad apunta al centro de la Tierra y no ejerce momento de fuerza respecto al eje, de modo que se conserva el momento angular \(m\rho^2\dot\varphi\), donde \(\rho\) es la distancia al eje. Al caer el cuerpo, \(\rho\) disminuye y \(\dot\varphi\) aumenta: como una patinadora que recoge los brazos, el cuerpo empieza a girar más rápido que la Tierra y se adelanta a la torre. Con \(\rho \propto R + h - \tfrac12 g t^2\),</p>
+    \[\dot\varphi \approx \omega\left(1 + \frac{g t^2}{R}\right), \qquad \Delta\varphi = \frac{\omega g T^3}{3R} .\]
+    <p>Sobre el suelo, este ángulo adicional es un arco \(R\cos\lambda\,\Delta\varphi = \tfrac13\,\omega g T^3\cos\lambda\), el mismo resultado. En la imagen de la izquierda, observe cómo la línea hacia el cuerpo gira por delante de la línea hacia la torre.</p>
+  </div>
+
+  <div class="step">
+    <h3>3. Por qué dos tercios: dos imágenes erróneas tentadoras</h3>
+    <p>Escribir la respuesta como \(d = \tfrac23\,h\,\omega T\cos\lambda\) invita a compararla con dos argumentos rápidos, marcados sobre el suelo en la imagen de la derecha:</p>
+    <div class="table-wrap">
+      <table class="static-table">
+        <thead>
+          <tr><th>Imagen</th><th>Qué mantiene fijo</th><th>Desviación</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>La cima de la torre se mueve más rápido</td><td>La velocidad adicional \(\omega h\cos\lambda\), durante todo el tiempo \(T\)</td><td>\(1\times h\omega T\cos\lambda\)</td></tr>
+          <tr><td>Misma velocidad lateral</td><td>La velocidad \(\rho\dot\varphi\) perpendicular al radio</td><td>\(\tfrac13\times h\omega T\cos\lambda\)</td></tr>
+          <tr><td>Momento angular</td><td>\(\rho^2\dot\varphi\)</td><td>\(\tfrac23\times h\omega T\cos\lambda\)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>La primera imagen olvida que el cuerpo parte con la velocidad angular de la Tierra y solo le gana terreno a la torre a medida que cae; la segunda conserva la magnitud equivocada. Solo el momento angular conservado da el factor \(\tfrac23\) del cálculo con la fuerza de Coriolis.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. Sobre el planeta exagerado</h3>
+    <p>La animación sigue la órbita exacta bajo una gravedad \(g_0 R^2/r^2\), calculada numéricamente. Cuando \(h/R\) y \(\omega T\) son pequeños, la desviación exacta, la estimación por momento angular y la ecuación 10.35 coinciden. Con una torre alta y una rotación rápida, la gravedad se debilita con la altura y la caída dura más que \(\sqrt{2h/g}\), así que la ecuación 10.35 se queda corta, mientras que \(\tfrac23\omega T\) con el tiempo de caída real sigue siendo muy próxima.</p>
+  </div>
+
+  <div class="step">
+    <h3>5. En la Tierra real</h3>
+    <div class="ctrl"><label for="real-h">Altura \(h\)</label><input id="real-h" type="range" min="1" max="500" step="1" value="100"><output id="real-h-o" for="real-h"></output></div>
+    <div class="ctrl"><label for="lat">Latitud \(\lambda\)</label><input id="lat" type="range" min="0" max="90" step="0.1" value="45"><output id="lat-o" for="lat"></output></div>
+    <dl class="readout">
+      <dt>Tiempo de caída \(\sqrt{2h/g}\)</dt><dd id="o-real-T"></dd>
+      <dt>Desviación hacia el este (ecuación 10.35)</dt><dd id="o-real-d"></dd>
+    </dl>
+    <div class="presets">
+      <button type="button" data-real="100,45">Ejemplo 10.3: 100 m a 45°</button>
+      <button type="button" data-real="188,50.9">Reich (1831): pozo de mina de 188 m a 50.9°N</button>
+      <button type="button" data-real="27,42">Problema 10-22: torre de perdigones de 27 m a 42°N</button>
+    </div>
+    <p class="caption">Reich dejó caer perdigones por un pozo de mina en Freiberg y midió una desviación media de 28 mm, menor que la que predice la ecuación 10.35; Thornton y Marion atribuyen la diferencia a la resistencia del aire.</p>
+  </div>
+
+  <p class="source">Thornton, S. T. y Marion, J. B., <i>Classical Dynamics of Particles and Systems</i>, 5.ª ed., sección 10.4, ejemplos 10.3 y 10.4, ecuaciones 10.33–10.35 y problema 10-22.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Reproducir",
+ "pause": "Pausa",
+ "inertialTitle": "Sistema inercial (visto desde encima del Polo Norte)",
+ "rotTitle": "Sistema en rotación (sobre la Tierra)",
+ "east": "Este",
+ "toCentre": "hacia el centro de la Tierra",
+ "released": "suelta",
+ "plumb": "torre = plomada"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

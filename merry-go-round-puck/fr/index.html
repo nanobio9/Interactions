@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un palet sur un manège — forces centrifuge et de Coriolis</title>
+<meta name="description" content="Démonstration interactive : un palet sans frottement lancé sur un manège en rotation, vu depuis le sol (une ligne droite) et depuis le manège (une trajectoire courbée par les forces centrifuge et de Coriolis).">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="fr" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Un palet sur un manège — forces centrifuge et de Coriolis</h1>
+  <p class="lede">Un étudiant assis sur un manège tournant à vitesse angulaire constante \(\omega\) pousse un palet de hockey sur sa surface lisse et sans frottement. Vu depuis le sol, rien ne pousse le palet latéralement : il glisse en ligne droite. Vu depuis le manège, le même palet suit une trajectoire courbe, et l’étudiant a besoin de deux forces fictives pour l’expliquer : la force centrifuge et la force de Coriolis. Cette page suit l’exemple 10.2 et la figure 10-4 de Thornton et Marion, <i>Classical Dynamics of Particles and Systems</i>, section 10.3, avec les unités du livre : rayon \(R = 1\) m et \(\omega = 1\) rad/s, dans le sens trigonométrique.</p>
+</header>
+
+<main>
+<section class="twin">
+  <div class="card frame-card">
+    <canvas id="fixed-canvas" class="square-canvas" aria-label="Référentiel fixe : le manège tourne et le palet glisse en ligne droite"></canvas>
+    <div class="legend">
+      <span><i class="sw puck-path"></i>Trajectoire du palet</span>
+      <span><i class="sw ink-trace"></i>Trace que le palet laisserait à l’encre sur le disque</span>
+      <span><i class="dot launch-point"></i>Point de lancement (entraîné par le disque)</span>
+    </div>
+  </div>
+  <div class="card frame-card">
+    <canvas id="rot-canvas" class="square-canvas" aria-label="Référentiel tournant : le manège est au repos et le palet suit une trajectoire courbe, sur laquelle sont dessinées les forces centrifuge et de Coriolis"></canvas>
+    <div class="legend">
+      <span><i class="sw force-cf"></i>Centrifuge \(\omega^2\mathbf r\)</span>
+      <span><i class="sw force-cor"></i>Coriolis \(-2\boldsymbol\omega\times\mathbf v_r\)</span>
+      <span><i class="sw force-net"></i>Somme \(\mathbf a_r\)</span>
+      <span><i class="sw velocity-arrow"></i>Vitesse</span>
+    </div>
+  </div>
+</section>
+
+<section class="twin-controls">
+  <div class="card">
+    <div class="row">
+      <button type="button" class="btn" id="play"></button>
+      <button type="button" class="btn" id="restart">Recommencer</button>
+    </div>
+    <div class="ctrl"><label for="time">Temps \(t\) (s)</label><input id="time" type="range" min="0" max="1" step="0.01" value="0"><output id="time-o" for="time"></output></div>
+    <div class="ctrl"><label for="v0">Vitesse initiale \(v_0\) (m/s)</label><input id="v0" type="range" min="0" max="2" step="0.001" value="0.8"><output id="v0-o" for="v0"></output></div>
+    <div class="ctrl"><label for="dir">Direction (depuis l’axe \(x\))</label><input id="dir" type="range" min="0" max="359" step="1" value="90"><output id="dir-o" for="dir"></output></div>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="ink" checked>Trace d’encre</label>
+      <label class="chk"><input type="checkbox" id="arrows" checked>Flèches</label>
+    </div>
+    <p class="caption">Le palet part toujours de \((x, y) = (-0.5R, 0)\) ; la vitesse initiale et la direction sont mesurées sur le manège. Une seconde d’animation correspond à une seconde du mouvement. Choisissez un cas de la figure 10-4 dans le tableau ci-dessous.</p>
+  </div>
+
+  <div class="card">
+    <h3>Mesures</h3>
+    <dl class="readout">
+      <dt>Temps</dt><dd id="o-t"></dd>
+      <dt>Vitesse dans le référentiel fixe \(|\mathbf v_f|\)</dt><dd id="o-vf"></dd>
+      <dt>Temps avant de quitter le manège \(T\)</dt><dd id="o-T"></dd>
+      <dt>Centrifuge \(\omega^2 r\)</dt><dd id="o-acf"></dd>
+      <dt>Coriolis \(2\omega v_r\)</dt><dd id="o-acor"></dd>
+      <dt>Coriolis ÷ centrifuge</dt><dd id="o-ratio"></dd>
+      <dt>Somme \(|\mathbf a_r|\)</dt><dd id="o-anet"></dd>
+    </dl>
+    <p class="caption">Accélérations vues depuis le manège ; multipliez par la masse \(m\) pour obtenir les forces.</p>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Seules deux forces fictives subsistent</h3>
+    <p>Dans un référentiel dont l’origine est accélérée et dont les axes tournent, la force effective est donnée par l’équation 10.25 :</p>
+    \[\mathbf F_\text{eff} = \mathbf F - m\ddot{\mathbf R}_f - m\dot{\boldsymbol\omega}\times\mathbf r - m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) - 2m\boldsymbol\omega\times\mathbf v_r .\]
+    <p>Sur le manège, les trois premiers termes s’annulent : la surface est sans frottement et la pesanteur est compensée par la réaction normale, donc \(\mathbf F = 0\) dans le plan ; l’origine est au centre fixe, donc \(\ddot{\mathbf R}_f = 0\) ; et \(\omega\) est constante, donc \(\dot{\boldsymbol\omega} = 0\). Il reste l’équation 10.26, la force centrifuge et la force de Coriolis, et rien d’autre :</p>
+    \[\mathbf F_\text{eff} = -m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) - 2m\boldsymbol\omega\times\mathbf v_r .\]
+  </div>
+
+  <div class="step">
+    <h3>2. Depuis le sol : une ligne droite</h3>
+    <p>Aucune force réelle n’agit dans le plan, donc le palet se déplace à vitesse constante dans le référentiel fixe. Au départ, les deux référentiels ont les mêmes axes, et l’équation 10.17 (avec \(\mathbf V = 0\)) donne cette vitesse :</p>
+    \[\mathbf v_f = \mathbf v_r + \boldsymbol\omega\times\mathbf r .\]
+    <p>Le palet quitte donc le manège lorsque la droite \(\mathbf r_0 + \mathbf v_f t\) atteint le bord, ce qui donne le temps \(T\) sous forme analytique. Activez la trace d’encre : la trajectoire courbe vue sur le manège est exactement la ligne que le palet tracerait sur le disque en rotation en le traversant en ligne droite. Cliquez sur une ligne du tableau pour charger le cas correspondant.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Cas</th><th>\(v_0\) (m/s)</th><th>Direction</th><th>\(|\mathbf v_f|\) (m/s)</th><th>\(T\) calculé (s)</th><th>\(T\) dans le livre (s)</th></tr>
+        </thead>
+        <tbody>
+          <tr data-preset="a" tabindex="0" role="button"><td>Figure 10-4a</td><td>1.5</td><td>90°</td><td>1.000</td><td>0.87</td><td>0.86</td></tr>
+          <tr data-preset="b" tabindex="0" role="button"><td>Figure 10-4b</td><td>0.8</td><td>90°</td><td>0.300</td><td>2.89</td><td>2.9</td></tr>
+          <tr data-preset="c" tabindex="0" role="button"><td>Figure 10-4c</td><td>0.45</td><td>90°</td><td>0.050</td><td>17.32</td><td>17.3</td></tr>
+          <tr data-preset="d" tabindex="0" role="button"><td>Figure 10-4d</td><td>0.328</td><td>90°</td><td>0.172</td><td>5.04</td><td>5.0</td></tr>
+          <tr data-preset="e" tabindex="0" role="button"><td>Figure 10-4e</td><td>0.47</td><td>45°</td><td>0.372</td><td>3.82</td><td>3.83</td></tr>
+          <tr data-preset="f" tabindex="0" role="button"><td>Figure 10-4f</td><td>0.283</td><td>45°</td><td>0.361</td><td>3.29</td><td>3.3</td></tr>
+          <tr data-preset="p4" tabindex="0" role="button"><td>Problème 10-4</td><td>0.5</td><td>90°</td><td>0</td><td>∞</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3>3. Problème 10-4 : les deux forces sont nécessaires</h3>
+    <p>Avec \(v_0 = 0.5\) m/s dans la direction \(+y\), on a \(\mathbf v_r = -\boldsymbol\omega\times\mathbf r\), donc \(\mathbf v_f = 0\) : le palet est immobile par rapport au sol et ne quitte jamais le manège. Sur le manège, il décrit un cercle de rayon \(0.5R\) dans le sens horaire. Aucune des deux forces fictives ne peut à elle seule expliquer ce cercle :</p>
+    \[-m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) = +m\omega^2\mathbf r, \qquad -2m\boldsymbol\omega\times\mathbf v_r = 2m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) = -2m\omega^2\mathbf r .\]
+    <p>La force centrifuge pousse vers l’extérieur ; la force de Coriolis tire vers l’intérieur et elle est deux fois plus intense. Leur somme, \(-m\omega^2\mathbf r\), est exactement la force centripète qu’exige le mouvement circulaire. Les mesures affichent un rapport de 2 tout au long du mouvement.</p>
+  </div>
+
+  <p class="source">Thornton, S. T. et Marion, J. B., <i>Classical Dynamics of Particles and Systems</i>, 5e éd., section 10.3, exemple 10.2, figure 10-4 et problème 10-4.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Lecture",
+ "pause": "Pause",
+ "fixedTitle": "Référentiel fixe (le sol)",
+ "rotTitle": "Référentiel tournant (le manège)",
+ "never": "jamais (au repos par rapport au sol)"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

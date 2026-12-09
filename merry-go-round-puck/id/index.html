@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keping Hoki di Atas Komidi Putar — Gaya Sentrifugal dan Gaya Coriolis</title>
+<meta name="description" content="Demo interaktif: sebuah keping hoki tanpa gesekan didorong melintasi komidi putar yang berputar, dilihat dari tanah (garis lurus) dan dari atas komidi putar (dibelokkan oleh gaya sentrifugal dan gaya Coriolis).">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="id" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Keping Hoki di Atas Komidi Putar — Gaya Sentrifugal dan Gaya Coriolis</h1>
+  <p class="lede">Seorang mahasiswa di atas komidi putar yang berputar dengan \(\omega\) konstan mendorong sebuah keping hoki (puck) melintasi permukaannya yang licin tanpa gesekan. Dilihat dari tanah, tidak ada yang mendorong keping ke samping, sehingga keping meluncur pada garis lurus. Dilihat dari komidi putar, keping yang sama menempuh lintasan melengkung, dan sang mahasiswa memerlukan dua gaya fiktif untuk menjelaskannya: gaya sentrifugal dan gaya Coriolis. Halaman ini mengikuti Contoh 10.2 dan Gambar 10-4 dari Thornton dan Marion, <i>Classical Dynamics of Particles and Systems</i>, Bagian 10.3, dengan satuan yang dipakai buku tersebut: jari-jari \(R = 1\) m dan \(\omega = 1\) rad/s, berlawanan arah jarum jam.</p>
+</header>
+
+<main>
+<section class="twin">
+  <div class="card frame-card">
+    <canvas id="fixed-canvas" class="square-canvas" aria-label="Kerangka acuan tetap: komidi putar berputar dan keping meluncur pada garis lurus"></canvas>
+    <div class="legend">
+      <span><i class="sw puck-path"></i>Lintasan keping</span>
+      <span><i class="sw ink-trace"></i>Jejak tinta yang akan ditinggalkan keping pada piringan</span>
+      <span><i class="dot launch-point"></i>Titik pelepasan (ikut berputar dengan piringan)</span>
+    </div>
+  </div>
+  <div class="card frame-card">
+    <canvas id="rot-canvas" class="square-canvas" aria-label="Kerangka acuan berputar: komidi putar diam dan keping menempuh lintasan melengkung, dengan gaya sentrifugal dan gaya Coriolis digambarkan padanya"></canvas>
+    <div class="legend">
+      <span><i class="sw force-cf"></i>Sentrifugal \(\omega^2\mathbf r\)</span>
+      <span><i class="sw force-cor"></i>Coriolis \(-2\boldsymbol\omega\times\mathbf v_r\)</span>
+      <span><i class="sw force-net"></i>Jumlah \(\mathbf a_r\)</span>
+      <span><i class="sw velocity-arrow"></i>Kecepatan</span>
+    </div>
+  </div>
+</section>
+
+<section class="twin-controls">
+  <div class="card">
+    <div class="row">
+      <button type="button" class="btn" id="play"></button>
+      <button type="button" class="btn" id="restart">Mulai ulang</button>
+    </div>
+    <div class="ctrl"><label for="time">Waktu \(t\) (s)</label><input id="time" type="range" min="0" max="1" step="0.01" value="0"><output id="time-o" for="time"></output></div>
+    <div class="ctrl"><label for="v0">Kelajuan awal \(v_0\) (m/s)</label><input id="v0" type="range" min="0" max="2" step="0.001" value="0.8"><output id="v0-o" for="v0"></output></div>
+    <div class="ctrl"><label for="dir">Arah (diukur dari sumbu \(x\))</label><input id="dir" type="range" min="0" max="359" step="1" value="90"><output id="dir-o" for="dir"></output></div>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="ink" checked>Jejak tinta</label>
+      <label class="chk"><input type="checkbox" id="arrows" checked>Panah</label>
+    </div>
+    <p class="caption">Keping selalu berangkat dari \((x, y) = (-0.5R, 0)\); kelajuan dan arah awal diukur di atas komidi putar. Satu detik animasi sama dengan satu detik gerak sebenarnya. Pilih salah satu kasus dari Gambar 10-4 pada tabel di bawah.</p>
+  </div>
+
+  <div class="card">
+    <h3>Pembacaan</h3>
+    <dl class="readout">
+      <dt>Waktu</dt><dd id="o-t"></dd>
+      <dt>Kelajuan dalam kerangka tetap \(|\mathbf v_f|\)</dt><dd id="o-vf"></dd>
+      <dt>Waktu hingga keluar dari tepi \(T\)</dt><dd id="o-T"></dd>
+      <dt>Sentrifugal \(\omega^2 r\)</dt><dd id="o-acf"></dd>
+      <dt>Coriolis \(2\omega v_r\)</dt><dd id="o-acor"></dd>
+      <dt>Coriolis ÷ sentrifugal</dt><dd id="o-ratio"></dd>
+      <dt>Jumlah \(|\mathbf a_r|\)</dt><dd id="o-anet"></dd>
+    </dl>
+    <p class="caption">Percepatan seperti yang teramati di atas komidi putar; kalikan dengan massa \(m\) untuk memperoleh gayanya.</p>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Hanya dua gaya fiktif yang tersisa</h3>
+    <p>Dalam kerangka acuan yang titik asalnya dipercepat dan sumbu-sumbunya berputar, gaya efektif diberikan oleh Persamaan 10.25:</p>
+    \[\mathbf F_\text{eff} = \mathbf F - m\ddot{\mathbf R}_f - m\dot{\boldsymbol\omega}\times\mathbf r - m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) - 2m\boldsymbol\omega\times\mathbf v_r .\]
+    <p>Pada komidi putar, tiga suku pertama lenyap: permukaannya tanpa gesekan dan gaya berat diimbangi oleh gaya normal, sehingga \(\mathbf F = 0\) pada bidang; titik asal berada di pusat yang tetap, sehingga \(\ddot{\mathbf R}_f = 0\); dan \(\omega\) konstan, sehingga \(\dot{\boldsymbol\omega} = 0\). Yang tersisa adalah Persamaan 10.26, yaitu gaya sentrifugal dan gaya Coriolis, tidak ada yang lain:</p>
+    \[\mathbf F_\text{eff} = -m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) - 2m\boldsymbol\omega\times\mathbf v_r .\]
+  </div>
+
+  <div class="step">
+    <h3>2. Dari tanah: garis lurus</h3>
+    <p>Tidak ada gaya nyata yang bekerja pada bidang, sehingga keping bergerak dengan kecepatan konstan dalam kerangka tetap. Pada saat awal kedua kerangka memiliki sumbu yang sama, dan Persamaan 10.17 (dengan \(\mathbf V = 0\)) memberikan kecepatan tersebut:</p>
+    \[\mathbf v_f = \mathbf v_r + \boldsymbol\omega\times\mathbf r .\]
+    <p>Karena itu keping meluncur keluar ketika garis lurus \(\mathbf r_0 + \mathbf v_f t\) mencapai tepi, sehingga waktu \(T\) diperoleh dalam bentuk tertutup. Nyalakan jejak tinta: lintasan melengkung yang terlihat di atas komidi putar tepat sama dengan garis yang akan digambar keping pada piringan yang berputar saat ia meluncur lurus melintasinya. Klik sebuah baris untuk memuat kasus tersebut.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Kasus</th><th>\(v_0\) (m/s)</th><th>Arah</th><th>\(|\mathbf v_f|\) (m/s)</th><th>\(T\) hasil hitungan (s)</th><th>\(T\) dalam buku (s)</th></tr>
+        </thead>
+        <tbody>
+          <tr data-preset="a" tabindex="0" role="button"><td>Gambar 10-4a</td><td>1.5</td><td>90°</td><td>1.000</td><td>0.87</td><td>0.86</td></tr>
+          <tr data-preset="b" tabindex="0" role="button"><td>Gambar 10-4b</td><td>0.8</td><td>90°</td><td>0.300</td><td>2.89</td><td>2.9</td></tr>
+          <tr data-preset="c" tabindex="0" role="button"><td>Gambar 10-4c</td><td>0.45</td><td>90°</td><td>0.050</td><td>17.32</td><td>17.3</td></tr>
+          <tr data-preset="d" tabindex="0" role="button"><td>Gambar 10-4d</td><td>0.328</td><td>90°</td><td>0.172</td><td>5.04</td><td>5.0</td></tr>
+          <tr data-preset="e" tabindex="0" role="button"><td>Gambar 10-4e</td><td>0.47</td><td>45°</td><td>0.372</td><td>3.82</td><td>3.83</td></tr>
+          <tr data-preset="f" tabindex="0" role="button"><td>Gambar 10-4f</td><td>0.283</td><td>45°</td><td>0.361</td><td>3.29</td><td>3.3</td></tr>
+          <tr data-preset="p4" tabindex="0" role="button"><td>Soal 10-4</td><td>0.5</td><td>90°</td><td>0</td><td>∞</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3>3. Soal 10-4: kedua gaya diperlukan</h3>
+    <p>Dengan \(v_0 = 0.5\) m/s ke arah \(+y\), berlaku \(\mathbf v_r = -\boldsymbol\omega\times\mathbf r\), sehingga \(\mathbf v_f = 0\): keping diam terhadap tanah dan tidak pernah keluar. Di atas komidi putar, keping bergerak melingkar searah jarum jam dengan jari-jari \(0.5R\). Tidak satu pun gaya fiktif secara sendirian dapat menjelaskan lingkaran itu:</p>
+    \[-m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) = +m\omega^2\mathbf r, \qquad -2m\boldsymbol\omega\times\mathbf v_r = 2m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) = -2m\omega^2\mathbf r .\]
+    <p>Gaya sentrifugal mendorong ke luar; gaya Coriolis menarik ke dalam dan dua kali lebih kuat. Jumlah keduanya, \(-m\omega^2\mathbf r\), tepat sama dengan gaya sentripetal yang dibutuhkan lingkaran itu. Pembacaan menunjukkan rasio 2 sepanjang waktu.</p>
+  </div>
+
+  <p class="source">Thornton, S. T. dan Marion, J. B., <i>Classical Dynamics of Particles and Systems</i>, edisi ke-5, Bagian 10.3, Contoh 10.2, Gambar 10-4, dan Soal 10-4.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Putar",
+ "pause": "Jeda",
+ "fixedTitle": "Kerangka tetap (tanah)",
+ "rotTitle": "Kerangka berputar (komidi putar)",
+ "never": "tidak pernah (diam terhadap tanah)"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

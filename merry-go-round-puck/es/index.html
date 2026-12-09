@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un disco sobre un tiovivo — fuerzas centrífuga y de Coriolis</title>
+<meta name="description" content="Demostración interactiva: un disco sin rozamiento lanzado sobre un tiovivo en rotación, visto desde el suelo (una línea recta) y desde el tiovivo (una trayectoria curvada por las fuerzas centrífuga y de Coriolis).">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="es" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Un disco sobre un tiovivo — fuerzas centrífuga y de Coriolis</h1>
+  <p class="lede">Un estudiante sobre un tiovivo que gira con \(\omega\) constante lanza un disco de hockey sobre su superficie lisa y sin rozamiento. Visto desde el suelo, nada empuja el disco lateralmente, así que se desliza en línea recta. Visto desde el tiovivo, el mismo disco sigue una trayectoria curva, y el estudiante necesita dos fuerzas ficticias para explicarla: la fuerza centrífuga y la fuerza de Coriolis. Esta página sigue el ejemplo 10.2 y la figura 10-4 de Thornton y Marion, <i>Classical Dynamics of Particles and Systems</i>, sección 10.3, con las unidades del libro: radio \(R = 1\) m y \(\omega = 1\) rad/s, en sentido antihorario.</p>
+</header>
+
+<main>
+<section class="twin">
+  <div class="card frame-card">
+    <canvas id="fixed-canvas" class="square-canvas" aria-label="Sistema fijo: el tiovivo gira y el disco se desliza en línea recta"></canvas>
+    <div class="legend">
+      <span><i class="sw puck-path"></i>Trayectoria del disco</span>
+      <span><i class="sw ink-trace"></i>Trazo que el disco dejaría con tinta sobre la plataforma</span>
+      <span><i class="dot launch-point"></i>Punto de lanzamiento (se mueve con la plataforma)</span>
+    </div>
+  </div>
+  <div class="card frame-card">
+    <canvas id="rot-canvas" class="square-canvas" aria-label="Sistema en rotación: el tiovivo está en reposo y el disco sigue una trayectoria curva, con las fuerzas centrífuga y de Coriolis dibujadas sobre él"></canvas>
+    <div class="legend">
+      <span><i class="sw force-cf"></i>Centrífuga \(\omega^2\mathbf r\)</span>
+      <span><i class="sw force-cor"></i>Coriolis \(-2\boldsymbol\omega\times\mathbf v_r\)</span>
+      <span><i class="sw force-net"></i>Suma \(\mathbf a_r\)</span>
+      <span><i class="sw velocity-arrow"></i>Velocidad</span>
+    </div>
+  </div>
+</section>
+
+<section class="twin-controls">
+  <div class="card">
+    <div class="row">
+      <button type="button" class="btn" id="play"></button>
+      <button type="button" class="btn" id="restart">Reiniciar</button>
+    </div>
+    <div class="ctrl"><label for="time">Tiempo \(t\) (s)</label><input id="time" type="range" min="0" max="1" step="0.01" value="0"><output id="time-o" for="time"></output></div>
+    <div class="ctrl"><label for="v0">Rapidez inicial \(v_0\) (m/s)</label><input id="v0" type="range" min="0" max="2" step="0.001" value="0.8"><output id="v0-o" for="v0"></output></div>
+    <div class="ctrl"><label for="dir">Dirección (desde el eje \(x\))</label><input id="dir" type="range" min="0" max="359" step="1" value="90"><output id="dir-o" for="dir"></output></div>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="ink" checked>Trazo de tinta</label>
+      <label class="chk"><input type="checkbox" id="arrows" checked>Flechas</label>
+    </div>
+    <p class="caption">El disco parte siempre de \((x, y) = (-0.5R, 0)\); la rapidez y la dirección iniciales se miden sobre el tiovivo. Un segundo de animación equivale a un segundo del movimiento. Elija un caso de la figura 10-4 en la tabla de abajo.</p>
+  </div>
+
+  <div class="card">
+    <h3>Lecturas</h3>
+    <dl class="readout">
+      <dt>Tiempo</dt><dd id="o-t"></dd>
+      <dt>Rapidez en el sistema fijo \(|\mathbf v_f|\)</dt><dd id="o-vf"></dd>
+      <dt>Tiempo hasta salir del tiovivo \(T\)</dt><dd id="o-T"></dd>
+      <dt>Centrífuga \(\omega^2 r\)</dt><dd id="o-acf"></dd>
+      <dt>Coriolis \(2\omega v_r\)</dt><dd id="o-acor"></dd>
+      <dt>Coriolis ÷ centrífuga</dt><dd id="o-ratio"></dd>
+      <dt>Suma \(|\mathbf a_r|\)</dt><dd id="o-anet"></dd>
+    </dl>
+    <p class="caption">Aceleraciones vistas desde el tiovivo; multiplíquelas por la masa \(m\) para obtener las fuerzas.</p>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Solo sobreviven dos fuerzas ficticias</h3>
+    <p>En un sistema cuyo origen se acelera y cuyos ejes giran, la fuerza efectiva es la ecuación 10.25:</p>
+    \[\mathbf F_\text{eff} = \mathbf F - m\ddot{\mathbf R}_f - m\dot{\boldsymbol\omega}\times\mathbf r - m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) - 2m\boldsymbol\omega\times\mathbf v_r .\]
+    <p>Sobre el tiovivo se anulan los tres primeros términos: la superficie no tiene rozamiento y la fuerza normal equilibra la gravedad, de modo que \(\mathbf F = 0\) en el plano; el origen está en el centro fijo, así que \(\ddot{\mathbf R}_f = 0\); y \(\omega\) es constante, por lo que \(\dot{\boldsymbol\omega} = 0\). Lo que queda es la ecuación 10.26, la fuerza centrífuga y la fuerza de Coriolis, y nada más:</p>
+    \[\mathbf F_\text{eff} = -m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) - 2m\boldsymbol\omega\times\mathbf v_r .\]
+  </div>
+
+  <div class="step">
+    <h3>2. Desde el suelo: una línea recta</h3>
+    <p>Ninguna fuerza real actúa en el plano, así que el disco se mueve con velocidad constante en el sistema fijo. Al principio ambos sistemas comparten los mismos ejes, y la ecuación 10.17 (con \(\mathbf V = 0\)) da esa velocidad:</p>
+    \[\mathbf v_f = \mathbf v_r + \boldsymbol\omega\times\mathbf r .\]
+    <p>Por tanto, el disco sale del tiovivo cuando la recta \(\mathbf r_0 + \mathbf v_f t\) alcanza el borde, lo que da el tiempo \(T\) en forma cerrada. Active el trazo de tinta: la trayectoria curva vista sobre el tiovivo es exactamente la línea que el disco dibujaría sobre la plataforma giratoria al cruzarla en línea recta. Haga clic en una fila para cargar ese caso.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Caso</th><th>\(v_0\) (m/s)</th><th>Dirección</th><th>\(|\mathbf v_f|\) (m/s)</th><th>\(T\) calculado (s)</th><th>\(T\) en el libro (s)</th></tr>
+        </thead>
+        <tbody>
+          <tr data-preset="a" tabindex="0" role="button"><td>Figura 10-4a</td><td>1.5</td><td>90°</td><td>1.000</td><td>0.87</td><td>0.86</td></tr>
+          <tr data-preset="b" tabindex="0" role="button"><td>Figura 10-4b</td><td>0.8</td><td>90°</td><td>0.300</td><td>2.89</td><td>2.9</td></tr>
+          <tr data-preset="c" tabindex="0" role="button"><td>Figura 10-4c</td><td>0.45</td><td>90°</td><td>0.050</td><td>17.32</td><td>17.3</td></tr>
+          <tr data-preset="d" tabindex="0" role="button"><td>Figura 10-4d</td><td>0.328</td><td>90°</td><td>0.172</td><td>5.04</td><td>5.0</td></tr>
+          <tr data-preset="e" tabindex="0" role="button"><td>Figura 10-4e</td><td>0.47</td><td>45°</td><td>0.372</td><td>3.82</td><td>3.83</td></tr>
+          <tr data-preset="f" tabindex="0" role="button"><td>Figura 10-4f</td><td>0.283</td><td>45°</td><td>0.361</td><td>3.29</td><td>3.3</td></tr>
+          <tr data-preset="p4" tabindex="0" role="button"><td>Problema 10-4</td><td>0.5</td><td>90°</td><td>0</td><td>∞</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3>3. Problema 10-4: hacen falta las dos fuerzas</h3>
+    <p>Con \(v_0 = 0.5\) m/s en la dirección \(+y\), \(\mathbf v_r = -\boldsymbol\omega\times\mathbf r\), de modo que \(\mathbf v_f = 0\): el disco está en reposo respecto al suelo y nunca sale. Sobre el tiovivo describe una circunferencia en sentido horario de radio \(0.5R\). Ninguna de las dos fuerzas ficticias por sí sola puede explicar esa circunferencia:</p>
+    \[-m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) = +m\omega^2\mathbf r, \qquad -2m\boldsymbol\omega\times\mathbf v_r = 2m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) = -2m\omega^2\mathbf r .\]
+    <p>La fuerza centrífuga empuja hacia afuera; la fuerza de Coriolis tira hacia adentro y es el doble de intensa. Su suma, \(-m\omega^2\mathbf r\), es exactamente la fuerza centrípeta que requiere la circunferencia. Las lecturas muestran el cociente 2 en todo momento.</p>
+  </div>
+
+  <p class="source">Thornton, S. T. y Marion, J. B., <i>Classical Dynamics of Particles and Systems</i>, 5.ª ed., sección 10.3, ejemplo 10.2, figura 10-4 y problema 10-4.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Reproducir",
+ "pause": "Pausa",
+ "fixedTitle": "Sistema fijo (el suelo)",
+ "rotTitle": "Sistema en rotación (el tiovivo)",
+ "never": "nunca (en reposo respecto al suelo)"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

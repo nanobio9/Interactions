@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>回転台の上のパック — 遠心力とコリオリ力</title>
+<meta name="description" content="インタラクティブ・デモ：回転する回転台の上で押し出された摩擦のないパックを、地上（直線運動）と回転台の上（遠心力とコリオリ力によって曲がる経路）の両方から見る。">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="ja" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>回転台の上のパック — 遠心力とコリオリ力</h1>
+  <p class="lede">一定の角速度 \(\omega\) で回る回転台（メリーゴーラウンド）に乗った学生が、なめらかで摩擦のない台の面の上でホッケーのパックを押し出す。地上から見ると、パックを横に押すものは何もないので、パックは直線上を滑っていく。回転台の上から見ると、同じパックは曲がった経路をたどり、学生がそれを説明するには遠心力とコリオリ力という二つの見かけの力が必要になる。このページは Thornton と Marion の <i>Classical Dynamics of Particles and Systems</i> 第 10.3 節の例題 10.2 と図 10-4 に従い、本と同じ単位を用いる：半径 \(R = 1\) m、\(\omega = 1\) rad/s で反時計回り。</p>
+</header>
+
+<main>
+<section class="twin">
+  <div class="card frame-card">
+    <canvas id="fixed-canvas" class="square-canvas" aria-label="固定座標系：回転台が回り、パックは直線上を滑る"></canvas>
+    <div class="legend">
+      <span><i class="sw puck-path"></i>パックの経路</span>
+      <span><i class="sw ink-trace"></i>パックが円板の上に描くインクの跡</span>
+      <span><i class="dot launch-point"></i>発射点（円板とともに動く）</span>
+    </div>
+  </div>
+  <div class="card frame-card">
+    <canvas id="rot-canvas" class="square-canvas" aria-label="回転座標系：回転台は静止し、パックは曲がった経路をたどる。パックにはたらく遠心力とコリオリ力を矢印で示す"></canvas>
+    <div class="legend">
+      <span><i class="sw force-cf"></i>遠心力 \(\omega^2\mathbf r\)</span>
+      <span><i class="sw force-cor"></i>コリオリ力 \(-2\boldsymbol\omega\times\mathbf v_r\)</span>
+      <span><i class="sw force-net"></i>合計 \(\mathbf a_r\)</span>
+      <span><i class="sw velocity-arrow"></i>速度</span>
+    </div>
+  </div>
+</section>
+
+<section class="twin-controls">
+  <div class="card">
+    <div class="row">
+      <button type="button" class="btn" id="play"></button>
+      <button type="button" class="btn" id="restart">最初から</button>
+    </div>
+    <div class="ctrl"><label for="time">時刻 \(t\) (s)</label><input id="time" type="range" min="0" max="1" step="0.01" value="0"><output id="time-o" for="time"></output></div>
+    <div class="ctrl"><label for="v0">初速 \(v_0\) (m/s)</label><input id="v0" type="range" min="0" max="2" step="0.001" value="0.8"><output id="v0-o" for="v0"></output></div>
+    <div class="ctrl"><label for="dir">向き（\(x\) 軸から）</label><input id="dir" type="range" min="0" max="359" step="1" value="90"><output id="dir-o" for="dir"></output></div>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="ink" checked>インクの跡</label>
+      <label class="chk"><input type="checkbox" id="arrows" checked>矢印</label>
+    </div>
+    <p class="caption">パックは常に \((x, y) = (-0.5R, 0)\) から出発する。初速と向きは回転台の上で測ったものである。アニメーションの 1 秒は運動の 1 秒に対応する。下の表から図 10-4 の場合を選べる。</p>
+  </div>
+
+  <div class="card">
+    <h3>測定値</h3>
+    <dl class="readout">
+      <dt>時刻</dt><dd id="o-t"></dd>
+      <dt>固定座標系での速さ \(|\mathbf v_f|\)</dt><dd id="o-vf"></dd>
+      <dt>台から滑り出るまでの時間 \(T\)</dt><dd id="o-T"></dd>
+      <dt>遠心力 \(\omega^2 r\)</dt><dd id="o-acf"></dd>
+      <dt>コリオリ力 \(2\omega v_r\)</dt><dd id="o-acor"></dd>
+      <dt>コリオリ力 ÷ 遠心力</dt><dd id="o-ratio"></dd>
+      <dt>合計 \(|\mathbf a_r|\)</dt><dd id="o-anet"></dd>
+    </dl>
+    <p class="caption">回転台の上から見た加速度である。質量 \(m\) を掛けると力になる。</p>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. 残る見かけの力は二つだけ</h3>
+    <p>原点が加速し、座標軸が回転する座標系では、有効力は式 10.25 で与えられる：</p>
+    \[\mathbf F_\text{eff} = \mathbf F - m\ddot{\mathbf R}_f - m\dot{\boldsymbol\omega}\times\mathbf r - m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) - 2m\boldsymbol\omega\times\mathbf v_r .\]
+    <p>回転台の上では最初の三つの項が消える。面には摩擦がなく、重力は垂直抗力とつり合うので、面内では \(\mathbf F = 0\)。原点は固定された中心にあるので \(\ddot{\mathbf R}_f = 0\)。\(\omega\) は一定なので \(\dot{\boldsymbol\omega} = 0\)。残るのは式 10.26、すなわち遠心力とコリオリ力だけである：</p>
+    \[\mathbf F_\text{eff} = -m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) - 2m\boldsymbol\omega\times\mathbf v_r .\]
+  </div>
+
+  <div class="step">
+    <h3>2. 地上から見ると：直線</h3>
+    <p>面内には実在の力がはたらかないので、パックは固定座標系で等速度運動をする。出発の瞬間には二つの座標系の軸が一致しており、式 10.17（\(\mathbf V = 0\) とする）がその速度を与える：</p>
+    \[\mathbf v_f = \mathbf v_r + \boldsymbol\omega\times\mathbf r .\]
+    <p>したがってパックは、直線 \(\mathbf r_0 + \mathbf v_f t\) が縁に達したときに台から滑り出る。これから時間 \(T\) が閉じた形で求まる。インクの跡を表示してみよう：回転台の上で見える曲がった経路は、パックが回転する円板の上をまっすぐ滑りながら描く線そのものである。表の行をクリックすると、その場合が読み込まれる。</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>場合</th><th>\(v_0\) (m/s)</th><th>向き</th><th>\(|\mathbf v_f|\) (m/s)</th><th>\(T\) 計算値 (s)</th><th>\(T\) 本の値 (s)</th></tr>
+        </thead>
+        <tbody>
+          <tr data-preset="a" tabindex="0" role="button"><td>図 10-4a</td><td>1.5</td><td>90°</td><td>1.000</td><td>0.87</td><td>0.86</td></tr>
+          <tr data-preset="b" tabindex="0" role="button"><td>図 10-4b</td><td>0.8</td><td>90°</td><td>0.300</td><td>2.89</td><td>2.9</td></tr>
+          <tr data-preset="c" tabindex="0" role="button"><td>図 10-4c</td><td>0.45</td><td>90°</td><td>0.050</td><td>17.32</td><td>17.3</td></tr>
+          <tr data-preset="d" tabindex="0" role="button"><td>図 10-4d</td><td>0.328</td><td>90°</td><td>0.172</td><td>5.04</td><td>5.0</td></tr>
+          <tr data-preset="e" tabindex="0" role="button"><td>図 10-4e</td><td>0.47</td><td>45°</td><td>0.372</td><td>3.82</td><td>3.83</td></tr>
+          <tr data-preset="f" tabindex="0" role="button"><td>図 10-4f</td><td>0.283</td><td>45°</td><td>0.361</td><td>3.29</td><td>3.3</td></tr>
+          <tr data-preset="p4" tabindex="0" role="button"><td>問題 10-4</td><td>0.5</td><td>90°</td><td>0</td><td>∞</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3>3. 問題 10-4：両方の力が必要</h3>
+    <p>\(+y\) 方向に \(v_0 = 0.5\) m/s で押し出すと \(\mathbf v_r = -\boldsymbol\omega\times\mathbf r\) となり、\(\mathbf v_f = 0\) である：パックは地上に対して静止しており、台から出ることはない。回転台の上では、パックは半径 \(0.5R\) の円を時計回りに回る。どちらの見かけの力も、単独ではこの円運動を説明できない：</p>
+    \[-m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) = +m\omega^2\mathbf r, \qquad -2m\boldsymbol\omega\times\mathbf v_r = 2m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) = -2m\omega^2\mathbf r .\]
+    <p>遠心力は外向きに押し、コリオリ力は内向きに引き、その大きさは遠心力の 2 倍である。両者の和 \(-m\omega^2\mathbf r\) は、ちょうどこの円運動に必要な向心力になっている。測定値の比は終始 2 を示す。</p>
+  </div>
+
+  <p class="source">Thornton, S. T. and Marion, J. B., <i>Classical Dynamics of Particles and Systems</i>, 第 5 版, 第 10.3 節, 例題 10.2, 図 10-4, 問題 10-4。</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "再生",
+ "pause": "一時停止",
+ "fixedTitle": "固定座標系（地上）",
+ "rotTitle": "回転座標系（回転台）",
+ "never": "出ない（地上に対して静止）"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

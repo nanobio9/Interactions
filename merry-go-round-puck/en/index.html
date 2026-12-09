@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Puck on a Merry-Go-Round — Centrifugal and Coriolis Forces</title>
+<meta name="description" content="Interactive demo: a frictionless puck pushed across a turning merry-go-round, seen from the ground (a straight line) and from the merry-go-round (curved by the centrifugal and Coriolis forces).">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="en">
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>A Puck on a Merry-Go-Round — Centrifugal and Coriolis Forces</h1>
+  <p class="lede">A student on a merry-go-round turning at constant \(\omega\) pushes a hockey puck across its smooth, frictionless surface. Seen from the ground, nothing pushes the puck sideways, so it slides in a straight line. Seen from the merry-go-round, the same puck follows a curved path, and the student needs two fictitious forces to explain it: the centrifugal force and the Coriolis force. This page follows Example 10.2 and Figure 10-4 of Thornton and Marion, <i>Classical Dynamics of Particles and Systems</i>, Section 10.3, with the book’s units: radius \(R = 1\) m and \(\omega = 1\) rad/s, counterclockwise.</p>
+</header>
+
+<main>
+<section class="twin">
+  <div class="card frame-card">
+    <canvas id="fixed-canvas" class="square-canvas" aria-label="Fixed frame: the merry-go-round turns and the puck slides in a straight line"></canvas>
+    <div class="legend">
+      <span><i class="sw puck-path"></i>Path of the puck</span>
+      <span><i class="sw ink-trace"></i>Trace the puck would ink on the disk</span>
+      <span><i class="dot launch-point"></i>Launch point (moves with the disk)</span>
+    </div>
+  </div>
+  <div class="card frame-card">
+    <canvas id="rot-canvas" class="square-canvas" aria-label="Rotating frame: the merry-go-round is at rest and the puck follows a curved path, with the centrifugal and Coriolis forces drawn on it"></canvas>
+    <div class="legend">
+      <span><i class="sw force-cf"></i>Centrifugal \(\omega^2\mathbf r\)</span>
+      <span><i class="sw force-cor"></i>Coriolis \(-2\boldsymbol\omega\times\mathbf v_r\)</span>
+      <span><i class="sw force-net"></i>Sum \(\mathbf a_r\)</span>
+      <span><i class="sw velocity-arrow"></i>Velocity</span>
+    </div>
+  </div>
+</section>
+
+<section class="twin-controls">
+  <div class="card">
+    <div class="row">
+      <button type="button" class="btn" id="play"></button>
+      <button type="button" class="btn" id="restart">Restart</button>
+    </div>
+    <div class="ctrl"><label for="time">Time \(t\) (s)</label><input id="time" type="range" min="0" max="1" step="0.01" value="0"><output id="time-o" for="time"></output></div>
+    <div class="ctrl"><label for="v0">Initial speed \(v_0\) (m/s)</label><input id="v0" type="range" min="0" max="2" step="0.001" value="0.8"><output id="v0-o" for="v0"></output></div>
+    <div class="ctrl"><label for="dir">Direction (from the \(x\)-axis)</label><input id="dir" type="range" min="0" max="359" step="1" value="90"><output id="dir-o" for="dir"></output></div>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="ink" checked>Ink trace</label>
+      <label class="chk"><input type="checkbox" id="arrows" checked>Arrows</label>
+    </div>
+    <p class="caption">The puck always starts at \((x, y) = (-0.5R, 0)\); the initial speed and direction are measured on the merry-go-round. One second of animation is one second of the motion. Choose a case from Figure 10-4 in the table below.</p>
+  </div>
+
+  <div class="card">
+    <h3>Readings</h3>
+    <dl class="readout">
+      <dt>Time</dt><dd id="o-t"></dd>
+      <dt>Speed in the fixed frame \(|\mathbf v_f|\)</dt><dd id="o-vf"></dd>
+      <dt>Time to slide off \(T\)</dt><dd id="o-T"></dd>
+      <dt>Centrifugal \(\omega^2 r\)</dt><dd id="o-acf"></dd>
+      <dt>Coriolis \(2\omega v_r\)</dt><dd id="o-acor"></dd>
+      <dt>Coriolis ÷ centrifugal</dt><dd id="o-ratio"></dd>
+      <dt>Sum \(|\mathbf a_r|\)</dt><dd id="o-anet"></dd>
+    </dl>
+    <p class="caption">Accelerations as seen on the merry-go-round; multiply by the mass \(m\) for the forces.</p>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Only two fictitious forces survive</h3>
+    <p>On a frame whose origin accelerates and whose axes turn, the effective force is Equation 10.25:</p>
+    \[\mathbf F_\text{eff} = \mathbf F - m\ddot{\mathbf R}_f - m\dot{\boldsymbol\omega}\times\mathbf r - m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) - 2m\boldsymbol\omega\times\mathbf v_r .\]
+    <p>On the merry-go-round the first three terms vanish: the surface is frictionless and gravity is balanced by the normal force, so \(\mathbf F = 0\) in the plane; the origin sits at the fixed centre, so \(\ddot{\mathbf R}_f = 0\); and \(\omega\) is constant, so \(\dot{\boldsymbol\omega} = 0\). What remains is Equation 10.26, the centrifugal force and the Coriolis force, and nothing else:</p>
+    \[\mathbf F_\text{eff} = -m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) - 2m\boldsymbol\omega\times\mathbf v_r .\]
+  </div>
+
+  <div class="step">
+    <h3>2. From the ground: a straight line</h3>
+    <p>No real force acts in the plane, so the puck moves at constant velocity in the fixed frame. At the start both frames share the same axes, and Equation 10.17 (with \(\mathbf V = 0\)) gives that velocity:</p>
+    \[\mathbf v_f = \mathbf v_r + \boldsymbol\omega\times\mathbf r .\]
+    <p>The puck therefore slides off when the straight line \(\mathbf r_0 + \mathbf v_f t\) reaches the rim, which gives the time \(T\) in closed form. Turn on the ink trace: the curved path seen on the merry-go-round is exactly the line the puck would draw on the turning disk as it slides straight across it. Click a row to load that case.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Case</th><th>\(v_0\) (m/s)</th><th>Direction</th><th>\(|\mathbf v_f|\) (m/s)</th><th>\(T\) computed (s)</th><th>\(T\) in the book (s)</th></tr>
+        </thead>
+        <tbody>
+          <tr data-preset="a" tabindex="0" role="button"><td>Figure 10-4a</td><td>1.5</td><td>90°</td><td>1.000</td><td>0.87</td><td>0.86</td></tr>
+          <tr data-preset="b" tabindex="0" role="button"><td>Figure 10-4b</td><td>0.8</td><td>90°</td><td>0.300</td><td>2.89</td><td>2.9</td></tr>
+          <tr data-preset="c" tabindex="0" role="button"><td>Figure 10-4c</td><td>0.45</td><td>90°</td><td>0.050</td><td>17.32</td><td>17.3</td></tr>
+          <tr data-preset="d" tabindex="0" role="button"><td>Figure 10-4d</td><td>0.328</td><td>90°</td><td>0.172</td><td>5.04</td><td>5.0</td></tr>
+          <tr data-preset="e" tabindex="0" role="button"><td>Figure 10-4e</td><td>0.47</td><td>45°</td><td>0.372</td><td>3.82</td><td>3.83</td></tr>
+          <tr data-preset="f" tabindex="0" role="button"><td>Figure 10-4f</td><td>0.283</td><td>45°</td><td>0.361</td><td>3.29</td><td>3.3</td></tr>
+          <tr data-preset="p4" tabindex="0" role="button"><td>Problem 10-4</td><td>0.5</td><td>90°</td><td>0</td><td>∞</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3>3. Problem 10-4: both forces are needed</h3>
+    <p>With \(v_0 = 0.5\) m/s in the \(+y\)-direction, \(\mathbf v_r = -\boldsymbol\omega\times\mathbf r\), so \(\mathbf v_f = 0\): the puck is at rest on the ground and never leaves. On the merry-go-round it circles clockwise at radius \(0.5R\). Neither fictitious force alone can explain that circle:</p>
+    \[-m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) = +m\omega^2\mathbf r, \qquad -2m\boldsymbol\omega\times\mathbf v_r = 2m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) = -2m\omega^2\mathbf r .\]
+    <p>The centrifugal force pushes outward; the Coriolis force pulls inward and is twice as strong. Their sum, \(-m\omega^2\mathbf r\), is exactly the centripetal force the circle requires. The readings show the ratio 2 throughout.</p>
+  </div>
+
+  <p class="source">Thornton, S. T. and Marion, J. B., <i>Classical Dynamics of Particles and Systems</i>, 5th ed., Section 10.3, Example 10.2, Figure 10-4, and Problem 10-4.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Play",
+ "pause": "Pause",
+ "fixedTitle": "Fixed frame (the ground)",
+ "rotTitle": "Rotating frame (the merry-go-round)",
+ "never": "never (at rest on the ground)"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

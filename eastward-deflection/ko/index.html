@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>낙하 물체의 동쪽 편향 — 두 좌표계, 하나의 답</title>
+<meta name="description" content="인터랙티브 데모: 탑에서 떨어뜨린 물체는 연직선의 발보다 동쪽에 떨어진다. 우주에서 보면 각운동량 때문에 물체가 탑을 앞지르고, 지구 위에서 보면 코리올리 힘이 물체를 동쪽으로 민다.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="ko" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>낙하 물체의 동쪽 편향 — 두 좌표계, 하나의 답</h1>
+  <p class="lede">탑 꼭대기에서 가만히 놓은 돌은 연직선(다림줄)의 발에 떨어지지 않고 약간 동쪽에 떨어진다. Thornton과 Marion은 <i>Classical Dynamics of Particles and Systems</i> 10.4절에서 이 편향을 두 가지 방법으로 유도한다. 하나는 회전하는 지구 위에서 코리올리 힘을 쓰는 방법(예제 10.3)이고, 다른 하나는 관성 좌표계에서 중심력 궤도로 다루는 방법(예제 10.4)이다. 두 방법 모두 식 10.35, \(d = \tfrac13\,\omega\cos\lambda\,\sqrt{8h^3/g}\)를 준다. 실제 지구에서는 이 효과가 매우 작으므로(위도 45°에서 100 m 낙하 시 1.55 cm), 애니메이션에서는 더 빨리 자전하는 과장된 행성과 행성 반지름의 상당 부분에 이르는 높은 탑을 사용한다.</p>
+</header>
+
+<main>
+<section class="twin">
+  <div class="card frame-card">
+    <canvas id="inertial-canvas" class="square-canvas" aria-label="북극 위에서 본 관성 좌표계: 탑은 지구와 함께 돌고 낙하하는 물체는 탑보다 앞서 나간다"></canvas>
+    <div class="legend">
+      <span><i class="sw puck-path"></i>물체의 경로</span>
+      <span><i class="sw tower-mark"></i>탑과, 탑에서 중심까지의 선</span>
+      <span><i class="sw radius-line"></i>중심에서 물체까지의 선</span>
+    </div>
+  </div>
+  <div class="card frame-card">
+    <canvas id="rot-canvas" class="square-canvas" aria-label="지구에 고정된 회전 좌표계: 탑은 정지해 있고 낙하하는 물체는 코리올리 힘에 의해 동쪽으로 밀린다"></canvas>
+    <div class="legend">
+      <span><i class="sw force-grav"></i>중력</span>
+      <span><i class="sw force-cf"></i>원심력</span>
+      <span><i class="sw force-cor"></i>코리올리 힘</span>
+      <span><i class="sw ink-trace"></i>표의 세 가지 그림</span>
+    </div>
+  </div>
+</section>
+
+<section class="twin-controls">
+  <div class="card">
+    <div class="row">
+      <button type="button" class="btn" id="play"></button>
+      <button type="button" class="btn" id="restart">처음부터</button>
+      <label class="chk"><input type="checkbox" id="arrows" checked>힘 화살표</label>
+    </div>
+    <div class="ctrl"><label for="time">낙하 진행</label><input id="time" type="range" min="0" max="1000" step="1" value="0"><output id="time-o" for="time"></output></div>
+    <div class="ctrl"><label for="h">탑의 높이 \(h/R\)</label><input id="h" type="range" min="0.02" max="0.4" step="0.01" value="0.15"><output id="h-o" for="h"></output></div>
+    <div class="ctrl"><label for="s">자전 \(\omega\sqrt{R/g_0}\)</label><input id="s" type="range" min="0.02" max="0.5" step="0.002" value="0.4"><output id="s-o" for="s"></output></div>
+    <p class="caption">자전 속도는 지구의 <span id="o-s-earth"></span>배이다(지구는 \(\omega\sqrt{R/g_0} = 0.0588\)). 그림은 적도를 북극 위에서 내려다본 것으로, 지구가 시계 반대 방향으로 돌므로 동쪽은 왼쪽이다. 한 번의 낙하는 3초 동안 재생된다.</p>
+  </div>
+
+  <div class="card">
+    <h3>측정값</h3>
+    <dl class="readout">
+      <dt>낙하 시간 \(T\) (\(\sqrt{R/g_0}\) 단위)</dt><dd id="o-T"></dd>
+      <dt>낙하하는 동안 지구가 도는 각 \(\omega T\)</dt><dd id="o-wT"></dd>
+      <dt>편향 \(d/h\), 정확한 궤도</dt><dd id="o-d"></dd>
+      <dt>“꼭대기가 더 빨리 움직인다”: \(\omega T\)</dt><dd id="o-1"></dd>
+      <dt>“옆 방향 속력이 같다”: \(\tfrac13\omega T\)</dt><dd id="o-13"></dd>
+      <dt>각운동량: \(\tfrac23\omega T\)</dt><dd id="o-23"></dd>
+      <dt>식 10.35, \(d/h\)</dt><dd id="o-35"></dd>
+    </dl>
+    <p class="caption">모든 값은 \(d/h\), 곧 높이에 대한 편향의 비율이다. 세 가지 그림은 정확한 낙하 시간 \(T\)를 쓰고, 식 10.35는 일정한 유효 \(g\)에 대한 \(T = \sqrt{2h/g}\)를 쓴다.</p>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. 지구 위에서: 코리올리 힘</h3>
+    <p>지구에 고정된 좌표계에서 다른 힘이 없으면 식 10.34는 \(\mathbf a_r = \mathbf g - 2\boldsymbol\omega\times\mathbf v_r\)를 준다. 유효 \(\mathbf g\)에는 원점의 회전과 좌표축의 회전에서 오는 두 원심력 성분이 이미 들어 있다(식 10.33). 낙하하는 물체는 \(\dot z = -gt\)로 똑바로 아래로 움직이며, 이 아래 방향 속도가 만드는 코리올리 가속도는 동쪽을 향한다:</p>
+    \[\ddot y = 2\omega g t\cos\lambda, \qquad y = \tfrac13\,\omega g t^3\cos\lambda .\]
+    <p>미는 힘이 낙하 속력과 함께 커지므로 편향은 \(t^3\)에 비례하여 커진다. \(T = \sqrt{2h/g}\)를 넣으면 식 10.35가 된다. 오른쪽 그림에서는 원심력 화살표를 중력과 따로 그렸다. 적도에서 원심력은 바로 위를 향하므로 중력을 약하게 할 뿐 연직선은 그대로 연직 방향이다.</p>
+  </div>
+
+  <div class="step">
+    <h3>2. 우주에서 보면: 각운동량</h3>
+    <p>놓는 순간 물체는 탑 꼭대기와 함께 움직이므로 지구와 같은 각속도 \(\omega\)를 가진다. 중력은 지구 중심을 향하여 자전축에 대한 토크를 주지 않으므로 각운동량 \(m\rho^2\dot\varphi\)가 보존된다. 여기서 \(\rho\)는 축으로부터의 거리이다. 물체가 떨어지면서 \(\rho\)가 줄어들므로 \(\dot\varphi\)는 커진다. 팔을 오므리는 피겨 스케이팅 선수처럼 물체는 지구보다 빨리 돌기 시작하여 탑을 앞지른다. \(\rho \propto R + h - \tfrac12 g t^2\)로 놓으면</p>
+    \[\dot\varphi \approx \omega\left(1 + \frac{g t^2}{R}\right), \qquad \Delta\varphi = \frac{\omega g T^3}{3R} .\]
+    <p>지면에서 이 추가 각도는 호 \(R\cos\lambda\,\Delta\varphi = \tfrac13\,\omega g T^3\cos\lambda\)가 되어 같은 결과를 준다. 왼쪽 그림에서 물체까지의 선이 탑까지의 선보다 앞서 도는 모습을 살펴보자.</p>
+  </div>
+
+  <div class="step">
+    <h3>3. 왜 3분의 2인가: 그럴듯하지만 틀린 두 가지 그림</h3>
+    <p>답을 \(d = \tfrac23\,h\,\omega T\cos\lambda\)로 쓰면 두 가지 간단한 논증과 비교해 보고 싶어진다. 오른쪽 그림에서는 그 결과를 지면에 표시해 두었다:</p>
+    <div class="table-wrap">
+      <table class="static-table">
+        <thead>
+          <tr><th>그림</th><th>일정하게 유지하는 것</th><th>편향</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>탑 꼭대기가 더 빨리 움직인다</td><td>추가 속력 \(\omega h\cos\lambda\), 시간 \(T\) 내내</td><td>\(1\times h\omega T\cos\lambda\)</td></tr>
+          <tr><td>옆 방향 속력이 같다</td><td>반지름에 수직인 속력 \(\rho\dot\varphi\)</td><td>\(\tfrac13\times h\omega T\cos\lambda\)</td></tr>
+          <tr><td>각운동량</td><td>\(\rho^2\dot\varphi\)</td><td>\(\tfrac23\times h\omega T\cos\lambda\)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>첫 번째 그림은 물체가 지구의 각속도를 가지고 출발하여 떨어지는 동안에야 비로소 탑을 앞서 나간다는 점을 놓친다. 두 번째 그림은 잘못된 양을 일정하게 유지한다. 보존되는 각운동량만이 코리올리 힘 계산과 같은 인자 \(\tfrac23\)을 준다.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. 과장된 행성에 대하여</h3>
+    <p>애니메이션은 \(g_0 R^2/r^2\) 중력 아래의 정확한 궤도를 수치적으로 계산하여 따라간다. \(h/R\)와 \(\omega T\)가 작으면 정확한 편향, 각운동량 추정, 식 10.35가 서로 일치한다. 탑이 높고 자전이 빠르면 중력이 높이에 따라 약해져 낙하 시간이 \(\sqrt{2h/g}\)보다 길어지므로 식 10.35는 너무 작은 값을 주지만, 실제 낙하 시간을 쓴 \(\tfrac23\omega T\)는 여전히 잘 맞는다.</p>
+  </div>
+
+  <div class="step">
+    <h3>5. 실제 지구에서</h3>
+    <div class="ctrl"><label for="real-h">높이 \(h\)</label><input id="real-h" type="range" min="1" max="500" step="1" value="100"><output id="real-h-o" for="real-h"></output></div>
+    <div class="ctrl"><label for="lat">위도 \(\lambda\)</label><input id="lat" type="range" min="0" max="90" step="0.1" value="45"><output id="lat-o" for="lat"></output></div>
+    <dl class="readout">
+      <dt>낙하 시간 \(\sqrt{2h/g}\)</dt><dd id="o-real-T"></dd>
+      <dt>동쪽 편향(식 10.35)</dt><dd id="o-real-d"></dd>
+    </dl>
+    <div class="presets">
+      <button type="button" data-real="100,45">예제 10.3: 45°에서 100 m</button>
+      <button type="button" data-real="188,50.9">Reich (1831): 북위 50.9°의 188 m 광산 수직갱</button>
+      <button type="button" data-real="27,42">문제 10-22: 북위 42°의 27 m 산탄 제조탑</button>
+    </div>
+    <p class="caption">Reich는 프라이베르크의 광산 수직갱에 작은 탄알을 떨어뜨려 평균 28 mm의 편향을 측정했다. 이는 식 10.35의 예측보다 작으며, Thornton과 Marion은 그 차이를 공기 저항 때문으로 본다.</p>
+  </div>
+
+  <p class="source">Thornton, S. T. and Marion, J. B., <i>Classical Dynamics of Particles and Systems</i>, 제5판, 10.4절, 예제 10.3과 10.4, 식 10.33–10.35, 문제 10-22.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "재생",
+ "pause": "일시 정지",
+ "inertialTitle": "관성 좌표계(북극 위에서 본 모습)",
+ "rotTitle": "회전 좌표계(지구 위)",
+ "east": "동",
+ "toCentre": "지구 중심 방향",
+ "released": "놓음",
+ "plumb": "탑 = 연직선"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

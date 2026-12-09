@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eastward Deflection of a Falling Body — Two Frames, One Answer</title>
+<meta name="description" content="Interactive demo: a body dropped from a tower lands east of the plumb line. Seen from space, angular momentum makes it outrun the tower; seen on the Earth, the Coriolis force pushes it east.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="en">
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Eastward Deflection of a Falling Body — Two Frames, One Answer</h1>
+  <p class="lede">A stone dropped from rest at the top of a tower does not land at the foot of the plumb line: it lands slightly to the east. Thornton and Marion derive the deflection twice in Section 10.4 of <i>Classical Dynamics of Particles and Systems</i>: on the rotating Earth with the Coriolis force (Example 10.3), and from an inertial frame as a central-force orbit (Example 10.4). Both give Equation 10.35, \(d = \tfrac13\,\omega\cos\lambda\,\sqrt{8h^3/g}\). On the real Earth the effect is tiny (1.55 cm for a 100 m drop at latitude 45°), so the animation uses an exaggerated planet that spins faster and a tower that is a sizable fraction of the planet’s radius.</p>
+</header>
+
+<main>
+<section class="twin">
+  <div class="card frame-card">
+    <canvas id="inertial-canvas" class="square-canvas" aria-label="Inertial frame seen from above the North Pole: the tower turns with the Earth and the falling body gets ahead of it"></canvas>
+    <div class="legend">
+      <span><i class="sw puck-path"></i>Path of the body</span>
+      <span><i class="sw tower-mark"></i>Tower, and its line to the centre</span>
+      <span><i class="sw radius-line"></i>Line from the centre to the body</span>
+    </div>
+  </div>
+  <div class="card frame-card">
+    <canvas id="rot-canvas" class="square-canvas" aria-label="Rotating frame on the Earth: the tower stands still and the falling body is pushed east by the Coriolis force"></canvas>
+    <div class="legend">
+      <span><i class="sw force-grav"></i>Gravity</span>
+      <span><i class="sw force-cf"></i>Centrifugal</span>
+      <span><i class="sw force-cor"></i>Coriolis</span>
+      <span><i class="sw ink-trace"></i>The three pictures in the table</span>
+    </div>
+  </div>
+</section>
+
+<section class="twin-controls">
+  <div class="card">
+    <div class="row">
+      <button type="button" class="btn" id="play"></button>
+      <button type="button" class="btn" id="restart">Restart</button>
+      <label class="chk"><input type="checkbox" id="arrows" checked>Force arrows</label>
+    </div>
+    <div class="ctrl"><label for="time">Progress of the fall</label><input id="time" type="range" min="0" max="1000" step="1" value="0"><output id="time-o" for="time"></output></div>
+    <div class="ctrl"><label for="h">Tower height \(h/R\)</label><input id="h" type="range" min="0.02" max="0.4" step="0.01" value="0.15"><output id="h-o" for="h"></output></div>
+    <div class="ctrl"><label for="s">Spin \(\omega\sqrt{R/g_0}\)</label><input id="s" type="range" min="0.02" max="0.5" step="0.002" value="0.4"><output id="s-o" for="s"></output></div>
+    <p class="caption">The spin is <span id="o-s-earth"></span> times Earth’s (\(\omega\sqrt{R/g_0} = 0.0588\) for the Earth). The drawing is at the equator, seen from above the North Pole: the Earth turns counterclockwise, so east is to the left. Each fall plays in three seconds.</p>
+  </div>
+
+  <div class="card">
+    <h3>Readings</h3>
+    <dl class="readout">
+      <dt>Time of fall \(T\) (units of \(\sqrt{R/g_0}\))</dt><dd id="o-T"></dd>
+      <dt>Earth turns during the fall, \(\omega T\)</dt><dd id="o-wT"></dd>
+      <dt>Deflection \(d/h\), exact orbit</dt><dd id="o-d"></dd>
+      <dt>“The top moves faster”: \(\omega T\)</dt><dd id="o-1"></dd>
+      <dt>“Same sideways speed”: \(\tfrac13\omega T\)</dt><dd id="o-13"></dd>
+      <dt>Angular momentum: \(\tfrac23\omega T\)</dt><dd id="o-23"></dd>
+      <dt>Equation 10.35, \(d/h\)</dt><dd id="o-35"></dd>
+    </dl>
+    <p class="caption">All values are \(d/h\), the deflection as a fraction of the height. The three pictures use the exact time of fall \(T\); Equation 10.35 uses \(T = \sqrt{2h/g}\) with a constant effective \(g\).</p>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. On the Earth: the Coriolis force</h3>
+    <p>In a frame fixed to the Earth, Equation 10.34 with no other force gives \(\mathbf a_r = \mathbf g - 2\boldsymbol\omega\times\mathbf v_r\). The effective \(\mathbf g\) already contains both centrifugal pieces, from the turning of the origin and of the axes (Equation 10.33). A falling body moves straight down at \(\dot z = -gt\), and the Coriolis acceleration that this downward velocity produces points east:</p>
+    \[\ddot y = 2\omega g t\cos\lambda, \qquad y = \tfrac13\,\omega g t^3\cos\lambda .\]
+    <p>The push grows with the speed of fall, so the deflection grows as \(t^3\). With \(T = \sqrt{2h/g}\) this is Equation 10.35. In the right picture the centrifugal arrow is drawn separately from gravity: at the equator it points straight up, so it only weakens gravity and leaves the plumb line vertical.</p>
+  </div>
+
+  <div class="step">
+    <h3>2. From space: angular momentum</h3>
+    <p>At the moment of release the body moves with the top of the tower, so it has the same angular velocity \(\omega\) as the Earth. Gravity points to the Earth’s centre and exerts no torque about the axis, so the angular momentum \(m\rho^2\dot\varphi\) is conserved, where \(\rho\) is the distance from the axis. As the body falls, \(\rho\) shrinks, so \(\dot\varphi\) grows: like a figure skater pulling in the arms, the body starts to turn faster than the Earth and gets ahead of the tower. With \(\rho \propto R + h - \tfrac12 g t^2\),</p>
+    \[\dot\varphi \approx \omega\left(1 + \frac{g t^2}{R}\right), \qquad \Delta\varphi = \frac{\omega g T^3}{3R} .\]
+    <p>On the ground this extra angle is an arc \(R\cos\lambda\,\Delta\varphi = \tfrac13\,\omega g T^3\cos\lambda\), the same result. In the left picture, watch the line to the body turn ahead of the line to the tower.</p>
+  </div>
+
+  <div class="step">
+    <h3>3. Why two thirds: two tempting wrong pictures</h3>
+    <p>Writing the answer as \(d = \tfrac23\,h\,\omega T\cos\lambda\) invites a comparison with two quick arguments, marked on the ground in the right picture:</p>
+    <div class="table-wrap">
+      <table class="static-table">
+        <thead>
+          <tr><th>Picture</th><th>What it keeps fixed</th><th>Deflection</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>The top of the tower moves faster</td><td>The extra speed \(\omega h\cos\lambda\), for the whole time \(T\)</td><td>\(1\times h\omega T\cos\lambda\)</td></tr>
+          <tr><td>Same sideways speed</td><td>The speed \(\rho\dot\varphi\) across the radius</td><td>\(\tfrac13\times h\omega T\cos\lambda\)</td></tr>
+          <tr><td>Angular momentum</td><td>\(\rho^2\dot\varphi\)</td><td>\(\tfrac23\times h\omega T\cos\lambda\)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The first picture forgets that the body starts with the Earth’s angular velocity and only gains on the tower as it falls; the second keeps the wrong quantity. Only the conserved angular momentum gives the factor \(\tfrac23\) of the Coriolis calculation.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. About the exaggerated planet</h3>
+    <p>The animation follows the exact orbit under \(g_0 R^2/r^2\) gravity, computed numerically. When \(h/R\) and \(\omega T\) are small, the exact deflection, the angular-momentum estimate and Equation 10.35 agree. With a tall tower and a fast spin, gravity weakens with height and the fall takes longer than \(\sqrt{2h/g}\), so Equation 10.35 falls short, while \(\tfrac23\omega T\) with the true time of fall stays close.</p>
+  </div>
+
+  <div class="step">
+    <h3>5. On the real Earth</h3>
+    <div class="ctrl"><label for="real-h">Height \(h\)</label><input id="real-h" type="range" min="1" max="500" step="1" value="100"><output id="real-h-o" for="real-h"></output></div>
+    <div class="ctrl"><label for="lat">Latitude \(\lambda\)</label><input id="lat" type="range" min="0" max="90" step="0.1" value="45"><output id="lat-o" for="lat"></output></div>
+    <dl class="readout">
+      <dt>Time of fall \(\sqrt{2h/g}\)</dt><dd id="o-real-T"></dd>
+      <dt>Eastward deflection (Equation 10.35)</dt><dd id="o-real-d"></dd>
+    </dl>
+    <div class="presets">
+      <button type="button" data-real="100,45">Example 10.3: 100 m at 45°</button>
+      <button type="button" data-real="188,50.9">Reich (1831): 188 m mine shaft at 50.9°N</button>
+      <button type="button" data-real="27,42">Problem 10-22: 27 m shot tower at 42°N</button>
+    </div>
+    <p class="caption">Reich dropped pellets down a mine shaft in Freiberg and measured a mean deflection of 28 mm, smaller than Equation 10.35 predicts; Thornton and Marion attribute the difference to air resistance.</p>
+  </div>
+
+  <p class="source">Thornton, S. T. and Marion, J. B., <i>Classical Dynamics of Particles and Systems</i>, 5th ed., Section 10.4, Examples 10.3 and 10.4, Equations 10.33–10.35, and Problem 10-22.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Play",
+ "pause": "Pause",
+ "inertialTitle": "Inertial frame (seen from above the North Pole)",
+ "rotTitle": "Rotating frame (on the Earth)",
+ "east": "East",
+ "toCentre": "to the Earth’s centre",
+ "released": "release",
+ "plumb": "tower = plumb line"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

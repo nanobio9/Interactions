@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desvio para leste de um corpo em queda — dois referenciais, uma resposta</title>
+<meta name="description" content="Demonstração interativa: um corpo largado de uma torre cai a leste do fio de prumo. Visto do espaço, o momento angular faz com que ele ultrapasse a torre; visto da Terra, a força de Coriolis o empurra para leste.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="pt" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Desvio para leste de um corpo em queda — dois referenciais, uma resposta</h1>
+  <p class="lede">Uma pedra largada do repouso no alto de uma torre não cai ao pé do fio de prumo: cai ligeiramente a leste. Thornton e Marion deduzem o desvio duas vezes na seção 10.4 de <i>Classical Dynamics of Particles and Systems</i>: na Terra em rotação, com a força de Coriolis (exemplo 10.3), e a partir de um referencial inercial, como uma órbita sob uma força central (exemplo 10.4). Ambas dão a equação 10.35, \(d = \tfrac13\,\omega\cos\lambda\,\sqrt{8h^3/g}\). Na Terra real o efeito é minúsculo (1.55 cm para uma queda de 100 m a 45° de latitude), por isso a animação usa um planeta exagerado que gira mais depressa e uma torre que é uma fração considerável do raio do planeta.</p>
+</header>
+
+<main>
+<section class="twin">
+  <div class="card frame-card">
+    <canvas id="inertial-canvas" class="square-canvas" aria-label="Referencial inercial visto de cima do Polo Norte: a torre gira com a Terra e o corpo em queda adianta-se a ela"></canvas>
+    <div class="legend">
+      <span><i class="sw puck-path"></i>Trajetória do corpo</span>
+      <span><i class="sw tower-mark"></i>Torre e a sua linha até o centro</span>
+      <span><i class="sw radius-line"></i>Linha do centro até o corpo</span>
+    </div>
+  </div>
+  <div class="card frame-card">
+    <canvas id="rot-canvas" class="square-canvas" aria-label="Referencial em rotação na Terra: a torre está parada e a força de Coriolis empurra para leste o corpo em queda"></canvas>
+    <div class="legend">
+      <span><i class="sw force-grav"></i>Gravidade</span>
+      <span><i class="sw force-cf"></i>Centrífuga</span>
+      <span><i class="sw force-cor"></i>Coriolis</span>
+      <span><i class="sw ink-trace"></i>As três imagens da tabela</span>
+    </div>
+  </div>
+</section>
+
+<section class="twin-controls">
+  <div class="card">
+    <div class="row">
+      <button type="button" class="btn" id="play"></button>
+      <button type="button" class="btn" id="restart">Reiniciar</button>
+      <label class="chk"><input type="checkbox" id="arrows" checked>Setas de força</label>
+    </div>
+    <div class="ctrl"><label for="time">Andamento da queda</label><input id="time" type="range" min="0" max="1000" step="1" value="0"><output id="time-o" for="time"></output></div>
+    <div class="ctrl"><label for="h">Altura da torre \(h/R\)</label><input id="h" type="range" min="0.02" max="0.4" step="0.01" value="0.15"><output id="h-o" for="h"></output></div>
+    <div class="ctrl"><label for="s">Rotação \(\omega\sqrt{R/g_0}\)</label><input id="s" type="range" min="0.02" max="0.5" step="0.002" value="0.4"><output id="s-o" for="s"></output></div>
+    <p class="caption">A rotação é <span id="o-s-earth"></span> vezes a da Terra (\(\omega\sqrt{R/g_0} = 0.0588\) para a Terra). O desenho está no equador, visto de cima do Polo Norte: a Terra gira no sentido anti-horário, por isso o leste fica à esquerda. Cada queda dura três segundos.</p>
+  </div>
+
+  <div class="card">
+    <h3>Leituras</h3>
+    <dl class="readout">
+      <dt>Tempo de queda \(T\) (em unidades de \(\sqrt{R/g_0}\))</dt><dd id="o-T"></dd>
+      <dt>Rotação da Terra durante a queda, \(\omega T\)</dt><dd id="o-wT"></dd>
+      <dt>Desvio \(d/h\), órbita exata</dt><dd id="o-d"></dd>
+      <dt>“O topo se move mais depressa”: \(\omega T\)</dt><dd id="o-1"></dd>
+      <dt>“Mesma velocidade lateral”: \(\tfrac13\omega T\)</dt><dd id="o-13"></dd>
+      <dt>Momento angular: \(\tfrac23\omega T\)</dt><dd id="o-23"></dd>
+      <dt>Equação 10.35, \(d/h\)</dt><dd id="o-35"></dd>
+    </dl>
+    <p class="caption">Todos os valores são \(d/h\), o desvio como fração da altura. As três imagens usam o tempo de queda exato \(T\); a equação 10.35 usa \(T = \sqrt{2h/g}\) com uma \(g\) efetiva constante.</p>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Na Terra: a força de Coriolis</h3>
+    <p>Num referencial fixo na Terra, a equação 10.34 sem nenhuma outra força dá \(\mathbf a_r = \mathbf g - 2\boldsymbol\omega\times\mathbf v_r\). A \(\mathbf g\) efetiva já contém os dois termos centrífugos, devidos à rotação da origem e dos eixos (equação 10.33). Um corpo em queda move-se verticalmente para baixo com \(\dot z = -gt\), e a aceleração de Coriolis produzida por essa velocidade descendente aponta para leste:</p>
+    \[\ddot y = 2\omega g t\cos\lambda, \qquad y = \tfrac13\,\omega g t^3\cos\lambda .\]
+    <p>O empurrão cresce com a velocidade de queda, de modo que o desvio cresce como \(t^3\). Com \(T = \sqrt{2h/g}\) obtém-se a equação 10.35. Na imagem da direita, a seta centrífuga é desenhada separada da gravidade: no equador ela aponta verticalmente para cima, por isso apenas enfraquece a gravidade e deixa o fio de prumo vertical.</p>
+  </div>
+
+  <div class="step">
+    <h3>2. Do espaço: o momento angular</h3>
+    <p>No instante em que é largado, o corpo move-se com o topo da torre, logo tem a mesma velocidade angular \(\omega\) que a Terra. A gravidade aponta para o centro da Terra e não exerce torque em relação ao eixo, de modo que o momento angular \(m\rho^2\dot\varphi\) se conserva, onde \(\rho\) é a distância ao eixo. À medida que o corpo cai, \(\rho\) diminui e \(\dot\varphi\) aumenta: como uma patinadora que recolhe os braços, o corpo começa a girar mais depressa que a Terra e adianta-se à torre. Com \(\rho \propto R + h - \tfrac12 g t^2\),</p>
+    \[\dot\varphi \approx \omega\left(1 + \frac{g t^2}{R}\right), \qquad \Delta\varphi = \frac{\omega g T^3}{3R} .\]
+    <p>No solo, esse ângulo adicional é um arco \(R\cos\lambda\,\Delta\varphi = \tfrac13\,\omega g T^3\cos\lambda\), o mesmo resultado. Na imagem da esquerda, observe a linha até o corpo girar à frente da linha até a torre.</p>
+  </div>
+
+  <div class="step">
+    <h3>3. Por que dois terços: duas imagens erradas tentadoras</h3>
+    <p>Escrever a resposta como \(d = \tfrac23\,h\,\omega T\cos\lambda\) convida a compará-la com dois argumentos rápidos, marcados no solo na imagem da direita:</p>
+    <div class="table-wrap">
+      <table class="static-table">
+        <thead>
+          <tr><th>Imagem</th><th>O que mantém fixo</th><th>Desvio</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>O topo da torre se move mais depressa</td><td>A velocidade adicional \(\omega h\cos\lambda\), durante todo o tempo \(T\)</td><td>\(1\times h\omega T\cos\lambda\)</td></tr>
+          <tr><td>Mesma velocidade lateral</td><td>A velocidade \(\rho\dot\varphi\) perpendicular ao raio</td><td>\(\tfrac13\times h\omega T\cos\lambda\)</td></tr>
+          <tr><td>Momento angular</td><td>\(\rho^2\dot\varphi\)</td><td>\(\tfrac23\times h\omega T\cos\lambda\)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>A primeira imagem esquece que o corpo parte com a velocidade angular da Terra e só ganha terreno sobre a torre à medida que cai; a segunda conserva a grandeza errada. Só o momento angular conservado dá o fator \(\tfrac23\) do cálculo com a força de Coriolis.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. Sobre o planeta exagerado</h3>
+    <p>A animação segue a órbita exata sob uma gravidade \(g_0 R^2/r^2\), calculada numericamente. Quando \(h/R\) e \(\omega T\) são pequenos, o desvio exato, a estimativa pelo momento angular e a equação 10.35 concordam. Com uma torre alta e uma rotação rápida, a gravidade enfraquece com a altura e a queda dura mais que \(\sqrt{2h/g}\), de modo que a equação 10.35 fica aquém, enquanto \(\tfrac23\omega T\) com o tempo de queda verdadeiro continua próximo.</p>
+  </div>
+
+  <div class="step">
+    <h3>5. Na Terra real</h3>
+    <div class="ctrl"><label for="real-h">Altura \(h\)</label><input id="real-h" type="range" min="1" max="500" step="1" value="100"><output id="real-h-o" for="real-h"></output></div>
+    <div class="ctrl"><label for="lat">Latitude \(\lambda\)</label><input id="lat" type="range" min="0" max="90" step="0.1" value="45"><output id="lat-o" for="lat"></output></div>
+    <dl class="readout">
+      <dt>Tempo de queda \(\sqrt{2h/g}\)</dt><dd id="o-real-T"></dd>
+      <dt>Desvio para leste (equação 10.35)</dt><dd id="o-real-d"></dd>
+    </dl>
+    <div class="presets">
+      <button type="button" data-real="100,45">Exemplo 10.3: 100 m a 45°</button>
+      <button type="button" data-real="188,50.9">Reich (1831): poço de mina de 188 m a 50.9°N</button>
+      <button type="button" data-real="27,42">Problema 10-22: torre de chumbo de 27 m a 42°N</button>
+    </div>
+    <p class="caption">Reich deixou cair esferas de chumbo num poço de mina em Freiberg e mediu um desvio médio de 28 mm, menor do que a equação 10.35 prevê; Thornton e Marion atribuem a diferença à resistência do ar.</p>
+  </div>
+
+  <p class="source">Thornton, S. T. e Marion, J. B., <i>Classical Dynamics of Particles and Systems</i>, 5.ª ed., seção 10.4, exemplos 10.3 e 10.4, equações 10.33–10.35 e problema 10-22.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Reproduzir",
+ "pause": "Pausar",
+ "inertialTitle": "Referencial inercial (visto de cima do Polo Norte)",
+ "rotTitle": "Referencial em rotação (na Terra)",
+ "east": "Leste",
+ "toCentre": "para o centro da Terra",
+ "released": "largada",
+ "plumb": "torre = fio de prumo"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

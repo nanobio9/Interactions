@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simpangan ke Timur pada Benda Jatuh — Dua Kerangka, Satu Jawaban</title>
+<meta name="description" content="Demo interaktif: sebuah benda yang dijatuhkan dari menara mendarat di sebelah timur garis unting-unting. Dilihat dari angkasa, momentum sudut membuatnya mendahului menara; dilihat di Bumi, gaya Coriolis mendorongnya ke timur.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="id" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Simpangan ke Timur pada Benda Jatuh — Dua Kerangka, Satu Jawaban</h1>
+  <p class="lede">Sebuah batu yang dilepas dari keadaan diam di puncak menara tidak mendarat tepat di kaki garis unting-unting: batu itu mendarat sedikit di sebelah timur. Thornton dan Marion menurunkan simpangan ini dua kali dalam Bagian 10.4 <i>Classical Dynamics of Particles and Systems</i>: di Bumi yang berputar dengan gaya Coriolis (Contoh 10.3), dan dari kerangka inersial sebagai orbit gaya sentral (Contoh 10.4). Keduanya menghasilkan Persamaan 10.35, \(d = \tfrac13\,\omega\cos\lambda\,\sqrt{8h^3/g}\). Di Bumi yang sebenarnya efek ini sangat kecil (1,55 cm untuk jatuh setinggi 100 m pada lintang 45°), sehingga animasi ini memakai planet yang dilebih-lebihkan, yang berputar lebih cepat, dan menara yang tingginya merupakan bagian cukup besar dari jari-jari planet.</p>
+</header>
+
+<main>
+<section class="twin">
+  <div class="card frame-card">
+    <canvas id="inertial-canvas" class="square-canvas" aria-label="Kerangka inersial dilihat dari atas Kutub Utara: menara ikut berputar bersama Bumi dan benda jatuh mendahuluinya"></canvas>
+    <div class="legend">
+      <span><i class="sw puck-path"></i>Lintasan benda</span>
+      <span><i class="sw tower-mark"></i>Menara, dan garisnya ke pusat</span>
+      <span><i class="sw radius-line"></i>Garis dari pusat ke benda</span>
+    </div>
+  </div>
+  <div class="card frame-card">
+    <canvas id="rot-canvas" class="square-canvas" aria-label="Kerangka berputar di Bumi: menara diam dan benda jatuh didorong ke timur oleh gaya Coriolis"></canvas>
+    <div class="legend">
+      <span><i class="sw force-grav"></i>Gravitasi</span>
+      <span><i class="sw force-cf"></i>Sentrifugal</span>
+      <span><i class="sw force-cor"></i>Coriolis</span>
+      <span><i class="sw ink-trace"></i>Tiga gambaran dalam tabel</span>
+    </div>
+  </div>
+</section>
+
+<section class="twin-controls">
+  <div class="card">
+    <div class="row">
+      <button type="button" class="btn" id="play"></button>
+      <button type="button" class="btn" id="restart">Mulai ulang</button>
+      <label class="chk"><input type="checkbox" id="arrows" checked>Panah gaya</label>
+    </div>
+    <div class="ctrl"><label for="time">Kemajuan jatuh</label><input id="time" type="range" min="0" max="1000" step="1" value="0"><output id="time-o" for="time"></output></div>
+    <div class="ctrl"><label for="h">Tinggi menara \(h/R\)</label><input id="h" type="range" min="0.02" max="0.4" step="0.01" value="0.15"><output id="h-o" for="h"></output></div>
+    <div class="ctrl"><label for="s">Laju putar \(\omega\sqrt{R/g_0}\)</label><input id="s" type="range" min="0.02" max="0.5" step="0.002" value="0.4"><output id="s-o" for="s"></output></div>
+    <p class="caption">Laju putarnya <span id="o-s-earth"></span> kali laju putar Bumi (\(\omega\sqrt{R/g_0} = 0.0588\) untuk Bumi). Gambar ini berada di khatulistiwa, dilihat dari atas Kutub Utara: Bumi berputar berlawanan arah jarum jam, sehingga timur berada di sebelah kiri. Setiap kejatuhan diputar dalam tiga detik.</p>
+  </div>
+
+  <div class="card">
+    <h3>Pembacaan</h3>
+    <dl class="readout">
+      <dt>Waktu jatuh \(T\) (dalam satuan \(\sqrt{R/g_0}\))</dt><dd id="o-T"></dd>
+      <dt>Sudut putar Bumi selama jatuh, \(\omega T\)</dt><dd id="o-wT"></dd>
+      <dt>Simpangan \(d/h\), orbit eksak</dt><dd id="o-d"></dd>
+      <dt>“Puncak menara bergerak lebih cepat”: \(\omega T\)</dt><dd id="o-1"></dd>
+      <dt>“Kelajuan menyamping sama”: \(\tfrac13\omega T\)</dt><dd id="o-13"></dd>
+      <dt>Momentum sudut: \(\tfrac23\omega T\)</dt><dd id="o-23"></dd>
+      <dt>Persamaan 10.35, \(d/h\)</dt><dd id="o-35"></dd>
+    </dl>
+    <p class="caption">Semua nilai adalah \(d/h\), yaitu simpangan sebagai pecahan dari ketinggian. Ketiga gambaran memakai waktu jatuh eksak \(T\); Persamaan 10.35 memakai \(T = \sqrt{2h/g}\) dengan \(g\) efektif yang konstan.</p>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Di Bumi: gaya Coriolis</h3>
+    <p>Dalam kerangka yang terikat pada Bumi, Persamaan 10.34 tanpa gaya lain memberikan \(\mathbf a_r = \mathbf g - 2\boldsymbol\omega\times\mathbf v_r\). Percepatan \(\mathbf g\) efektif sudah memuat kedua bagian sentrifugal, yang berasal dari perputaran titik asal dan perputaran sumbu (Persamaan 10.33). Benda jatuh bergerak lurus ke bawah dengan \(\dot z = -gt\), dan percepatan Coriolis yang ditimbulkan kecepatan ke bawah ini mengarah ke timur:</p>
+    \[\ddot y = 2\omega g t\cos\lambda, \qquad y = \tfrac13\,\omega g t^3\cos\lambda .\]
+    <p>Dorongan itu bertambah seiring kelajuan jatuh, sehingga simpangan bertambah sebanding dengan \(t^3\). Dengan \(T = \sqrt{2h/g}\) hasilnya adalah Persamaan 10.35. Pada gambar kanan, panah sentrifugal digambar terpisah dari gravitasi: di khatulistiwa panah itu mengarah tegak ke atas, sehingga hanya melemahkan gravitasi dan membiarkan garis unting-unting tetap vertikal.</p>
+  </div>
+
+  <div class="step">
+    <h3>2. Dari angkasa: momentum sudut</h3>
+    <p>Pada saat dilepaskan, benda bergerak bersama puncak menara, sehingga kecepatan sudutnya sama dengan Bumi, yaitu \(\omega\). Gravitasi mengarah ke pusat Bumi dan tidak menghasilkan torsi terhadap sumbu, sehingga momentum sudut \(m\rho^2\dot\varphi\) kekal, dengan \(\rho\) jarak ke sumbu. Ketika benda jatuh, \(\rho\) mengecil sehingga \(\dot\varphi\) membesar: seperti pemain seluncur indah yang menarik lengannya ke dalam, benda mulai berputar lebih cepat daripada Bumi dan mendahului menara. Dengan \(\rho \propto R + h - \tfrac12 g t^2\),</p>
+    \[\dot\varphi \approx \omega\left(1 + \frac{g t^2}{R}\right), \qquad \Delta\varphi = \frac{\omega g T^3}{3R} .\]
+    <p>Di permukaan tanah, sudut tambahan ini berupa busur \(R\cos\lambda\,\Delta\varphi = \tfrac13\,\omega g T^3\cos\lambda\), hasil yang sama. Pada gambar kiri, perhatikan garis ke benda berputar mendahului garis ke menara.</p>
+  </div>
+
+  <div class="step">
+    <h3>3. Mengapa dua pertiga: dua gambaran keliru yang menggoda</h3>
+    <p>Menuliskan jawabannya sebagai \(d = \tfrac23\,h\,\omega T\cos\lambda\) mengundang perbandingan dengan dua argumen cepat, yang ditandai di tanah pada gambar kanan:</p>
+    <div class="table-wrap">
+      <table class="static-table">
+        <thead>
+          <tr><th>Gambaran</th><th>Besaran yang dianggap tetap</th><th>Simpangan</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Puncak menara bergerak lebih cepat</td><td>Kelajuan tambahan \(\omega h\cos\lambda\), selama seluruh waktu \(T\)</td><td>\(1\times h\omega T\cos\lambda\)</td></tr>
+          <tr><td>Kelajuan menyamping sama</td><td>Kelajuan \(\rho\dot\varphi\) yang tegak lurus jari-jari</td><td>\(\tfrac13\times h\omega T\cos\lambda\)</td></tr>
+          <tr><td>Momentum sudut</td><td>\(\rho^2\dot\varphi\)</td><td>\(\tfrac23\times h\omega T\cos\lambda\)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Gambaran pertama lupa bahwa benda berangkat dengan kecepatan sudut Bumi dan baru mendahului menara selama jatuh; gambaran kedua mempertahankan besaran yang salah. Hanya momentum sudut yang kekal yang menghasilkan faktor \(\tfrac23\) dari perhitungan Coriolis.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. Tentang planet yang dilebih-lebihkan</h3>
+    <p>Animasi ini mengikuti orbit eksak di bawah gravitasi \(g_0 R^2/r^2\), yang dihitung secara numerik. Ketika \(h/R\) dan \(\omega T\) kecil, simpangan eksak, perkiraan momentum sudut, dan Persamaan 10.35 saling sesuai. Dengan menara yang tinggi dan putaran yang cepat, gravitasi melemah terhadap ketinggian dan waktu jatuh lebih lama daripada \(\sqrt{2h/g}\), sehingga Persamaan 10.35 memberi hasil yang terlalu kecil, sedangkan \(\tfrac23\omega T\) dengan waktu jatuh sebenarnya tetap dekat.</p>
+  </div>
+
+  <div class="step">
+    <h3>5. Di Bumi yang sebenarnya</h3>
+    <div class="ctrl"><label for="real-h">Ketinggian \(h\)</label><input id="real-h" type="range" min="1" max="500" step="1" value="100"><output id="real-h-o" for="real-h"></output></div>
+    <div class="ctrl"><label for="lat">Lintang \(\lambda\)</label><input id="lat" type="range" min="0" max="90" step="0.1" value="45"><output id="lat-o" for="lat"></output></div>
+    <dl class="readout">
+      <dt>Waktu jatuh \(\sqrt{2h/g}\)</dt><dd id="o-real-T"></dd>
+      <dt>Simpangan ke timur (Persamaan 10.35)</dt><dd id="o-real-d"></dd>
+    </dl>
+    <div class="presets">
+      <button type="button" data-real="100,45">Contoh 10.3: 100 m pada 45°</button>
+      <button type="button" data-real="188,50.9">Reich (1831): sumur tambang 188 m pada 50.9° LU</button>
+      <button type="button" data-real="27,42">Soal 10-22: menara peluru 27 m pada 42° LU</button>
+    </div>
+    <p class="caption">Reich menjatuhkan butiran-butiran logam ke dalam sumur tambang di Freiberg dan mengukur simpangan rata-rata 28 mm, lebih kecil daripada prediksi Persamaan 10.35; Thornton dan Marion menghubungkan selisih ini dengan hambatan udara.</p>
+  </div>
+
+  <p class="source">Thornton, S. T. dan Marion, J. B., <i>Classical Dynamics of Particles and Systems</i>, edisi ke-5, Bagian 10.4, Contoh 10.3 dan 10.4, Persamaan 10.33–10.35, dan Soal 10-22.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Putar",
+ "pause": "Jeda",
+ "inertialTitle": "Kerangka inersial (dilihat dari atas Kutub Utara)",
+ "rotTitle": "Kerangka berputar (di Bumi)",
+ "east": "Timur",
+ "toCentre": "ke pusat Bumi",
+ "released": "pelepasan",
+ "plumb": "menara = garis unting-unting"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

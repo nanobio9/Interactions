@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>회전목마 위의 퍽 — 원심력과 코리올리 힘</title>
+<meta name="description" content="인터랙티브 데모: 돌고 있는 회전목마 위에서 밀어 보낸 마찰 없는 퍽을 지면(직선 운동)과 회전목마 위(원심력과 코리올리 힘 때문에 휘는 경로)에서 각각 바라본다.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="ko" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>회전목마 위의 퍽 — 원심력과 코리올리 힘</h1>
+  <p class="lede">일정한 각속도 \(\omega\)로 도는 회전목마 위의 학생이 매끄럽고 마찰 없는 바닥 위에서 하키 퍽을 밀어 보낸다. 지면에서 보면 퍽을 옆으로 미는 것이 아무것도 없으므로 퍽은 직선을 따라 미끄러진다. 회전목마 위에서 보면 같은 퍽이 휘어진 경로를 따라가며, 학생이 이를 설명하려면 원심력과 코리올리 힘이라는 두 가지 겉보기 힘이 필요하다. 이 페이지는 Thornton과 Marion의 <i>Classical Dynamics of Particles and Systems</i> 10.3절의 예제 10.2와 그림 10-4를 따르며, 책과 같은 단위를 쓴다: 반지름 \(R = 1\) m, \(\omega = 1\) rad/s, 시계 반대 방향.</p>
+</header>
+
+<main>
+<section class="twin">
+  <div class="card frame-card">
+    <canvas id="fixed-canvas" class="square-canvas" aria-label="고정 좌표계: 회전목마가 돌고 퍽은 직선을 따라 미끄러진다"></canvas>
+    <div class="legend">
+      <span><i class="sw puck-path"></i>퍽의 경로</span>
+      <span><i class="sw ink-trace"></i>퍽이 원판 위에 잉크로 남길 자취</span>
+      <span><i class="dot launch-point"></i>출발점(원판과 함께 움직임)</span>
+    </div>
+  </div>
+  <div class="card frame-card">
+    <canvas id="rot-canvas" class="square-canvas" aria-label="회전 좌표계: 회전목마는 정지해 있고 퍽은 휘어진 경로를 따라가며, 퍽에 작용하는 원심력과 코리올리 힘이 화살표로 그려져 있다"></canvas>
+    <div class="legend">
+      <span><i class="sw force-cf"></i>원심력 \(\omega^2\mathbf r\)</span>
+      <span><i class="sw force-cor"></i>코리올리 힘 \(-2\boldsymbol\omega\times\mathbf v_r\)</span>
+      <span><i class="sw force-net"></i>합 \(\mathbf a_r\)</span>
+      <span><i class="sw velocity-arrow"></i>속도</span>
+    </div>
+  </div>
+</section>
+
+<section class="twin-controls">
+  <div class="card">
+    <div class="row">
+      <button type="button" class="btn" id="play"></button>
+      <button type="button" class="btn" id="restart">처음부터</button>
+    </div>
+    <div class="ctrl"><label for="time">시간 \(t\) (s)</label><input id="time" type="range" min="0" max="1" step="0.01" value="0"><output id="time-o" for="time"></output></div>
+    <div class="ctrl"><label for="v0">처음 속력 \(v_0\) (m/s)</label><input id="v0" type="range" min="0" max="2" step="0.001" value="0.8"><output id="v0-o" for="v0"></output></div>
+    <div class="ctrl"><label for="dir">방향(\(x\)축 기준)</label><input id="dir" type="range" min="0" max="359" step="1" value="90"><output id="dir-o" for="dir"></output></div>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="ink" checked>잉크 자취</label>
+      <label class="chk"><input type="checkbox" id="arrows" checked>화살표</label>
+    </div>
+    <p class="caption">퍽은 항상 \((x, y) = (-0.5R, 0)\)에서 출발하며, 처음 속력과 방향은 회전목마 위에서 잰 값이다. 애니메이션의 1초는 실제 운동의 1초에 해당한다. 아래 표에서 그림 10-4의 경우를 고를 수 있다.</p>
+  </div>
+
+  <div class="card">
+    <h3>측정값</h3>
+    <dl class="readout">
+      <dt>시간</dt><dd id="o-t"></dd>
+      <dt>고정 좌표계에서의 속력 \(|\mathbf v_f|\)</dt><dd id="o-vf"></dd>
+      <dt>미끄러져 나갈 때까지의 시간 \(T\)</dt><dd id="o-T"></dd>
+      <dt>원심력 \(\omega^2 r\)</dt><dd id="o-acf"></dd>
+      <dt>코리올리 힘 \(2\omega v_r\)</dt><dd id="o-acor"></dd>
+      <dt>코리올리 힘 ÷ 원심력</dt><dd id="o-ratio"></dd>
+      <dt>합 \(|\mathbf a_r|\)</dt><dd id="o-anet"></dd>
+    </dl>
+    <p class="caption">회전목마 위에서 본 가속도이다. 질량 \(m\)을 곱하면 힘이 된다.</p>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. 겉보기 힘은 두 가지만 남는다</h3>
+    <p>원점이 가속하고 좌표축이 회전하는 좌표계에서 유효 힘은 식 10.25로 주어진다:</p>
+    \[\mathbf F_\text{eff} = \mathbf F - m\ddot{\mathbf R}_f - m\dot{\boldsymbol\omega}\times\mathbf r - m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) - 2m\boldsymbol\omega\times\mathbf v_r .\]
+    <p>회전목마 위에서는 처음 세 항이 사라진다. 바닥에 마찰이 없고 중력은 수직항력과 평형을 이루므로 평면 안에서 \(\mathbf F = 0\)이다. 원점이 고정된 중심에 있으므로 \(\ddot{\mathbf R}_f = 0\)이다. \(\omega\)가 일정하므로 \(\dot{\boldsymbol\omega} = 0\)이다. 남는 것은 식 10.26, 곧 원심력과 코리올리 힘뿐이다:</p>
+    \[\mathbf F_\text{eff} = -m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) - 2m\boldsymbol\omega\times\mathbf v_r .\]
+  </div>
+
+  <div class="step">
+    <h3>2. 지면에서 보면: 직선</h3>
+    <p>평면 안에서 작용하는 실제 힘이 없으므로 퍽은 고정 좌표계에서 등속도 운동을 한다. 출발 순간에는 두 좌표계의 축이 일치하며, 식 10.17(\(\mathbf V = 0\)인 경우)이 그 속도를 준다:</p>
+    \[\mathbf v_f = \mathbf v_r + \boldsymbol\omega\times\mathbf r .\]
+    <p>따라서 퍽은 직선 \(\mathbf r_0 + \mathbf v_f t\)가 가장자리에 닿을 때 미끄러져 나가며, 이로부터 시간 \(T\)를 닫힌 꼴로 구할 수 있다. 잉크 자취를 켜 보자. 회전목마 위에서 보이는 휘어진 경로는 퍽이 도는 원판 위를 곧게 미끄러지면서 그리는 선과 정확히 같다. 표의 행을 클릭하면 그 경우를 불러온다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>경우</th><th>\(v_0\) (m/s)</th><th>방향</th><th>\(|\mathbf v_f|\) (m/s)</th><th>\(T\) 계산값 (s)</th><th>\(T\) 책의 값 (s)</th></tr>
+        </thead>
+        <tbody>
+          <tr data-preset="a" tabindex="0" role="button"><td>그림 10-4a</td><td>1.5</td><td>90°</td><td>1.000</td><td>0.87</td><td>0.86</td></tr>
+          <tr data-preset="b" tabindex="0" role="button"><td>그림 10-4b</td><td>0.8</td><td>90°</td><td>0.300</td><td>2.89</td><td>2.9</td></tr>
+          <tr data-preset="c" tabindex="0" role="button"><td>그림 10-4c</td><td>0.45</td><td>90°</td><td>0.050</td><td>17.32</td><td>17.3</td></tr>
+          <tr data-preset="d" tabindex="0" role="button"><td>그림 10-4d</td><td>0.328</td><td>90°</td><td>0.172</td><td>5.04</td><td>5.0</td></tr>
+          <tr data-preset="e" tabindex="0" role="button"><td>그림 10-4e</td><td>0.47</td><td>45°</td><td>0.372</td><td>3.82</td><td>3.83</td></tr>
+          <tr data-preset="f" tabindex="0" role="button"><td>그림 10-4f</td><td>0.283</td><td>45°</td><td>0.361</td><td>3.29</td><td>3.3</td></tr>
+          <tr data-preset="p4" tabindex="0" role="button"><td>문제 10-4</td><td>0.5</td><td>90°</td><td>0</td><td>∞</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3>3. 문제 10-4: 두 힘이 모두 필요하다</h3>
+    <p>\(+y\) 방향으로 \(v_0 = 0.5\) m/s로 밀면 \(\mathbf v_r = -\boldsymbol\omega\times\mathbf r\)이므로 \(\mathbf v_f = 0\)이다. 즉 퍽은 지면에 대해 정지해 있고 결코 떠나지 않는다. 회전목마 위에서는 퍽이 반지름 \(0.5R\)인 원을 시계 방향으로 돈다. 어느 겉보기 힘도 혼자서는 이 원운동을 설명할 수 없다:</p>
+    \[-m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) = +m\omega^2\mathbf r, \qquad -2m\boldsymbol\omega\times\mathbf v_r = 2m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) = -2m\omega^2\mathbf r .\]
+    <p>원심력은 바깥쪽으로 밀고, 코리올리 힘은 안쪽으로 당기며 그 크기는 원심력의 두 배이다. 둘의 합 \(-m\omega^2\mathbf r\)은 이 원운동에 필요한 구심력과 정확히 같다. 측정값에 나타나는 비는 내내 2이다.</p>
+  </div>
+
+  <p class="source">Thornton, S. T. and Marion, J. B., <i>Classical Dynamics of Particles and Systems</i>, 제5판, 10.3절, 예제 10.2, 그림 10-4, 문제 10-4.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "재생",
+ "pause": "일시 정지",
+ "fixedTitle": "고정 좌표계(지면)",
+ "rotTitle": "회전 좌표계(회전목마)",
+ "never": "떠나지 않음(지면에 대해 정지)"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

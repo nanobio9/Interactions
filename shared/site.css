@@ -311,9 +311,31 @@ tbody tr:hover td { background: color-mix(in srgb, var(--accent) 18%, transparen
 .phase-name { color: var(--accent); }
 .readout .is-active { color: var(--warn); }
 
+/* Rotating-frame pages: merry-go-round puck, eastward deflection */
+.twin { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 24px; }
+.twin-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 14px; margin-top: 14px; }
+.square-canvas { aspect-ratio: 1 / 1; max-height: 70vh; touch-action: auto; }
+.puck-path { background: var(--warn); }
+.ink-trace { background: var(--chart-c4); }
+.launch-point { border: 2px solid var(--muted); }
+.force-cf { background: var(--b1); }
+.force-cor { background: var(--chart-c2); }
+.force-net { background: var(--ext); }
+.force-grav { background: var(--ext); }
+.velocity-arrow { background: var(--accent); }
+.tower-mark { background: var(--axis); }
+.radius-line { background: var(--level); }
+.explain table { margin: 0.6em 0 1em; }
+.explain th,
+.explain td { white-space: normal; }
+.static-table tbody tr { cursor: auto; }
+.static-table tbody tr:hover td { background: none; }
+
 @media (max-width: 900px) {
   .lab { grid-template-columns: minmax(0, 1fr); }
   .frame-controls { grid-template-columns: minmax(0, 1fr); }
+  .twin,
+  .twin-controls { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 600px) {

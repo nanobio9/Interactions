@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ein Puck auf einem Karussell — Zentrifugal- und Corioliskraft</title>
+<meta name="description" content="Interaktive Demo: ein reibungsfreier Puck wird über ein sich drehendes Karussell gestoßen, gesehen vom Boden aus (eine Gerade) und vom Karussell aus (eine durch Zentrifugal- und Corioliskraft gekrümmte Bahn).">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="de" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Ein Puck auf einem Karussell — Zentrifugal- und Corioliskraft</h1>
+  <p class="lede">Eine Studentin auf einem Karussell, das sich mit konstantem \(\omega\) dreht, stößt einen Eishockeypuck über dessen glatte, reibungsfreie Oberfläche. Vom Boden aus gesehen drückt nichts den Puck zur Seite, also gleitet er auf einer Geraden. Vom Karussell aus gesehen folgt derselbe Puck einer gekrümmten Bahn, und die Studentin braucht zwei Scheinkräfte, um sie zu erklären: die Zentrifugalkraft und die Corioliskraft. Diese Seite folgt Beispiel 10.2 und Abbildung 10-4 aus Thornton und Marion, <i>Classical Dynamics of Particles and Systems</i>, Abschnitt 10.3, mit den Einheiten des Buches: Radius \(R = 1\) m und \(\omega = 1\) rad/s, gegen den Uhrzeigersinn.</p>
+</header>
+
+<main>
+<section class="twin">
+  <div class="card frame-card">
+    <canvas id="fixed-canvas" class="square-canvas" aria-label="Ruhendes System: das Karussell dreht sich und der Puck gleitet auf einer Geraden"></canvas>
+    <div class="legend">
+      <span><i class="sw puck-path"></i>Bahn des Pucks</span>
+      <span><i class="sw ink-trace"></i>Spur, die der Puck mit Tinte auf der Scheibe hinterlassen würde</span>
+      <span><i class="dot launch-point"></i>Startpunkt (dreht sich mit der Scheibe)</span>
+    </div>
+  </div>
+  <div class="card frame-card">
+    <canvas id="rot-canvas" class="square-canvas" aria-label="Rotierendes System: das Karussell ruht und der Puck folgt einer gekrümmten Bahn, an der Zentrifugal- und Corioliskraft eingezeichnet sind"></canvas>
+    <div class="legend">
+      <span><i class="sw force-cf"></i>Zentrifugal \(\omega^2\mathbf r\)</span>
+      <span><i class="sw force-cor"></i>Coriolis \(-2\boldsymbol\omega\times\mathbf v_r\)</span>
+      <span><i class="sw force-net"></i>Summe \(\mathbf a_r\)</span>
+      <span><i class="sw velocity-arrow"></i>Geschwindigkeit</span>
+    </div>
+  </div>
+</section>
+
+<section class="twin-controls">
+  <div class="card">
+    <div class="row">
+      <button type="button" class="btn" id="play"></button>
+      <button type="button" class="btn" id="restart">Neustart</button>
+    </div>
+    <div class="ctrl"><label for="time">Zeit \(t\) (s)</label><input id="time" type="range" min="0" max="1" step="0.01" value="0"><output id="time-o" for="time"></output></div>
+    <div class="ctrl"><label for="v0">Anfangsgeschwindigkeit \(v_0\) (m/s)</label><input id="v0" type="range" min="0" max="2" step="0.001" value="0.8"><output id="v0-o" for="v0"></output></div>
+    <div class="ctrl"><label for="dir">Richtung (gegen die \(x\)-Achse)</label><input id="dir" type="range" min="0" max="359" step="1" value="90"><output id="dir-o" for="dir"></output></div>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="ink" checked>Tintenspur</label>
+      <label class="chk"><input type="checkbox" id="arrows" checked>Pfeile</label>
+    </div>
+    <p class="caption">Der Puck startet immer bei \((x, y) = (-0.5R, 0)\); Anfangsgeschwindigkeit und Richtung werden auf dem Karussell gemessen. Eine Sekunde Animation entspricht einer Sekunde der Bewegung. Wählen Sie in der Tabelle unten einen Fall aus Abbildung 10-4.</p>
+  </div>
+
+  <div class="card">
+    <h3>Messwerte</h3>
+    <dl class="readout">
+      <dt>Zeit</dt><dd id="o-t"></dd>
+      <dt>Geschwindigkeit im ruhenden System \(|\mathbf v_f|\)</dt><dd id="o-vf"></dd>
+      <dt>Zeit bis zum Verlassen des Karussells \(T\)</dt><dd id="o-T"></dd>
+      <dt>Zentrifugal \(\omega^2 r\)</dt><dd id="o-acf"></dd>
+      <dt>Coriolis \(2\omega v_r\)</dt><dd id="o-acor"></dd>
+      <dt>Coriolis ÷ zentrifugal</dt><dd id="o-ratio"></dd>
+      <dt>Summe \(|\mathbf a_r|\)</dt><dd id="o-anet"></dd>
+    </dl>
+    <p class="caption">Beschleunigungen, wie sie auf dem Karussell gemessen werden; für die Kräfte mit der Masse \(m\) multiplizieren.</p>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Nur zwei Scheinkräfte bleiben übrig</h3>
+    <p>In einem Bezugssystem, dessen Ursprung beschleunigt ist und dessen Achsen sich drehen, ist die effektive Kraft durch Gleichung 10.25 gegeben:</p>
+    \[\mathbf F_\text{eff} = \mathbf F - m\ddot{\mathbf R}_f - m\dot{\boldsymbol\omega}\times\mathbf r - m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) - 2m\boldsymbol\omega\times\mathbf v_r .\]
+    <p>Auf dem Karussell verschwinden die ersten drei Terme: Die Oberfläche ist reibungsfrei und die Schwerkraft wird durch die Normalkraft ausgeglichen, also gilt \(\mathbf F = 0\) in der Ebene; der Ursprung liegt im festen Mittelpunkt, also \(\ddot{\mathbf R}_f = 0\); und \(\omega\) ist konstant, also \(\dot{\boldsymbol\omega} = 0\). Übrig bleibt Gleichung 10.26, die Zentrifugalkraft und die Corioliskraft, und sonst nichts:</p>
+    \[\mathbf F_\text{eff} = -m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) - 2m\boldsymbol\omega\times\mathbf v_r .\]
+  </div>
+
+  <div class="step">
+    <h3>2. Vom Boden aus: eine Gerade</h3>
+    <p>In der Ebene wirkt keine reale Kraft, also bewegt sich der Puck im ruhenden System mit konstanter Geschwindigkeit. Zu Beginn haben beide Systeme dieselben Achsen, und Gleichung 10.17 (mit \(\mathbf V = 0\)) liefert diese Geschwindigkeit:</p>
+    \[\mathbf v_f = \mathbf v_r + \boldsymbol\omega\times\mathbf r .\]
+    <p>Der Puck verlässt das Karussell also, wenn die Gerade \(\mathbf r_0 + \mathbf v_f t\) den Rand erreicht; daraus folgt die Zeit \(T\) in geschlossener Form. Schalten Sie die Tintenspur ein: Die gekrümmte Bahn, die man auf dem Karussell sieht, ist genau die Linie, die der Puck auf die sich drehende Scheibe zeichnen würde, während er geradlinig über sie gleitet. Klicken Sie auf eine Zeile, um diesen Fall zu laden.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Fall</th><th>\(v_0\) (m/s)</th><th>Richtung</th><th>\(|\mathbf v_f|\) (m/s)</th><th>\(T\) berechnet (s)</th><th>\(T\) im Buch (s)</th></tr>
+        </thead>
+        <tbody>
+          <tr data-preset="a" tabindex="0" role="button"><td>Abbildung 10-4a</td><td>1.5</td><td>90°</td><td>1.000</td><td>0.87</td><td>0.86</td></tr>
+          <tr data-preset="b" tabindex="0" role="button"><td>Abbildung 10-4b</td><td>0.8</td><td>90°</td><td>0.300</td><td>2.89</td><td>2.9</td></tr>
+          <tr data-preset="c" tabindex="0" role="button"><td>Abbildung 10-4c</td><td>0.45</td><td>90°</td><td>0.050</td><td>17.32</td><td>17.3</td></tr>
+          <tr data-preset="d" tabindex="0" role="button"><td>Abbildung 10-4d</td><td>0.328</td><td>90°</td><td>0.172</td><td>5.04</td><td>5.0</td></tr>
+          <tr data-preset="e" tabindex="0" role="button"><td>Abbildung 10-4e</td><td>0.47</td><td>45°</td><td>0.372</td><td>3.82</td><td>3.83</td></tr>
+          <tr data-preset="f" tabindex="0" role="button"><td>Abbildung 10-4f</td><td>0.283</td><td>45°</td><td>0.361</td><td>3.29</td><td>3.3</td></tr>
+          <tr data-preset="p4" tabindex="0" role="button"><td>Aufgabe 10-4</td><td>0.5</td><td>90°</td><td>0</td><td>∞</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3>3. Aufgabe 10-4: Beide Kräfte werden gebraucht</h3>
+    <p>Mit \(v_0 = 0.5\) m/s in \(+y\)-Richtung ist \(\mathbf v_r = -\boldsymbol\omega\times\mathbf r\), also \(\mathbf v_f = 0\): Der Puck ruht gegenüber dem Boden und verlässt das Karussell nie. Auf dem Karussell umkreist er im Uhrzeigersinn den Mittelpunkt mit dem Radius \(0.5R\). Keine der beiden Scheinkräfte allein kann diesen Kreis erklären:</p>
+    \[-m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) = +m\omega^2\mathbf r, \qquad -2m\boldsymbol\omega\times\mathbf v_r = 2m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r) = -2m\omega^2\mathbf r .\]
+    <p>Die Zentrifugalkraft drückt nach außen; die Corioliskraft zieht nach innen und ist doppelt so stark. Ihre Summe, \(-m\omega^2\mathbf r\), ist genau die Zentripetalkraft, die die Kreisbewegung erfordert. Die Messwerte zeigen durchgehend das Verhältnis 2.</p>
+  </div>
+
+  <p class="source">Thornton, S. T. und Marion, J. B., <i>Classical Dynamics of Particles and Systems</i>, 5. Aufl., Abschnitt 10.3, Beispiel 10.2, Abbildung 10-4 und Aufgabe 10-4.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Abspielen",
+ "pause": "Pause",
+ "fixedTitle": "Ruhendes System (der Boden)",
+ "rotTitle": "Rotierendes System (das Karussell)",
+ "never": "nie (ruht gegenüber dem Boden)"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

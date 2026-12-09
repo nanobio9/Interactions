@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>落体の東偏 — 二つの座標系、一つの答え</title>
+<meta name="description" content="インタラクティブ・デモ：塔から落とした物体は鉛直線の足より東に落ちる。宇宙から見ると角運動量のために物体が塔を追い越し、地球上で見るとコリオリ力が物体を東へ押す。">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="ja" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>落体の東偏 — 二つの座標系、一つの答え</h1>
+  <p class="lede">塔の頂上から静かに放した石は、鉛直線（下げ振りの糸）の足には落ちず、わずかに東にずれて落ちる。Thornton と Marion は <i>Classical Dynamics of Particles and Systems</i> 第 10.4 節でこのずれを二通りに導いている：回転する地球の上でコリオリ力を用いる方法（例題 10.3）と、慣性系から中心力による軌道として扱う方法（例題 10.4）である。どちらも式 10.35、\(d = \tfrac13\,\omega\cos\lambda\,\sqrt{8h^3/g}\) を与える。実際の地球ではこの効果はごく小さい（緯度 45° で 100 m 落下させて 1.55 cm）ので、アニメーションでは自転を速めた誇張した惑星と、惑星の半径のかなりの割合を占める高い塔を用いる。</p>
+</header>
+
+<main>
+<section class="twin">
+  <div class="card frame-card">
+    <canvas id="inertial-canvas" class="square-canvas" aria-label="北極の上方から見た慣性系：塔は地球とともに回り、落下する物体は塔より先へ進む"></canvas>
+    <div class="legend">
+      <span><i class="sw puck-path"></i>物体の経路</span>
+      <span><i class="sw tower-mark"></i>塔と、塔から中心へ引いた線</span>
+      <span><i class="sw radius-line"></i>中心から物体へ引いた線</span>
+    </div>
+  </div>
+  <div class="card frame-card">
+    <canvas id="rot-canvas" class="square-canvas" aria-label="地球に固定した回転座標系：塔は静止し、落下する物体はコリオリ力によって東へ押される"></canvas>
+    <div class="legend">
+      <span><i class="sw force-grav"></i>重力</span>
+      <span><i class="sw force-cf"></i>遠心力</span>
+      <span><i class="sw force-cor"></i>コリオリ力</span>
+      <span><i class="sw ink-trace"></i>表の三つの描像</span>
+    </div>
+  </div>
+</section>
+
+<section class="twin-controls">
+  <div class="card">
+    <div class="row">
+      <button type="button" class="btn" id="play"></button>
+      <button type="button" class="btn" id="restart">最初から</button>
+      <label class="chk"><input type="checkbox" id="arrows" checked>力の矢印</label>
+    </div>
+    <div class="ctrl"><label for="time">落下の進行</label><input id="time" type="range" min="0" max="1000" step="1" value="0"><output id="time-o" for="time"></output></div>
+    <div class="ctrl"><label for="h">塔の高さ \(h/R\)</label><input id="h" type="range" min="0.02" max="0.4" step="0.01" value="0.15"><output id="h-o" for="h"></output></div>
+    <div class="ctrl"><label for="s">自転 \(\omega\sqrt{R/g_0}\)</label><input id="s" type="range" min="0.02" max="0.5" step="0.002" value="0.4"><output id="s-o" for="s"></output></div>
+    <p class="caption">自転の速さは地球の <span id="o-s-earth"></span> 倍である（地球では \(\omega\sqrt{R/g_0} = 0.0588\)）。図は赤道上の様子を北極の上方から見たもので、地球は反時計回りに回るので東は左になる。1 回の落下は 3 秒で再生される。</p>
+  </div>
+
+  <div class="card">
+    <h3>測定値</h3>
+    <dl class="readout">
+      <dt>落下時間 \(T\)（\(\sqrt{R/g_0}\) 単位）</dt><dd id="o-T"></dd>
+      <dt>落下中の地球の回転角 \(\omega T\)</dt><dd id="o-wT"></dd>
+      <dt>ずれ \(d/h\)、厳密な軌道</dt><dd id="o-d"></dd>
+      <dt>「頂上のほうが速く動く」：\(\omega T\)</dt><dd id="o-1"></dd>
+      <dt>「横向きの速さが同じ」：\(\tfrac13\omega T\)</dt><dd id="o-13"></dd>
+      <dt>角運動量：\(\tfrac23\omega T\)</dt><dd id="o-23"></dd>
+      <dt>式 10.35、\(d/h\)</dt><dd id="o-35"></dd>
+    </dl>
+    <p class="caption">値はすべて \(d/h\)、つまり高さに対するずれの割合である。三つの描像は厳密な落下時間 \(T\) を用い、式 10.35 は一定の有効重力加速度 \(g\) のもとでの \(T = \sqrt{2h/g}\) を用いる。</p>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. 地球上で：コリオリ力</h3>
+    <p>地球に固定した座標系では、ほかに力がなければ式 10.34 から \(\mathbf a_r = \mathbf g - 2\boldsymbol\omega\times\mathbf v_r\) となる。有効重力加速度 \(\mathbf g\) には、原点の回転と座標軸の回転による二つの遠心力の寄与がすでに含まれている（式 10.33）。落下する物体は \(\dot z = -gt\) でまっすぐ下へ動き、この下向きの速度が生むコリオリ加速度は東を向く：</p>
+    \[\ddot y = 2\omega g t\cos\lambda, \qquad y = \tfrac13\,\omega g t^3\cos\lambda .\]
+    <p>押す力は落下の速さとともに大きくなるので、ずれは \(t^3\) に比例して増える。\(T = \sqrt{2h/g}\) を代入すると式 10.35 になる。右の図では遠心力の矢印を重力とは別に描いている：赤道では遠心力は真上を向くので、重力を弱めるだけで鉛直線は鉛直のままである。</p>
+  </div>
+
+  <div class="step">
+    <h3>2. 宇宙から見ると：角運動量</h3>
+    <p>放した瞬間、物体は塔の頂上とともに動いているので、地球と同じ角速度 \(\omega\) をもつ。重力は地球の中心を向き、自転軸のまわりにトルクを及ぼさないので、角運動量 \(m\rho^2\dot\varphi\) は保存される。ここで \(\rho\) は軸からの距離である。物体が落ちるにつれて \(\rho\) が小さくなるので \(\dot\varphi\) は大きくなる：腕を縮めるフィギュアスケーターのように、物体は地球より速く回りはじめ、塔を追い越す。\(\rho \propto R + h - \tfrac12 g t^2\) とすると、</p>
+    \[\dot\varphi \approx \omega\left(1 + \frac{g t^2}{R}\right), \qquad \Delta\varphi = \frac{\omega g T^3}{3R} .\]
+    <p>地上ではこの余分な角度は弧 \(R\cos\lambda\,\Delta\varphi = \tfrac13\,\omega g T^3\cos\lambda\) となり、同じ結果になる。左の図で、物体へ引いた線が塔へ引いた線より先に回っていく様子を見てほしい。</p>
+  </div>
+
+  <div class="step">
+    <h3>3. なぜ 3 分の 2 なのか：誤りやすい二つの描像</h3>
+    <p>答えを \(d = \tfrac23\,h\,\omega T\cos\lambda\) と書くと、二つの手早い議論と比べたくなる。右の図ではそれらの結果を地面に印で示している：</p>
+    <div class="table-wrap">
+      <table class="static-table">
+        <thead>
+          <tr><th>描像</th><th>一定に保つもの</th><th>ずれ</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>塔の頂上のほうが速く動く</td><td>余分な速さ \(\omega h\cos\lambda\)、時間 \(T\) の間ずっと</td><td>\(1\times h\omega T\cos\lambda\)</td></tr>
+          <tr><td>横向きの速さが同じ</td><td>動径に垂直な速さ \(\rho\dot\varphi\)</td><td>\(\tfrac13\times h\omega T\cos\lambda\)</td></tr>
+          <tr><td>角運動量</td><td>\(\rho^2\dot\varphi\)</td><td>\(\tfrac23\times h\omega T\cos\lambda\)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>一つ目の描像は、物体が地球の角速度をもって出発し、落下するにつれて初めて塔に対して先行していくことを見落としている。二つ目は保つべき量を取り違えている。保存される角運動量だけが、コリオリ力による計算と同じ係数 \(\tfrac23\) を与える。</p>
+  </div>
+
+  <div class="step">
+    <h3>4. 誇張した惑星について</h3>
+    <p>アニメーションは \(g_0 R^2/r^2\) の重力のもとでの厳密な軌道を数値的に計算してたどる。\(h/R\) と \(\omega T\) が小さいときには、厳密なずれ、角運動量による見積もり、式 10.35 の三つが一致する。塔が高く自転が速いと、重力は高さとともに弱まり、落下時間は \(\sqrt{2h/g}\) より長くなる。そのため式 10.35 は小さすぎる値を与えるが、真の落下時間を用いた \(\tfrac23\omega T\) はよく一致したままである。</p>
+  </div>
+
+  <div class="step">
+    <h3>5. 実際の地球では</h3>
+    <div class="ctrl"><label for="real-h">高さ \(h\)</label><input id="real-h" type="range" min="1" max="500" step="1" value="100"><output id="real-h-o" for="real-h"></output></div>
+    <div class="ctrl"><label for="lat">緯度 \(\lambda\)</label><input id="lat" type="range" min="0" max="90" step="0.1" value="45"><output id="lat-o" for="lat"></output></div>
+    <dl class="readout">
+      <dt>落下時間 \(\sqrt{2h/g}\)</dt><dd id="o-real-T"></dd>
+      <dt>東へのずれ（式 10.35）</dt><dd id="o-real-d"></dd>
+    </dl>
+    <div class="presets">
+      <button type="button" data-real="100,45">例題 10.3：45° で 100 m</button>
+      <button type="button" data-real="188,50.9">Reich (1831)：北緯 50.9° の 188 m の立坑</button>
+      <button type="button" data-real="27,42">問題 10-22：北緯 42° の 27 m の弾丸塔</button>
+    </div>
+    <p class="caption">Reich はフライベルクの鉱山の立坑に小球を落とし、平均 28 mm のずれを測定した。これは式 10.35 の予測より小さく、Thornton と Marion はその差を空気抵抗によるものとしている。</p>
+  </div>
+
+  <p class="source">Thornton, S. T. and Marion, J. B., <i>Classical Dynamics of Particles and Systems</i>, 第 5 版, 第 10.4 節, 例題 10.3・10.4, 式 10.33–10.35, 問題 10-22。</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "再生",
+ "pause": "一時停止",
+ "inertialTitle": "慣性系（北極の上方から見る）",
+ "rotTitle": "回転座標系（地球上）",
+ "east": "東",
+ "toCentre": "地球の中心へ",
+ "released": "放す",
+ "plumb": "塔 = 鉛直線"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

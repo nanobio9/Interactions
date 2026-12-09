@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ostabweichung beim freien Fall — zwei Bezugssysteme, ein Ergebnis</title>
+<meta name="description" content="Interaktive Demo: ein von einem Turm fallengelassener Körper landet östlich des Lots. Aus dem Weltraum gesehen eilt er dem Turm wegen der Drehimpulserhaltung voraus; auf der Erde gesehen drückt ihn die Corioliskraft nach Osten.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="de" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Ostabweichung beim freien Fall — zwei Bezugssysteme, ein Ergebnis</h1>
+  <p class="lede">Ein Stein, der oben auf einem Turm aus der Ruhe losgelassen wird, landet nicht am Fußpunkt des Lots, sondern ein wenig östlich davon. Thornton und Marion leiten diese Abweichung in Abschnitt 10.4 von <i>Classical Dynamics of Particles and Systems</i> zweimal her: auf der rotierenden Erde mit der Corioliskraft (Beispiel 10.3) und in einem Inertialsystem als Bahn im Zentralkraftfeld (Beispiel 10.4). Beide Wege führen auf Gleichung 10.35, \(d = \tfrac13\,\omega\cos\lambda\,\sqrt{8h^3/g}\). Auf der realen Erde ist der Effekt winzig (1,55 cm bei 100 m Fallhöhe auf 45° Breite); die Animation verwendet daher einen übertriebenen Planeten, der sich schneller dreht, und einen Turm, dessen Höhe ein beträchtlicher Bruchteil des Planetenradius ist.</p>
+</header>
+
+<main>
+<section class="twin">
+  <div class="card frame-card">
+    <canvas id="inertial-canvas" class="square-canvas" aria-label="Inertialsystem, von oberhalb des Nordpols gesehen: der Turm dreht sich mit der Erde und der fallende Körper eilt ihm voraus"></canvas>
+    <div class="legend">
+      <span><i class="sw puck-path"></i>Bahn des Körpers</span>
+      <span><i class="sw tower-mark"></i>Turm und seine Verbindungslinie zum Mittelpunkt</span>
+      <span><i class="sw radius-line"></i>Linie vom Mittelpunkt zum Körper</span>
+    </div>
+  </div>
+  <div class="card frame-card">
+    <canvas id="rot-canvas" class="square-canvas" aria-label="Mit der Erde rotierendes System: der Turm steht still und der fallende Körper wird von der Corioliskraft nach Osten gedrückt"></canvas>
+    <div class="legend">
+      <span><i class="sw force-grav"></i>Gravitation</span>
+      <span><i class="sw force-cf"></i>Zentrifugal</span>
+      <span><i class="sw force-cor"></i>Coriolis</span>
+      <span><i class="sw ink-trace"></i>Die drei Vorstellungen aus der Tabelle</span>
+    </div>
+  </div>
+</section>
+
+<section class="twin-controls">
+  <div class="card">
+    <div class="row">
+      <button type="button" class="btn" id="play"></button>
+      <button type="button" class="btn" id="restart">Neustart</button>
+      <label class="chk"><input type="checkbox" id="arrows" checked>Kraftpfeile</label>
+    </div>
+    <div class="ctrl"><label for="time">Fortschritt des Falls</label><input id="time" type="range" min="0" max="1000" step="1" value="0"><output id="time-o" for="time"></output></div>
+    <div class="ctrl"><label for="h">Turmhöhe \(h/R\)</label><input id="h" type="range" min="0.02" max="0.4" step="0.01" value="0.15"><output id="h-o" for="h"></output></div>
+    <div class="ctrl"><label for="s">Rotation \(\omega\sqrt{R/g_0}\)</label><input id="s" type="range" min="0.02" max="0.5" step="0.002" value="0.4"><output id="s-o" for="s"></output></div>
+    <p class="caption">Die Rotation ist <span id="o-s-earth"></span>-mal so schnell wie die der Erde (\(\omega\sqrt{R/g_0} = 0.0588\) für die Erde). Die Zeichnung zeigt den Äquator, von oberhalb des Nordpols gesehen: Die Erde dreht sich gegen den Uhrzeigersinn, also liegt Osten links. Jeder Fall dauert in der Animation drei Sekunden.</p>
+  </div>
+
+  <div class="card">
+    <h3>Messwerte</h3>
+    <dl class="readout">
+      <dt>Fallzeit \(T\) (in Einheiten von \(\sqrt{R/g_0}\))</dt><dd id="o-T"></dd>
+      <dt>Drehung der Erde während des Falls, \(\omega T\)</dt><dd id="o-wT"></dd>
+      <dt>Abweichung \(d/h\), exakte Bahn</dt><dd id="o-d"></dd>
+      <dt>„Die Turmspitze ist schneller“: \(\omega T\)</dt><dd id="o-1"></dd>
+      <dt>„Gleiche Quergeschwindigkeit“: \(\tfrac13\omega T\)</dt><dd id="o-13"></dd>
+      <dt>Drehimpuls: \(\tfrac23\omega T\)</dt><dd id="o-23"></dd>
+      <dt>Gleichung 10.35, \(d/h\)</dt><dd id="o-35"></dd>
+    </dl>
+    <p class="caption">Alle Werte sind \(d/h\), die Abweichung als Bruchteil der Höhe. Die drei Vorstellungen verwenden die exakte Fallzeit \(T\); Gleichung 10.35 verwendet \(T = \sqrt{2h/g}\) mit einem konstanten effektiven \(g\).</p>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Auf der Erde: die Corioliskraft</h3>
+    <p>In einem mit der Erde fest verbundenen Bezugssystem liefert Gleichung 10.34 ohne weitere Kräfte \(\mathbf a_r = \mathbf g - 2\boldsymbol\omega\times\mathbf v_r\). Das effektive \(\mathbf g\) enthält bereits beide Zentrifugalanteile, aus der Drehung des Ursprungs und aus der Drehung der Achsen (Gleichung 10.33). Ein fallender Körper bewegt sich mit \(\dot z = -gt\) senkrecht nach unten, und die Coriolisbeschleunigung, die diese abwärts gerichtete Geschwindigkeit erzeugt, zeigt nach Osten:</p>
+    \[\ddot y = 2\omega g t\cos\lambda, \qquad y = \tfrac13\,\omega g t^3\cos\lambda .\]
+    <p>Der Schub wächst mit der Fallgeschwindigkeit, daher wächst die Abweichung wie \(t^3\). Mit \(T = \sqrt{2h/g}\) ergibt sich Gleichung 10.35. Im rechten Bild ist der Zentrifugalpfeil getrennt von der Gravitation gezeichnet: Am Äquator zeigt er senkrecht nach oben, schwächt also nur die Schwerkraft und lässt das Lot senkrecht.</p>
+  </div>
+
+  <div class="step">
+    <h3>2. Aus dem Weltraum: der Drehimpuls</h3>
+    <p>Im Moment des Loslassens bewegt sich der Körper mit der Turmspitze mit, hat also dieselbe Winkelgeschwindigkeit \(\omega\) wie die Erde. Die Gravitation zeigt zum Erdmittelpunkt und übt bezüglich der Achse kein Drehmoment aus; daher bleibt der Drehimpuls \(m\rho^2\dot\varphi\) erhalten, wobei \(\rho\) der Abstand von der Achse ist. Beim Fallen nimmt \(\rho\) ab, also nimmt \(\dot\varphi\) zu: Wie eine Eiskunstläuferin, die die Arme anzieht, dreht sich der Körper schneller als die Erde und eilt dem Turm voraus. Mit \(\rho \propto R + h - \tfrac12 g t^2\) gilt</p>
+    \[\dot\varphi \approx \omega\left(1 + \frac{g t^2}{R}\right), \qquad \Delta\varphi = \frac{\omega g T^3}{3R} .\]
+    <p>Am Boden entspricht dieser zusätzliche Winkel einem Bogen \(R\cos\lambda\,\Delta\varphi = \tfrac13\,\omega g T^3\cos\lambda\), also demselben Ergebnis. Beobachten Sie im linken Bild, wie die Linie zum Körper der Linie zum Turm vorauseilt.</p>
+  </div>
+
+  <div class="step">
+    <h3>3. Warum zwei Drittel: zwei verlockende falsche Vorstellungen</h3>
+    <p>Schreibt man das Ergebnis als \(d = \tfrac23\,h\,\omega T\cos\lambda\), so liegt ein Vergleich mit zwei schnellen Überlegungen nahe, die im rechten Bild am Boden markiert sind:</p>
+    <div class="table-wrap">
+      <table class="static-table">
+        <thead>
+          <tr><th>Vorstellung</th><th>Was dabei konstant bleibt</th><th>Abweichung</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Die Turmspitze bewegt sich schneller</td><td>Die zusätzliche Geschwindigkeit \(\omega h\cos\lambda\), während der ganzen Zeit \(T\)</td><td>\(1\times h\omega T\cos\lambda\)</td></tr>
+          <tr><td>Gleiche Quergeschwindigkeit</td><td>Die Geschwindigkeit \(\rho\dot\varphi\) quer zum Radius</td><td>\(\tfrac13\times h\omega T\cos\lambda\)</td></tr>
+          <tr><td>Drehimpuls</td><td>\(\rho^2\dot\varphi\)</td><td>\(\tfrac23\times h\omega T\cos\lambda\)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Die erste Vorstellung übersieht, dass der Körper mit der Winkelgeschwindigkeit der Erde startet und erst während des Falls gegenüber dem Turm Vorsprung gewinnt; die zweite hält die falsche Größe konstant. Nur der erhaltene Drehimpuls liefert den Faktor \(\tfrac23\) der Coriolis-Rechnung.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. Zum übertriebenen Planeten</h3>
+    <p>Die Animation folgt der exakten, numerisch berechneten Bahn unter der Gravitation \(g_0 R^2/r^2\). Sind \(h/R\) und \(\omega T\) klein, stimmen die exakte Abweichung, die Drehimpulsabschätzung und Gleichung 10.35 überein. Bei einem hohen Turm und schneller Rotation nimmt die Gravitation mit der Höhe ab und der Fall dauert länger als \(\sqrt{2h/g}\); Gleichung 10.35 liefert dann zu wenig, während \(\tfrac23\omega T\) mit der wahren Fallzeit nahe am exakten Wert bleibt.</p>
+  </div>
+
+  <div class="step">
+    <h3>5. Auf der realen Erde</h3>
+    <div class="ctrl"><label for="real-h">Höhe \(h\)</label><input id="real-h" type="range" min="1" max="500" step="1" value="100"><output id="real-h-o" for="real-h"></output></div>
+    <div class="ctrl"><label for="lat">Geographische Breite \(\lambda\)</label><input id="lat" type="range" min="0" max="90" step="0.1" value="45"><output id="lat-o" for="lat"></output></div>
+    <dl class="readout">
+      <dt>Fallzeit \(\sqrt{2h/g}\)</dt><dd id="o-real-T"></dd>
+      <dt>Ostabweichung (Gleichung 10.35)</dt><dd id="o-real-d"></dd>
+    </dl>
+    <div class="presets">
+      <button type="button" data-real="100,45">Beispiel 10.3: 100 m bei 45°</button>
+      <button type="button" data-real="188,50.9">Reich (1831): 188 m tiefer Schacht bei 50,9° N</button>
+      <button type="button" data-real="27,42">Aufgabe 10-22: 27 m hoher Schrotturm bei 42° N</button>
+    </div>
+    <p class="caption">Reich ließ Kugeln in einen Bergwerksschacht in Freiberg fallen und maß eine mittlere Abweichung von 28 mm, weniger als Gleichung 10.35 vorhersagt; Thornton und Marion führen den Unterschied auf den Luftwiderstand zurück.</p>
+  </div>
+
+  <p class="source">Thornton, S. T. und Marion, J. B., <i>Classical Dynamics of Particles and Systems</i>, 5. Aufl., Abschnitt 10.4, Beispiele 10.3 und 10.4, Gleichungen 10.33–10.35 und Aufgabe 10-22.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Abspielen",
+ "pause": "Pause",
+ "inertialTitle": "Inertialsystem (von oberhalb des Nordpols gesehen)",
+ "rotTitle": "Rotierendes System (auf der Erde)",
+ "east": "Osten",
+ "toCentre": "zum Erdmittelpunkt",
+ "released": "Loslassen",
+ "plumb": "Turm = Lot"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

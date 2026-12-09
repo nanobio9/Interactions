@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Déviation vers l’est d’un corps en chute libre — deux référentiels, une seule réponse</title>
+<meta name="description" content="Démonstration interactive : un corps lâché du haut d’une tour tombe à l’est de la verticale du fil à plomb. Vu de l’espace, le moment cinétique lui fait devancer la tour ; vu de la Terre, la force de Coriolis le pousse vers l’est.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="fr" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Déviation vers l’est d’un corps en chute libre — deux référentiels, une seule réponse</h1>
+  <p class="lede">Une pierre lâchée sans vitesse initiale du haut d’une tour ne tombe pas au pied du fil à plomb : elle atterrit légèrement à l’est. Thornton et Marion calculent cette déviation deux fois dans la section 10.4 de <i>Classical Dynamics of Particles and Systems</i> : sur la Terre en rotation avec la force de Coriolis (exemple 10.3), et depuis un référentiel inertiel comme une orbite dans un champ de force centrale (exemple 10.4). Les deux mènent à l’équation 10.35, \(d = \tfrac13\,\omega\cos\lambda\,\sqrt{8h^3/g}\). Sur la Terre réelle, l’effet est minuscule (1,55 cm pour une chute de 100 m à la latitude 45°) ; l’animation utilise donc une planète exagérée, qui tourne plus vite, et une tour dont la hauteur représente une fraction notable du rayon de la planète.</p>
+</header>
+
+<main>
+<section class="twin">
+  <div class="card frame-card">
+    <canvas id="inertial-canvas" class="square-canvas" aria-label="Référentiel inertiel vu au-dessus du pôle Nord : la tour tourne avec la Terre et le corps qui tombe la devance"></canvas>
+    <div class="legend">
+      <span><i class="sw puck-path"></i>Trajectoire du corps</span>
+      <span><i class="sw tower-mark"></i>Tour, et sa droite vers le centre</span>
+      <span><i class="sw radius-line"></i>Droite du centre au corps</span>
+    </div>
+  </div>
+  <div class="card frame-card">
+    <canvas id="rot-canvas" class="square-canvas" aria-label="Référentiel tournant lié à la Terre : la tour est immobile et le corps qui tombe est poussé vers l’est par la force de Coriolis"></canvas>
+    <div class="legend">
+      <span><i class="sw force-grav"></i>Gravitation</span>
+      <span><i class="sw force-cf"></i>Centrifuge</span>
+      <span><i class="sw force-cor"></i>Coriolis</span>
+      <span><i class="sw ink-trace"></i>Les trois raisonnements du tableau</span>
+    </div>
+  </div>
+</section>
+
+<section class="twin-controls">
+  <div class="card">
+    <div class="row">
+      <button type="button" class="btn" id="play"></button>
+      <button type="button" class="btn" id="restart">Recommencer</button>
+      <label class="chk"><input type="checkbox" id="arrows" checked>Flèches des forces</label>
+    </div>
+    <div class="ctrl"><label for="time">Avancement de la chute</label><input id="time" type="range" min="0" max="1000" step="1" value="0"><output id="time-o" for="time"></output></div>
+    <div class="ctrl"><label for="h">Hauteur de la tour \(h/R\)</label><input id="h" type="range" min="0.02" max="0.4" step="0.01" value="0.15"><output id="h-o" for="h"></output></div>
+    <div class="ctrl"><label for="s">Rotation \(\omega\sqrt{R/g_0}\)</label><input id="s" type="range" min="0.02" max="0.5" step="0.002" value="0.4"><output id="s-o" for="s"></output></div>
+    <p class="caption">La rotation vaut <span id="o-s-earth"></span> fois celle de la Terre (\(\omega\sqrt{R/g_0} = 0.0588\) pour la Terre). Le dessin est à l’équateur, vu au-dessus du pôle Nord : la Terre tourne dans le sens trigonométrique, donc l’est est à gauche. Chaque chute dure trois secondes d’animation.</p>
+  </div>
+
+  <div class="card">
+    <h3>Mesures</h3>
+    <dl class="readout">
+      <dt>Durée de la chute \(T\) (en unités de \(\sqrt{R/g_0}\))</dt><dd id="o-T"></dd>
+      <dt>Rotation de la Terre pendant la chute, \(\omega T\)</dt><dd id="o-wT"></dd>
+      <dt>Déviation \(d/h\), orbite exacte</dt><dd id="o-d"></dd>
+      <dt>« Le sommet va plus vite » : \(\omega T\)</dt><dd id="o-1"></dd>
+      <dt>« Même vitesse latérale » : \(\tfrac13\omega T\)</dt><dd id="o-13"></dd>
+      <dt>Moment cinétique : \(\tfrac23\omega T\)</dt><dd id="o-23"></dd>
+      <dt>Équation 10.35, \(d/h\)</dt><dd id="o-35"></dd>
+    </dl>
+    <p class="caption">Toutes les valeurs sont des \(d/h\), la déviation rapportée à la hauteur. Les trois raisonnements utilisent la durée de chute exacte \(T\) ; l’équation 10.35 utilise \(T = \sqrt{2h/g}\) avec un \(g\) effectif constant.</p>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Sur la Terre : la force de Coriolis</h3>
+    <p>Dans un référentiel lié à la Terre, l’équation 10.34 sans autre force donne \(\mathbf a_r = \mathbf g - 2\boldsymbol\omega\times\mathbf v_r\). Le \(\mathbf g\) effectif contient déjà les deux contributions centrifuges, dues à la rotation de l’origine et à celle des axes (équation 10.33). Un corps en chute descend verticalement avec \(\dot z = -gt\), et l’accélération de Coriolis produite par cette vitesse vers le bas est dirigée vers l’est :</p>
+    \[\ddot y = 2\omega g t\cos\lambda, \qquad y = \tfrac13\,\omega g t^3\cos\lambda .\]
+    <p>La poussée croît avec la vitesse de chute, si bien que la déviation croît comme \(t^3\). Avec \(T = \sqrt{2h/g}\), on obtient l’équation 10.35. Sur la figure de droite, la flèche centrifuge est dessinée séparément de la gravitation : à l’équateur, elle est dirigée vers le haut, de sorte qu’elle ne fait qu’affaiblir la pesanteur et laisse le fil à plomb vertical.</p>
+  </div>
+
+  <div class="step">
+    <h3>2. Depuis l’espace : le moment cinétique</h3>
+    <p>Au moment où il est lâché, le corps se déplace avec le sommet de la tour ; il a donc la même vitesse angulaire \(\omega\) que la Terre. La gravitation est dirigée vers le centre de la Terre et n’exerce aucun moment par rapport à l’axe ; le moment cinétique \(m\rho^2\dot\varphi\) est donc conservé, où \(\rho\) est la distance à l’axe. Pendant la chute, \(\rho\) diminue, donc \(\dot\varphi\) augmente : comme une patineuse qui ramène ses bras, le corps se met à tourner plus vite que la Terre et devance la tour. Avec \(\rho \propto R + h - \tfrac12 g t^2\),</p>
+    \[\dot\varphi \approx \omega\left(1 + \frac{g t^2}{R}\right), \qquad \Delta\varphi = \frac{\omega g T^3}{3R} .\]
+    <p>Au sol, cet angle supplémentaire correspond à un arc \(R\cos\lambda\,\Delta\varphi = \tfrac13\,\omega g T^3\cos\lambda\), soit le même résultat. Sur la figure de gauche, observez la droite vers le corps qui tourne en avance sur la droite vers la tour.</p>
+  </div>
+
+  <div class="step">
+    <h3>3. Pourquoi deux tiers : deux raisonnements erronés mais tentants</h3>
+    <p>Écrire la réponse sous la forme \(d = \tfrac23\,h\,\omega T\cos\lambda\) invite à la comparer à deux raisonnements rapides, marqués au sol sur la figure de droite :</p>
+    <div class="table-wrap">
+      <table class="static-table">
+        <thead>
+          <tr><th>Raisonnement</th><th>Grandeur supposée constante</th><th>Déviation</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Le sommet de la tour va plus vite</td><td>L’excédent de vitesse \(\omega h\cos\lambda\), pendant toute la durée \(T\)</td><td>\(1\times h\omega T\cos\lambda\)</td></tr>
+          <tr><td>Même vitesse latérale</td><td>La vitesse \(\rho\dot\varphi\) perpendiculaire au rayon</td><td>\(\tfrac13\times h\omega T\cos\lambda\)</td></tr>
+          <tr><td>Moment cinétique</td><td>\(\rho^2\dot\varphi\)</td><td>\(\tfrac23\times h\omega T\cos\lambda\)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Le premier raisonnement oublie que le corps part avec la vitesse angulaire de la Terre et ne prend de l’avance sur la tour qu’au fil de sa chute ; le second conserve la mauvaise grandeur. Seul le moment cinétique, qui est conservé, redonne le facteur \(\tfrac23\) du calcul avec la force de Coriolis.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. À propos de la planète exagérée</h3>
+    <p>L’animation suit l’orbite exacte dans un champ de gravitation \(g_0 R^2/r^2\), calculée numériquement. Lorsque \(h/R\) et \(\omega T\) sont petits, la déviation exacte, l’estimation par le moment cinétique et l’équation 10.35 concordent. Avec une tour haute et une rotation rapide, la gravitation diminue avec l’altitude et la chute dure plus longtemps que \(\sqrt{2h/g}\) ; l’équation 10.35 sous-estime alors la déviation, tandis que \(\tfrac23\omega T\) calculé avec la vraie durée de chute reste proche.</p>
+  </div>
+
+  <div class="step">
+    <h3>5. Sur la Terre réelle</h3>
+    <div class="ctrl"><label for="real-h">Hauteur \(h\)</label><input id="real-h" type="range" min="1" max="500" step="1" value="100"><output id="real-h-o" for="real-h"></output></div>
+    <div class="ctrl"><label for="lat">Latitude \(\lambda\)</label><input id="lat" type="range" min="0" max="90" step="0.1" value="45"><output id="lat-o" for="lat"></output></div>
+    <dl class="readout">
+      <dt>Durée de la chute \(\sqrt{2h/g}\)</dt><dd id="o-real-T"></dd>
+      <dt>Déviation vers l’est (équation 10.35)</dt><dd id="o-real-d"></dd>
+    </dl>
+    <div class="presets">
+      <button type="button" data-real="100,45">Exemple 10.3 : 100 m à 45°</button>
+      <button type="button" data-real="188,50.9">Reich (1831) : puits de mine de 188 m à 50,9° N</button>
+      <button type="button" data-real="27,42">Problème 10-22 : tour à plomb de 27 m à 42° N</button>
+    </div>
+    <p class="caption">Reich a lâché des billes de plomb dans un puits de mine à Freiberg et a mesuré une déviation moyenne de 28 mm, plus faible que la prédiction de l’équation 10.35 ; Thornton et Marion attribuent l’écart à la résistance de l’air.</p>
+  </div>
+
+  <p class="source">Thornton, S. T. et Marion, J. B., <i>Classical Dynamics of Particles and Systems</i>, 5e éd., section 10.4, exemples 10.3 et 10.4, équations 10.33–10.35 et problème 10-22.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Lecture",
+ "pause": "Pause",
+ "inertialTitle": "Référentiel inertiel (vu au-dessus du pôle Nord)",
+ "rotTitle": "Référentiel tournant (sur la Terre)",
+ "east": "Est",
+ "toCentre": "vers le centre de la Terre",
+ "released": "lâcher",
+ "plumb": "tour = fil à plomb"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>
