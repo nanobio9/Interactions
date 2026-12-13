@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instantaneous Axis (2) — Rotating about Two Intersecting Axes</title>
+<meta name="description" content="Interactive 3D demo: a top spins about its own axis at ω1 while the axis turns about the vertical at ω2. The instantaneous axis lies along ω1 + ω2 and itself turns about the vertical; gravity sets the slow precession of a fast top.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="en">
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Instantaneous Axis (2) — Rotating about Two Intersecting Axes</h1>
+  <p class="lede">A symmetric top, here a wheel on an axle pivoted at \(O\), spins about its own axis with angular velocity \(\vec\omega_1\), while the axis itself turns about the vertical with \(\vec\omega_2\). Both axes pass through \(O\). As in <a href="../../instantaneous-axis-planar/en/">Part 1, two parallel axes</a>, there is a line of points at rest at every instant: the instantaneous axis, along \(\vec\omega_1+\vec\omega_2\). Drag the picture to turn it.</p>
+</header>
+
+<main>
+<section class="lab">
+  <div class="card frame-card">
+    <canvas id="cv" class="ia-canvas ia-orbit" aria-label="A top spinning about its own axis while the axis turns about the vertical, with the angular velocities, their sum and the instantaneous axis"></canvas>
+    <div class="legend">
+      <span><i class="sw ia-omega"></i>\(\vec\omega_1\), \(\vec\omega_2\)</span>
+      <span><i class="sw ia-sum"></i>\(\vec\omega_1+\vec\omega_2\) and the instantaneous axis</span>
+      <span><i class="sw ia-h"></i>\(h_1\), \(h_2\)</span>
+      <span><i class="sw ia-space"></i>Space cone</span>
+      <span><i class="sw ia-body"></i>Body cone</span>
+      <span><i class="sw velocity-arrow"></i>Velocity</span>
+      <span><i class="sw ia-torque"></i>Torque \(\vec N\)</span>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <div class="row">
+        <span class="seg" role="group" aria-label="Mode">
+          <button type="button" id="mode-kin" aria-pressed="true">Kinematics</button>
+          <button type="button" id="mode-grav" aria-pressed="false">With gravity</button>
+        </span>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="restart">Restart</button>
+      </div>
+      <div class="ctrl"><label for="w1">Spin \(\omega_1\) (rad/s)</label><input id="w1" type="range" min="-24" max="24" step="0.5" value="6"><output id="w1-o" for="w1"></output></div>
+      <div class="ctrl"><label for="w2">Precession \(\omega_2\) (rad/s)</label><input id="w2" type="range" min="-6" max="6" step="0.1" value="1.5"><output id="w2-o" for="w2"></output></div>
+      <div class="ctrl"><label for="tilt">Tilt of the axis</label><input id="tilt" type="range" min="0" max="150" step="1" value="40"><output id="tilt-o" for="tilt"></output></div>
+      <div class="ctrl"><label for="speed">Animation speed</label><input id="speed" type="range" min="0.05" max="1" step="0.05" value="0.5"><output id="speed-o" for="speed"></output></div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="h" checked>\(h_1\), \(h_2\)</label>
+        <label class="chk"><input type="checkbox" id="cones">Cones</label>
+        <label class="chk"><input type="checkbox" id="vel" checked>Velocities</label>
+      </div>
+      <div class="presets">
+        <button type="button" data-mode="kin" data-w1="6" data-w2="0" data-tilt="40">No precession</button>
+        <button type="button" data-mode="kin" data-w1="4" data-w2="-2" data-tilt="60" data-cones="1">Cone rolling on a table</button>
+        <button type="button" data-mode="grav" data-w1="20" data-tilt="40">Fast top</button>
+        <button type="button" data-mode="grav" data-w1="3" data-tilt="40">Slow top</button>
+        <button type="button" data-mode="grav" data-w1="12" data-tilt="90">Bicycle wheel</button>
+      </div>
+      <p class="caption">\(\omega_1\) is the spin relative to the vertical plane that contains the axis; the tilt is measured from the upward vertical. With gravity on, \(\omega_2\) is no longer free: it is set by the torque of gravity, for a wheel with \(mg\ell/I_1 = 8\ \text{s}^{-2}\).</p>
+    </div>
+
+    <div class="card">
+      <h3>Readings</h3>
+      <dl class="readout">
+        <dt>\(|\vec\omega_1+\vec\omega_2|\)</dt><dd id="o-W"></dd>
+        <dt>Instantaneous axis from the vertical</dt><dd id="o-beta"></dd>
+        <dt>Instantaneous axis from the top’s axis</dt><dd id="o-gamma"></dd>
+        <dt>\(\omega_1h_1\)</dt><dd id="o-h1"></dd>
+        <dt>\(\omega_2h_2\)</dt><dd id="o-h2"></dd>
+        <dt>Point of the wheel at rest</dt><dd id="o-rest"></dd>
+        <dt>\(\omega_2/\omega_1\)</dt><dd id="o-ratio"></dd>
+      </dl>
+      <p class="caption">\(h_1\) and \(h_2\) are the distances from a point of the instantaneous axis, one unit from \(O\), to the two rotation axes.</p>
+    </div>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Angular velocities add as vectors</h3>
+    <p>A point at \(\vec r\) from \(O\) is carried by both rotations. The turning of the axis gives it \(\vec\omega_2\times\vec r\); the spin, relative to the turning frame, adds \(\vec\omega_1\times\vec r\). Since both axes pass through \(O\),</p>
+    \[\vec v = \vec\omega_1\times\vec r + \vec\omega_2\times\vec r = (\vec\omega_1+\vec\omega_2)\times\vec r .\]
+    <p>At this instant the top turns about a single axis, in the direction of \(\vec\omega_1+\vec\omega_2\) and with angular speed \(|\vec\omega_1+\vec\omega_2|\). Every point on that line through \(O\) has \(\vec v = 0\): it is the instantaneous axis. When it passes through the wheel, the wheel’s point at rest is marked \(C\).</p>
+  </div>
+
+  <div class="step">
+    <h3>2. Checking with \(h_1\) and \(h_2\)</h3>
+    <p>Take a point \(Q\) on the instantaneous axis. Its distances to the two axes are \(h_1\) (to the top’s axis) and \(h_2\) (to the vertical). The spin moves \(Q\) at speed \(\omega_1h_1\), the precession at \(\omega_2h_2\), in opposite directions. They cancel because the triangle formed by \(\vec\omega_1\), \(\vec\omega_2\) and their sum gives</p>
+    \[\omega_1h_1 = \omega_2h_2 = \frac{|\vec\omega_1\times\vec\omega_2|}{|\vec\omega_1+\vec\omega_2|}.\]
+    <p>In Part 1 the same balance holds at the point \(C\): \(\omega_1\,\overline{O_1C} = \omega_2\,\overline{O_2C}\).</p>
+  </div>
+
+  <div class="step">
+    <h3>3. The instantaneous axis turns about \(\vec\omega_2\)</h3>
+    <p>\(\vec\omega_1\) turns about the vertical with the axis of the top, and \(\vec\omega_2\) does not change, so their sum, and with it the instantaneous axis, turns about \(\vec\omega_2\) as well. In space it sweeps out the space cone about the vertical. In the top, it sweeps out the body cone about the top’s axis, carried by the top. The two cones touch along the instantaneous axis, which is at rest, so the body cone rolls on the space cone without slipping. These are the two rolling circles of Part 1, now as cones. The preset “Cone rolling on a table” makes this literal: with \(\omega_2 = -\omega_1\cos\alpha\), the instantaneous axis is horizontal, the space cone flattens into the table, and the body cone is a cone rolling on it.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. Gravity turns the angular momentum</h3>
+    <p>For a top, \(\vec\omega_2\) is usually along the vertical (\(z\)) axis, the direction of gravity. Gravity acts at the centre of mass, a distance \(\ell\) along the axis from \(O\), so its torque about \(O\),</p>
+    \[\vec N = \ell\,\hat n\times(-mg\,\hat z) = mg\ell\;\hat z\times\hat n,\]
+    <p>is horizontal and perpendicular to \(\vec\omega_1\). It therefore hardly changes the magnitude of \(\vec L_1 = I_1\vec\omega_1\), where \(I_1\) is the moment of inertia about the top’s own axis. It changes only \(\vec L_2 = I_2\vec\omega_2\), that is, the direction of \(\vec L_1\). Switch on “With gravity”: the torque \(\vec N\) and the velocity of the tip of \(\vec\omega_1\) point the same way.</p>
+  </div>
+
+  <div class="step">
+    <h3>5. Spin as inertia</h3>
+    <p>When \(L_1\gg L_2\), the total angular momentum is \(\vec L\approx\vec L_1\), and the torque only turns it:</p>
+    \[\vec N\approx\frac{d\vec L_1}{dt}\approx L_1\frac{d\hat L}{dt} = I_1\omega_1\,\omega_2\;\hat z\times\hat n
+    \quad\Rightarrow\quad \omega_2\approx\frac{mg\ell}{I_1\,\omega_1}.\]
+    <p>The tilt drops out. \(L_1\) plays the part of an inertia that resists changes in the direction of the angular momentum: the faster the spin, the slower the precession. A bicycle wheel spinning on a horizontal axle (“Bicycle wheel”) does not fall over but turns slowly about the vertical, and it is harder to make it tumble the faster it spins. The approximation needs \(\omega_2\ll\omega_1\); the readings flag it when the ratio is not small (“Slow top”), and then the real top also nods (nutation).</p>
+  </div>
+
+  <p class="source">Adapted from K. K. Liang, lecture notes “Summary of the theory of symmetric tops”. Part 1: <a href="../../instantaneous-axis-planar/en/">Instantaneous Axis (1) — Rotating about Two Parallel Axes</a>.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Play",
+ "pause": "Pause",
+ "units": "rad/s",
+ "yes": "yes, at {d} from the wheel’s centre",
+ "no": "no (the axis misses the wheel)",
+ "small": "small: approximation good",
+ "large": "not small: approximation poor",
+ "free": "free (kinematics)"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

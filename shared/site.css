@@ -331,6 +331,22 @@ tbody tr:hover td { background: color-mix(in srgb, var(--accent) 18%, transparen
 .static-table tbody tr { cursor: auto; }
 .static-table tbody tr:hover td { background: none; }
 
+/* Instantaneous-axis pages: two parallel axes, two intersecting axes (top) */
+.ia-canvas { aspect-ratio: 1 / 1; max-height: 80vh; }
+.ia-pick { cursor: crosshair; }
+.ia-orbit { cursor: grab; }
+.ia-orbit.dragging { cursor: grabbing; }
+.ia-c { background: var(--bad); }
+.ia-trace { background: var(--b1); }
+.ia-space { background: var(--bad); }
+.ia-body { background: var(--warn); }
+.ia-omega { background: var(--ext); }
+.ia-sum { background: var(--warn); }
+.ia-h { background: var(--ok); }
+.ia-torque { background: var(--chart-c2); }
+.presets button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.ctrl input:disabled { opacity: 0.45; }
+
 @media (max-width: 900px) {
   .lab { grid-template-columns: minmax(0, 1fr); }
   .frame-controls { grid-template-columns: minmax(0, 1fr); }

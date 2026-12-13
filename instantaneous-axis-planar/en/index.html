@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instantaneous Axis (1) — Rotating about Two Parallel Axes</title>
+<meta name="description" content="Interactive demo: a disk spins on the end of a turning arm. At every instant one point of the disk is at rest, and the whole disk turns about it with angular velocity ω1 + ω2.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="en">
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Instantaneous Axis (1) — Rotating about Two Parallel Axes</h1>
+  <p class="lede">At any instant, the points of a rigid body whose velocity is zero form its instantaneous axis. The axis may move from one instant to the next; if it never moves, the body is turning about a fixed axis. Splitting the motion into the motion of the instantaneous axis and a rotation about it is often more convenient than using the centre of mass. Here a disk \(S\) spins about its own axle \(O_2\) at \(\omega_2\) (measured on the arm), while the arm \(O_1O_2\), of length \(R\), turns about \(O_1\) at \(\omega_1\). Part 2, <a href="../../instantaneous-axis-top/en/">two intersecting axes</a>, does the same for a spinning top.</p>
+</header>
+
+<main>
+<section class="lab">
+  <div class="card frame-card">
+    <canvas id="cv" class="ia-canvas ia-pick" aria-label="A disk spinning on the end of a turning arm, with its instantaneous centre of rotation C and the path of a chosen point P"></canvas>
+    <div class="legend">
+      <span><i class="dot ia-c"></i>Instantaneous centre \(C\)</span>
+      <span><i class="sw ia-trace"></i>Path of \(P\)</span>
+      <span><i class="sw ia-space"></i>Path of \(C\) (fixed centrode)</span>
+      <span><i class="sw ia-body"></i>Body centrode (carried by \(S\))</span>
+      <span><i class="sw velocity-arrow"></i>Velocity</span>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="restart">Restart</button>
+      </div>
+      <div class="ctrl"><label for="w1">Arm \(\omega_1\) (rad/s)</label><input id="w1" type="range" min="-2" max="2" step="0.05" value="1"><output id="w1-o" for="w1"></output></div>
+      <div class="ctrl"><label for="w2">Disk on the arm \(\omega_2\) (rad/s)</label><input id="w2" type="range" min="-4" max="4" step="0.05" value="-3"><output id="w2-o" for="w2"></output></div>
+      <div class="ctrl"><label for="a">Disk radius \(a/R\)</label><input id="a" type="range" min="0.3" max="1.5" step="0.05" value="0.8"><output id="a-o" for="a"></output></div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="trace" checked>Path of \(P\)</label>
+        <label class="chk"><input type="checkbox" id="centrodes" checked>Centrodes</label>
+        <label class="chk"><input type="checkbox" id="vel" checked>Velocities</label>
+      </div>
+      <div class="presets">
+        <button type="button" data-w1="1" data-w2="0" data-a="0.8">Disk fixed to the arm</button>
+        <button type="button" data-w1="1" data-w2="-1" data-a="0.8">Disk does not turn</button>
+        <button type="button" data-w1="1" data-w2="1" data-a="0.8">Equal spins</button>
+        <button type="button" data-w1="1" data-w2="-2" data-a="1">Straight-line paths</button>
+        <button type="button" data-w1="1" data-w2="-3" data-a="0.8">Loops</button>
+      </div>
+      <p class="caption">Positive angular velocities are counterclockwise. Click or drag on the picture to choose the point \(P\); it is carried by the disk, and may lie outside it.</p>
+    </div>
+
+    <div class="card">
+      <h3>Readings</h3>
+      <dl class="readout">
+        <dt>\(\omega_1 + \omega_2\)</dt><dd id="o-W"></dd>
+        <dt>\(r_C = -R\omega_1/(\omega_1+\omega_2)\)</dt><dd id="o-rc"></dd>
+        <dt>\(\overline{O_1C} = R + r_C\)</dt><dd id="o-oc"></dd>
+        <dt>Speed of \(P\)</dt><dd id="o-vp"></dd>
+        <dt>\(|\omega_1+\omega_2|\cdot\overline{CP}\)</dt><dd id="o-cp"></dd>
+        <dt>Acceleration of the point at \(C\)</dt><dd id="o-ac"></dd>
+      </dl>
+      <p class="caption">Lengths in units of \(R\), times in seconds.</p>
+    </div>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. The velocity of a point on the disk</h3>
+    <p>Let \(\theta\) be the angle of the arm and \(\phi\) the angle of the line from \(O_2\) to a point \(P\) on the disk, both measured from the fixed \(x\)-axis, with \(r = \overline{O_2P}\). The arm turns at \(\dot\theta = \omega_1\). The disk turns at \(\omega_2\) relative to the arm, as a motor mounted on the arm would drive it, so seen from the ground it turns at \(\dot\phi = \omega_1 + \omega_2\). Then</p>
+    \[\vec P = \overrightarrow{O_1P} = \big(R\cos\theta + r\cos\phi,\; R\sin\theta + r\sin\phi\big),\]
+    \[\dot{\vec P} = \big(-R\omega_1\sin\theta - r(\omega_1+\omega_2)\sin\phi,\; R\omega_1\cos\theta + r(\omega_1+\omega_2)\cos\phi\big).\]
+  </div>
+
+  <div class="step">
+    <h3>2. The point at rest</h3>
+    <p>Look for the point \(C\) at which \(\dot{\vec P} = 0\):</p>
+    \[\left.\begin{aligned} R\omega_1\sin\theta + r(\omega_1+\omega_2)\sin\phi &= 0\\ R\omega_1\cos\theta + r(\omega_1+\omega_2)\cos\phi &= 0 \end{aligned}\right\}\;\Rightarrow\;\left\{\begin{aligned} \phi_C &= \theta\\ r_C &= -\frac{R\,\omega_1}{\omega_1+\omega_2} \end{aligned}\right.\]
+    <p>A negative \(r_C\) means that \(C\) lies on the arm, between \(O_2\) and \(O_1\) or beyond \(O_1\); a positive one, that it lies on the far side of \(O_2\). Either way \(C\) is always on the line \(O_1O_2\), at the distance \(R + r_C = R\,\omega_2/(\omega_1+\omega_2)\) from \(O_1\). It need not lie inside the disk: think of the disk as extended to the whole plane.</p>
+  </div>
+
+  <div class="step">
+    <h3>3. Rotation about \(C\)</h3>
+    <p>Since \(C\) is at rest, the velocity of every point of the disk is that of a pure rotation about \(C\) with the disk’s angular velocity:</p>
+    \[\dot{\vec P} = (\omega_1+\omega_2)\,\hat z\times\overrightarrow{CP}, \qquad |\dot{\vec P}| = |\omega_1+\omega_2|\;\overline{CP}.\]
+    <p>The velocity arrows are perpendicular to the dashed line \(CP\), and the readings show that the two speeds agree. Meanwhile \(C\) itself goes round \(O_1\) on a circle of radius \(R + r_C\) at \(\omega_1\): \(C\) rotates about \(O_1\), and \(S\) rotates about \(C\) with \(\omega_1+\omega_2\).</p>
+  </div>
+
+  <div class="step">
+    <h3>4. Two rolling circles</h3>
+    <p>The path of \(C\) in the plane is the circle of radius \(|R + r_C|\) about \(O_1\), the fixed centrode. The points of the disk that pass through \(C\) form another circle, of radius \(|r_C|\) about \(O_2\), the body centrode, carried along by the disk. Because the point of contact is at rest, the body centrode rolls on the fixed centrode without slipping, like a planet gear on a sun gear. Any motion of this kind can therefore be reproduced by two gears of radii \(|r_C|\) and \(|R + r_C|\). The presets show the special cases:</p>
+    <div class="table-wrap">
+      <table class="static-table">
+        <thead><tr><th>Case</th><th>\(C\)</th><th>Motion</th></tr></thead>
+        <tbody>
+          <tr><td>\(\omega_2 = 0\)</td><td>\(O_1\)</td><td>the disk is fixed to the arm: rotation about a fixed axis</td></tr>
+          <tr><td>\(\omega_2 = -\omega_1\)</td><td>at infinity</td><td>the disk does not turn; every point moves on a circle of radius \(R\) (translation)</td></tr>
+          <tr><td>\(\omega_2 = \omega_1\)</td><td>midway between \(O_1\) and \(O_2\)</td><td>two equal circles roll on each other; rim points trace limaçons</td></tr>
+          <tr><td>\(\omega_2 = -2\omega_1\)</td><td>at \(2R\) from \(O_1\)</td><td>with \(a = R\) the rim rolls inside a circle of radius \(2R\), and every point of the rim moves back and forth on a straight line</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3>5. At rest, but not a fixed axis</h3>
+    <p>The point of the disk at \(C\) has zero velocity, but not zero acceleration. Differentiating \(\dot{\vec P}\) once more and setting \(r = r_C\), \(\phi = \theta\),</p>
+    \[\ddot{\vec P}\big|_{C} = R\,\omega_1\omega_2\,(\cos\theta, \sin\theta).\]
+    <p>It points along the arm and vanishes only when \(\omega_1 = 0\) or \(\omega_2 = 0\), that is, for rotation about a fixed axis. The instantaneous axis gives the velocities of all points at once, but a moment later it is made of other points of the body. Care is needed before using it as the reference point for torque and angular momentum.</p>
+  </div>
+
+  <p class="source">Adapted from K. K. Liang, lecture notes “Summary of the theory of symmetric tops”. Continued in <a href="../../instantaneous-axis-top/en/">Instantaneous Axis (2) — Rotating about Two Intersecting Axes</a>.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Play",
+ "pause": "Pause",
+ "infinity": "at infinity",
+ "translation": "pure translation: no point at rest",
+ "units": "rad/s"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>
