@@ -15,6 +15,7 @@
   const R = 1;
   const TRAIL = 40;          // s of path of P drawn behind it
   const EPS = 1e-9;
+  const SPAN_MAX = 6;       // largest half-size of the picture, in units of R
 
   const $ = id => document.getElementById(id);
   const STR = JSON.parse($('strings').textContent);
@@ -41,8 +42,10 @@
     const w1 = +w1In.value, w2 = +w2In.value, a = +aIn.value, W = w1 + w2;   // w1 disk, w2 arm
     const still = Math.abs(W) < EPS;
     const rc = still ? Infinity : -R * w2 / W;
-    const span = 1.1 * Math.max(R + a, R + len(state.pb),
-      still ? 0 : Math.min(Math.max(Math.abs(R + rc), R + Math.abs(rc)), 3.2));
+    // everything moves on circles about O2, so the picture is fitted to the largest of
+    // them: the disk's rim, the circle of P, and the two centrodes (R + |r_C| covers both);
+    // capped at SPAN_MAX, beyond which an arrow on the edge points to C
+    const span = 1.08 * Math.min(SPAN_MAX, Math.max(R + a, R + len(state.pb), still ? 0 : R + Math.abs(rc)));
     // velocity arrows: the fastest point of the disk gets 0.3·span
     const vmax = still ? R * Math.abs(w2) : Math.abs(W) * (Math.abs(rc) + Math.max(a, len(state.pb)));
     par = { w1, w2, a, W, still, rc, span, kv: vmax > EPS ? 0.3 * span / vmax : 0 };
@@ -123,6 +126,28 @@
       const w = ctx.measureText(text).width;
       ctx.font = font(11); ctx.fillText(sub, x + dx + w, y + dy + 4);
     }
+    ctx.restore();
+  }
+
+  // when C lies outside the picture: an arrow on the edge pointing to it, with its distance
+  function offscreen(ctx, P, C) {
+    const { w, h } = view, m = 22;
+    const [x, y] = P(C), cx = w / 2, cy = h / 2;
+    if (x >= m && x <= w - m && y >= m && y <= h - m) return;
+    const dx = x - cx, dy = y - cy;
+    const f = Math.min((w / 2 - m) / Math.abs(dx || EPS), (h / 2 - m) / Math.abs(dy || EPS));
+    const ex = cx + dx * f, ey = cy + dy * f, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+    ctx.save();
+    ctx.fillStyle = colors.bad;
+    ctx.beginPath();
+    ctx.moveTo(ex + ux * 10, ey + uy * 10);
+    ctx.lineTo(ex - ux * 6 - uy * 7, ey - uy * 6 + ux * 7);
+    ctx.lineTo(ex - ux * 6 + uy * 7, ey - uy * 6 - ux * 7);
+    ctx.closePath(); ctx.fill();
+    ctx.font = mathFont(15);
+    ctx.textAlign = ux > 0.3 ? 'right' : ux < -0.3 ? 'left' : 'center';
+    ctx.textBaseline = uy > 0.3 ? 'bottom' : uy < -0.3 ? 'top' : 'middle';
+    ctx.fillText(`C: ${num(Math.abs(R + par.rc), 1)} R`, ex - ux * 14, ey - uy * 14);
     ctx.restore();
   }
 
@@ -214,6 +239,7 @@
     if (C) {
       dot(ctx, P, C, 6, colors.bad, colors.bg);
       label(ctx, P, C, 'C', colors.bad, 8, -10);
+      offscreen(ctx, P, C);
     }
     label(ctx, P, add(AXLE, rot([par.a, 0], Math.PI / 4)), 'S', colors.ok, 4, -2);
 
@@ -270,14 +296,15 @@
     if (!view) return;
     const r = cv.getBoundingClientRect();
     let x = view.unP([ev.clientX - r.left, ev.clientY - r.top]);
-    if (len(x) > par.span) x = scale(x, par.span / len(x));
     state.pb = rot(sub(x, axleAt(state.t)), -phi(state.t));
-    readPars(); render();
+    render();
   }
   cv.addEventListener('pointerdown', ev => { dragging = true; cv.setPointerCapture(ev.pointerId); pick(ev); });
   cv.addEventListener('pointermove', ev => { if (dragging) pick(ev); });
-  cv.addEventListener('pointerup', () => { dragging = false; });
-  cv.addEventListener('pointercancel', () => { dragging = false; });
+  // the scale is refitted when the point is released, not while dragging
+  const drop = () => { if (dragging) { dragging = false; readPars(); render(); } };
+  cv.addEventListener('pointerup', drop);
+  cv.addEventListener('pointercancel', drop);
 
   let last = null, raf = 0;
   function tick(ms) {

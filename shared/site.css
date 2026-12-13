@@ -346,12 +346,19 @@ tbody tr:hover td { background: color-mix(in srgb, var(--accent) 18%, transparen
 .ia-torque { background: var(--chart-c2); }
 .presets button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .ctrl input:disabled { opacity: 0.45; }
+.ia-stack { display: grid; gap: 14px; margin-top: 24px; }
+.ia-stack .frame-controls .presets,
+.ia-stack .frame-controls .caption { grid-column: 1 / -1; }
+.ia-wide { aspect-ratio: 3 / 2; max-height: 80vh; }
+.ia-readout { grid-template-columns: repeat(3, max-content minmax(5em, 1fr)); gap: 2px 14px; }
 
 @media (max-width: 900px) {
   .lab { grid-template-columns: minmax(0, 1fr); }
   .frame-controls { grid-template-columns: minmax(0, 1fr); }
   .twin,
   .twin-controls { grid-template-columns: minmax(0, 1fr); }
+  .ia-readout { grid-template-columns: max-content 1fr; }
+  .ia-wide { aspect-ratio: 1 / 1; }
 }
 
 @media (max-width: 600px) {
