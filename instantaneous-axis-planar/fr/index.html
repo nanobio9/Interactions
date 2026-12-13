@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Axe instantané (1) — rotation autour de deux axes parallèles</title>
+<meta name="description" content="Démonstration interactive : un disque tourne au bout d’un bras lui-même en rotation. À chaque instant, un point du disque est au repos, et tout le disque tourne autour de lui avec la vitesse angulaire ω1 + ω2.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="fr" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Axe instantané (1) — rotation autour de deux axes parallèles</h1>
+  <p class="lede">À chaque instant, les points d’un solide dont la vitesse est nulle forment son axe instantané de rotation. Cet axe peut se déplacer d’un instant à l’autre ; s’il ne bouge jamais, le solide tourne autour d’un axe fixe. Décomposer le mouvement en mouvement de l’axe instantané et rotation autour de celui-ci est souvent plus commode que de passer par le centre de masse. Ici, un disque \(S\) tourne autour de son propre axe \(O_1\) à \(\omega_1\), mesurée par rapport au bras, tandis que le bras \(O_2O_1\), de longueur \(R\), tourne autour de l’axe fixe \(O_2\) à \(\omega_2\). Comme dans la partie 2, <a href="../../instantaneous-axis-top/fr/">deux axes concourants</a>, l’indice 1 désigne l’axe propre du solide et l’indice 2 l’axe qui l’entraîne.</p>
+</header>
+
+<main>
+<section class="ia-stack">
+  <div class="card frame-controls">
+    <p class="caption">Les vitesses angulaires positives correspondent au sens trigonométrique. Cliquez ou faites glisser sur la figure pour choisir le point \(P\) ; il est entraîné par le disque et peut se trouver en dehors de celui-ci. La figure se dézoome pour montrer les cercles, jusqu’à six fois la longueur du bras ; au-delà, une flèche sur le bord indique la direction de \(C\).</p>
+    <div class="presets">
+      <button type="button" data-w1="0" data-w2="1" data-a="0.8">Disque solidaire du bras</button>
+      <button type="button" data-w1="-1" data-w2="1" data-a="0.8">Le disque ne tourne pas</button>
+      <button type="button" data-w1="1" data-w2="1" data-a="0.8">Rotations égales</button>
+      <button type="button" data-w1="-2" data-w2="1" data-a="1">Trajectoires rectilignes</button>
+      <button type="button" data-w1="-3" data-w2="1" data-a="0.8">Boucles</button>
+    </div>
+    <div class="row">
+      <button type="button" class="btn" id="play"></button>
+      <button type="button" class="btn" id="restart">Recommencer</button>
+      <label class="chk"><input type="checkbox" id="trace" checked>Trajectoire de \(P\)</label>
+      <label class="chk"><input type="checkbox" id="centrodes" checked>Base et roulante</label>
+      <label class="chk"><input type="checkbox" id="vel" checked>Vitesses</label>
+    </div>
+    <div class="ctrl"><label for="w1">Disque par rapport au bras \(\omega_1\) (rad/s)</label><input id="w1" type="range" min="-4" max="4" step="0.05" value="-3"><output id="w1-o" for="w1"></output></div>
+    <div class="ctrl"><label for="w2">Bras \(\omega_2\) (rad/s)</label><input id="w2" type="range" min="-2" max="2" step="0.05" value="1"><output id="w2-o" for="w2"></output></div>
+    <div class="ctrl"><label for="a">Rayon du disque \(a/R\)</label><input id="a" type="range" min="0.3" max="1.5" step="0.05" value="0.8"><output id="a-o" for="a"></output></div>
+  </div>
+
+  <div class="card frame-card">
+    <canvas id="cv" class="ia-wide ia-pick" aria-label="Un disque tournant au bout d’un bras en rotation, avec son centre instantané de rotation C et la trajectoire d’un point P choisi"></canvas>
+    <div class="legend">
+      <span><i class="dot ia-c"></i>Centre instantané de rotation \(C\)</span>
+      <span><i class="sw ia-trace"></i>Trajectoire de \(P\)</span>
+      <span><i class="sw ia-space"></i>Trajectoire de \(C\) (base)</span>
+      <span><i class="sw ia-body"></i>Roulante (entraînée par \(S\))</span>
+      <span><i class="sw velocity-arrow"></i>Vitesse</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Mesures</h3>
+    <dl class="readout ia-readout">
+      <dt>\(\omega_1 + \omega_2\)</dt><dd id="o-W"></dd>
+      <dt>\(r_C = -R\omega_2/(\omega_1+\omega_2)\)</dt><dd id="o-rc"></dd>
+      <dt>\(\overline{O_2C} = R + r_C\)</dt><dd id="o-oc"></dd>
+      <dt>Vitesse de \(P\)</dt><dd id="o-vp"></dd>
+      <dt>\(|\omega_1+\omega_2|\cdot\overline{CP}\)</dt><dd id="o-cp"></dd>
+      <dt>Accélération du point situé en \(C\)</dt><dd id="o-ac"></dd>
+    </dl>
+    <p class="caption">Longueurs en unités de \(R\), temps en secondes.</p>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. La vitesse d’un point du disque</h3>
+    <p>Soit \(\theta\) l’angle du bras et \(\phi\) l’angle de la droite joignant \(O_1\) à un point \(P\) du disque, tous deux mesurés à partir de l’axe fixe des \(x\), avec \(r = \overline{O_1P}\). Le bras tourne à \(\dot\theta = \omega_2\). Le disque tourne à \(\omega_1\) par rapport au bras, comme s’il était entraîné par un moteur monté sur le bras ; vu depuis le sol, il tourne donc à \(\dot\phi = \omega_1 + \omega_2\). Alors</p>
+    \[\vec P = \overrightarrow{O_2P} = \big(R\cos\theta + r\cos\phi,\; R\sin\theta + r\sin\phi\big),\]
+    \[\dot{\vec P} = \big(-R\omega_2\sin\theta - r(\omega_1+\omega_2)\sin\phi,\; R\omega_2\cos\theta + r(\omega_1+\omega_2)\cos\phi\big).\]
+  </div>
+
+  <div class="step">
+    <h3>2. Le point au repos</h3>
+    <p>Cherchons le point \(C\) où \(\dot{\vec P} = 0\) :</p>
+    \[\left.\begin{aligned} R\omega_2\sin\theta + r(\omega_1+\omega_2)\sin\phi &= 0\\ R\omega_2\cos\theta + r(\omega_1+\omega_2)\cos\phi &= 0 \end{aligned}\right\}\;\Rightarrow\;\left\{\begin{aligned} \phi_C &= \theta\\ r_C &= -\frac{R\,\omega_2}{\omega_1+\omega_2} \end{aligned}\right.\]
+    <p>Un \(r_C\) négatif signifie que \(C\) se trouve sur le bras, entre \(O_1\) et \(O_2\), ou au-delà de \(O_2\) ; une valeur positive, qu’il se trouve de l’autre côté de \(O_1\). Dans tous les cas, \(C\) est toujours sur la droite \(O_2O_1\), à la distance \(R + r_C = R\,\omega_1/(\omega_1+\omega_2)\) de \(O_2\). Il n’est pas nécessairement à l’intérieur du disque : imaginez le disque prolongé à tout le plan.</p>
+  </div>
+
+  <div class="step">
+    <h3>3. Rotation autour de \(C\)</h3>
+    <p>Comme \(C\) est au repos, la vitesse de chaque point du disque est celle d’une rotation pure autour de \(C\), avec la vitesse angulaire du disque :</p>
+    \[\dot{\vec P} = (\omega_1+\omega_2)\,\hat z\times\overrightarrow{CP}, \qquad |\dot{\vec P}| = |\omega_1+\omega_2|\;\overline{CP}.\]
+    <p>Les flèches de vitesse sont perpendiculaires à la droite en pointillés \(CP\), et les mesures montrent que les deux vitesses coïncident. Pendant ce temps, \(C\) lui-même tourne autour de \(O_2\) sur un cercle de rayon \(R + r_C\) à \(\omega_2\) : \(C\) tourne autour de \(O_2\), et \(S\) tourne autour de \(C\) à \(\omega_1+\omega_2\). En \(C\), les deux rotations se compensent, \(\omega_1\,\overline{O_1C} = \omega_2\,\overline{O_2C}\), le même équilibre que \(\omega_1h_1 = \omega_2h_2\) dans la partie 2.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. Deux cercles qui roulent l’un sur l’autre</h3>
+    <p>La trajectoire de \(C\) dans le plan est le cercle de rayon \(|R + r_C|\) centré en \(O_2\) : c’est la base. Les points du disque qui passent par \(C\) forment un autre cercle, de rayon \(|r_C|\) centré en \(O_1\) : c’est la roulante, entraînée par le disque. Comme le point de contact est au repos, la roulante roule sans glisser sur la base, comme un satellite sur le planétaire d’un train épicycloïdal. Tout mouvement de ce type peut donc être reproduit par deux engrenages de rayons \(|r_C|\) et \(|R + r_C|\). Les préréglages montrent les cas particuliers :</p>
+    <div class="table-wrap">
+      <table class="static-table">
+        <thead><tr><th>Cas</th><th>\(C\)</th><th>Mouvement</th></tr></thead>
+        <tbody>
+          <tr><td>\(\omega_1 = 0\)</td><td>\(O_2\)</td><td>le disque est solidaire du bras : rotation autour d’un axe fixe</td></tr>
+          <tr><td>\(\omega_1 = -\omega_2\)</td><td>à l’infini</td><td>le disque ne tourne pas ; chaque point décrit un cercle de rayon \(R\) (translation)</td></tr>
+          <tr><td>\(\omega_1 = \omega_2\)</td><td>à mi-chemin entre \(O_2\) et \(O_1\)</td><td>deux cercles égaux roulent l’un sur l’autre ; les points du bord décrivent des limaçons</td></tr>
+          <tr><td>\(\omega_1 = -2\omega_2\)</td><td>à \(2R\) de \(O_2\)</td><td>avec \(a = R\), le bord roule à l’intérieur d’un cercle de rayon \(2R\), et chaque point du bord fait des allers-retours sur une droite</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3>5. Au repos, mais pas un axe fixe</h3>
+    <p>Le point du disque situé en \(C\) a une vitesse nulle, mais pas une accélération nulle. En dérivant \(\dot{\vec P}\) une fois de plus et en posant \(r = r_C\), \(\phi = \theta\),</p>
+    \[\ddot{\vec P}\big|_{C} = R\,\omega_1\omega_2\,(\cos\theta, \sin\theta).\]
+    <p>Elle est dirigée le long du bras et ne s’annule que si \(\omega_1 = 0\) ou \(\omega_2 = 0\), c’est-à-dire pour une rotation autour d’un axe fixe. L’axe instantané donne d’un coup les vitesses de tous les points, mais un instant plus tard il est formé d’autres points du solide. Il faut donc être prudent avant de le prendre comme point de référence pour le moment d’une force et le moment cinétique.</p>
+  </div>
+
+  <p class="source">D’après K. K. Liang, notes de cours « Résumé de la théorie des toupies symétriques ». Suite dans <a href="../../instantaneous-axis-top/fr/">Axe instantané (2) — rotation autour de deux axes concourants</a>.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Lecture",
+ "pause": "Pause",
+ "infinity": "à l’infini",
+ "translation": "translation pure : aucun point au repos",
+ "units": "rad/s"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

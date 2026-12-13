@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>瞬間回転軸 (2) — 交わる二つの軸のまわりの回転</title>
+<meta name="description" content="インタラクティブ 3D デモ：こまが自分の軸のまわりに ω1 で自転し、その軸が鉛直線のまわりに ω2 で回る。瞬間回転軸は ω1 + ω2 の方向にあり、それ自体も鉛直線のまわりに回る。速いこまのゆっくりした歳差運動は重力で決まる。">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="ja" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>瞬間回転軸 (2) — 交わる二つの軸のまわりの回転</h1>
+  <p class="lede">対称こま（ここでは \(O\) を支点とする軸に取り付けた車輪）が、自分の軸のまわりに角速度 \(\vec\omega_1\) で自転し、その軸自体が鉛直線のまわりに \(\vec\omega_2\) で回る。二つの軸はどちらも \(O\) を通る。<a href="../../instantaneous-axis-planar/ja/">第 1 部の平行な二つの軸</a>と同じく、各瞬間に静止している点の並ぶ直線がある：それが \(\vec\omega_1+\vec\omega_2\) の方向の瞬間回転軸である。図をドラッグすると回転できる。</p>
+</header>
+
+<main>
+<section class="lab">
+  <div class="card frame-card">
+    <div class="legend">
+      <span><i class="sw ia-omega"></i>\(\vec\omega_1\)、\(\vec\omega_2\)</span>
+      <span><i class="sw ia-sum"></i>\(\vec\omega_1+\vec\omega_2\) と瞬間回転軸</span>
+      <span><i class="sw ia-h"></i>\(h_1\)、\(h_2\)</span>
+      <span><i class="sw ia-space"></i>空間錐</span>
+      <span><i class="sw ia-body"></i>物体錐</span>
+      <span><i class="sw velocity-arrow"></i>速度</span>
+      <span><i class="sw ia-torque"></i>トルク \(\vec N\)</span>
+    </div>
+    <canvas id="cv" class="ia-canvas ia-orbit" aria-label="自分の軸のまわりに自転しながら、その軸が鉛直線のまわりに回るこま。角速度、その和、瞬間回転軸を表示"></canvas>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <div class="row">
+        <span class="seg" role="group" aria-label="モード">
+          <button type="button" id="mode-kin" aria-pressed="true">運動学</button>
+          <button type="button" id="mode-grav" aria-pressed="false">重力あり</button>
+        </span>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="restart">最初から</button>
+      </div>
+      <div class="ctrl"><label for="w1">自転 \(\omega_1\) (rad/s)</label><input id="w1" type="range" min="-24" max="24" step="0.5" value="6"><output id="w1-o" for="w1"></output></div>
+      <div class="ctrl"><label for="w2">歳差 \(\omega_2\) (rad/s)</label><input id="w2" type="range" min="-6" max="6" step="0.1" value="1.5"><output id="w2-o" for="w2"></output></div>
+      <div class="ctrl"><label for="tilt">軸の傾き</label><input id="tilt" type="range" min="0" max="150" step="1" value="40"><output id="tilt-o" for="tilt"></output></div>
+      <div class="ctrl"><label for="speed">アニメーションの速さ</label><input id="speed" type="range" min="0.05" max="1" step="0.05" value="0.5"><output id="speed-o" for="speed"></output></div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="h">\(h_1\)、\(h_2\)</label>
+        <label class="chk"><input type="checkbox" id="cones" checked>錐面</label>
+        <label class="chk"><input type="checkbox" id="vel" checked>速度</label>
+      </div>
+      <div class="presets">
+        <button type="button" data-mode="kin" data-w1="6" data-w2="0" data-tilt="40">歳差なし</button>
+        <button type="button" data-mode="kin" data-w1="4" data-w2="-2" data-tilt="60" data-cones="1">机の上を転がる円錐</button>
+        <button type="button" data-mode="grav" data-w1="20" data-tilt="40">速いこま</button>
+        <button type="button" data-mode="grav" data-w1="3" data-tilt="40">遅いこま</button>
+        <button type="button" data-mode="grav" data-w1="12" data-tilt="90">自転車の車輪</button>
+      </div>
+      <p class="caption">\(\omega_1\) は軸を含む鉛直面に対する自転の角速度であり、傾きは鉛直上向きから測る。重力をオンにすると \(\omega_2\) は自由に選べなくなり、重力のトルクで決まる。車輪は \(mg\ell/I_1 = 8\ \text{s}^{-2}\) とする。</p>
+    </div>
+
+    <div class="card">
+      <h3>測定値</h3>
+      <dl class="readout">
+        <dt>\(|\vec\omega_1+\vec\omega_2|\)</dt><dd id="o-W"></dd>
+        <dt>鉛直線と瞬間回転軸のなす角</dt><dd id="o-beta"></dd>
+        <dt>こまの軸と瞬間回転軸のなす角</dt><dd id="o-gamma"></dd>
+        <dt>\(\omega_1h_1\)</dt><dd id="o-h1"></dd>
+        <dt>\(\omega_2h_2\)</dt><dd id="o-h2"></dd>
+        <dt>車輪の静止点</dt><dd id="o-rest"></dd>
+        <dt>\(\omega_2/\omega_1\)</dt><dd id="o-ratio"></dd>
+      </dl>
+      <p class="caption">\(h_1\) と \(h_2\) は、瞬間回転軸上で \(O\) から 1 単位離れた点から、二つの回転軸までの距離である。</p>
+    </div>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. 角速度はベクトルとして足し合わされる</h3>
+    <p>\(O\) から \(\vec r\) の位置にある点は、二つの回転の両方によって運ばれる。軸の回転はこの点に \(\vec\omega_2\times\vec r\) を与え、回転する座標系に対する自転がさらに \(\vec\omega_1\times\vec r\) を加える。二つの軸はどちらも \(O\) を通るので</p>
+    \[\vec v = \vec\omega_1\times\vec r + \vec\omega_2\times\vec r = (\vec\omega_1+\vec\omega_2)\times\vec r .\]
+    <p>この瞬間、こまは \(\vec\omega_1+\vec\omega_2\) の方向の一本の軸のまわりに、角速さ \(|\vec\omega_1+\vec\omega_2|\) で回転している。\(O\) を通るこの直線上の点はすべて \(\vec v = 0\) である：これが瞬間回転軸である。この軸が車輪を貫くとき、車輪の静止点を \(C\) で示す。</p>
+  </div>
+
+  <div class="step">
+    <h3>2. \(h_1\) と \(h_2\) による確認</h3>
+    <p>瞬間回転軸上に点 \(Q\) をとる。その点から二つの軸までの距離を \(h_1\)（こまの軸まで）と \(h_2\)（鉛直線まで）とする。自転は \(Q\) を速さ \(\omega_1h_1\) で、歳差は \(\omega_2h_2\) で、互いに逆向きに動かす。\(\vec\omega_1\)、\(\vec\omega_2\) とその和がつくる三角形から</p>
+    \[\omega_1h_1 = \omega_2h_2 = \frac{|\vec\omega_1\times\vec\omega_2|}{|\vec\omega_1+\vec\omega_2|}.\]
+    <p>となるので、二つは打ち消し合う。第 1 部では同じつり合いが点 \(C\) で成り立つ：\(\omega_1\,\overline{O_1C} = \omega_2\,\overline{O_2C}\)。</p>
+  </div>
+
+  <div class="step">
+    <h3>3. 瞬間回転軸は \(\vec\omega_2\) のまわりに回る</h3>
+    <p>\(\vec\omega_1\) はこまの軸とともに鉛直線のまわりに回り、\(\vec\omega_2\) は変わらない。したがって両者の和、つまり瞬間回転軸も \(\vec\omega_2\) のまわりに回る。空間内では、瞬間回転軸は鉛直線を軸とする空間錐を描く。こまの中では、こまの軸を軸とする物体錐を描き、物体錐はこまとともに運ばれる。二つの錐面は静止している瞬間回転軸に沿って接するので、物体錐は空間錐の上を滑らずに転がる。これは第 1 部の転がり合う二つの円が錐面になったものである。プリセット「机の上を転がる円錐」はこれを文字どおりに示す：\(\omega_2 = -\omega_1\cos\alpha\) のとき瞬間回転軸は水平になり、空間錐は平らにつぶれて机の面となり、物体錐はその上を転がる円錐になる。</p>
+  </div>
+
+  <div class="step">
+    <h3>4. 重力が角運動量の向きを変える</h3>
+    <p>こまでは、\(\vec\omega_2\) はふつう重力の方向である鉛直（\(z\)）軸に沿っている。重力は軸上で \(O\) から距離 \(\ell\) の重心に働くので、\(O\) のまわりのそのトルク</p>
+    \[\vec N = \ell\,\hat n\times(-mg\,\hat z) = mg\ell\;\hat z\times\hat n,\]
+    <p>は水平で、\(\vec\omega_1\) に垂直である。したがって \(\vec L_1 = I_1\vec\omega_1\)（\(I_1\) はこま自身の軸のまわりの慣性モーメント）の大きさはほとんど変わらない。変わるのは \(\vec L_2 = I_2\vec\omega_2\)、つまり \(\vec L_1\) の向きだけである。「重力あり」をオンにすると、トルク \(\vec N\) と \(\vec\omega_1\) の先端の速度が同じ向きを向いていることがわかる。</p>
+  </div>
+
+  <div class="step">
+    <h3>5. 慣性としての自転</h3>
+    <p>\(L_1\gg L_2\) のとき、全角運動量は \(\vec L\approx\vec L_1\) であり、トルクはその向きを変えるだけである：</p>
+    \[\vec N\approx\frac{d\vec L_1}{dt}\approx L_1\frac{d\hat L}{dt} = I_1\omega_1\,\omega_2\;\hat z\times\hat n
+    \quad\Rightarrow\quad \omega_2\approx\frac{mg\ell}{I_1\,\omega_1}.\]
+    <p>傾きは式から消える。\(L_1\) は角運動量の向きの変化に逆らう慣性の役割を果たす：自転が速いほど歳差運動は遅い。水平な車軸のまわりに回る自転車の車輪（「自転車の車輪」）は倒れずに鉛直線のまわりをゆっくり回り、速く回すほどひっくり返しにくくなる。この近似には \(\omega_2\ll\omega_1\) が必要である。比が小さくないとき（「遅いこま」）は測定値に表示され、そのとき実際のこまはうなずくような運動（章動）もする。</p>
+  </div>
+
+  <p class="source">K. K. Liang の講義ノート「対称こまの理論のまとめ」より改作。第 1 部：<a href="../../instantaneous-axis-planar/ja/">瞬間回転軸 (1) — 平行な二つの軸のまわりの回転</a>。</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "再生",
+ "pause": "一時停止",
+ "units": "rad/s",
+ "yes": "あり：車輪の中心から {d} の位置",
+ "no": "なし（軸が車輪を通らない）",
+ "small": "小さい：近似は良い",
+ "large": "小さくない：近似は悪い",
+ "free": "自由（運動学）"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

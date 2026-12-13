@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Momentanachse (2) — Drehung um zwei sich schneidende Achsen</title>
+<meta name="description" content="Interaktive 3D-Demonstration: Ein Kreisel dreht sich mit ω1 um seine Figurenachse, während sich diese Achse mit ω2 um die Vertikale dreht. Die Momentanachse liegt in Richtung ω1 + ω2 und dreht sich selbst um die Vertikale; die Schwerkraft bestimmt die langsame Präzession eines schnellen Kreisels.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="de" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Momentanachse (2) — Drehung um zwei sich schneidende Achsen</h1>
+  <p class="lede">Ein symmetrischer Kreisel, hier ein Rad auf einer in \(O\) gelagerten Achse, dreht sich mit der Winkelgeschwindigkeit \(\vec\omega_1\) um seine Figurenachse, während sich die Achse selbst mit \(\vec\omega_2\) um die Vertikale dreht. Beide Achsen gehen durch \(O\). Wie in <a href="../../instantaneous-axis-planar/de/">Teil 1, zwei parallele Achsen</a>, gibt es in jedem Augenblick eine Gerade ruhender Punkte: die Momentanachse, in Richtung \(\vec\omega_1+\vec\omega_2\). Ziehen Sie am Bild, um es zu drehen.</p>
+</header>
+
+<main>
+<section class="lab">
+  <div class="card frame-card">
+    <div class="legend">
+      <span><i class="sw ia-omega"></i>\(\vec\omega_1\), \(\vec\omega_2\)</span>
+      <span><i class="sw ia-sum"></i>\(\vec\omega_1+\vec\omega_2\) und die Momentanachse</span>
+      <span><i class="sw ia-h"></i>\(h_1\), \(h_2\)</span>
+      <span><i class="sw ia-space"></i>Spurkegel (raumfest)</span>
+      <span><i class="sw ia-body"></i>Polkegel (körperfest)</span>
+      <span><i class="sw velocity-arrow"></i>Geschwindigkeit</span>
+      <span><i class="sw ia-torque"></i>Drehmoment \(\vec N\)</span>
+    </div>
+    <canvas id="cv" class="ia-canvas ia-orbit" aria-label="Ein Kreisel, der sich um seine Figurenachse dreht, während sich die Achse um die Vertikale dreht, mit den Winkelgeschwindigkeiten, ihrer Summe und der Momentanachse"></canvas>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <div class="row">
+        <span class="seg" role="group" aria-label="Modus">
+          <button type="button" id="mode-kin" aria-pressed="true">Kinematik</button>
+          <button type="button" id="mode-grav" aria-pressed="false">Mit Schwerkraft</button>
+        </span>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="restart">Neustart</button>
+      </div>
+      <div class="ctrl"><label for="w1">Eigendrehung \(\omega_1\) (rad/s)</label><input id="w1" type="range" min="-24" max="24" step="0.5" value="6"><output id="w1-o" for="w1"></output></div>
+      <div class="ctrl"><label for="w2">Präzession \(\omega_2\) (rad/s)</label><input id="w2" type="range" min="-6" max="6" step="0.1" value="1.5"><output id="w2-o" for="w2"></output></div>
+      <div class="ctrl"><label for="tilt">Neigung der Achse</label><input id="tilt" type="range" min="0" max="150" step="1" value="40"><output id="tilt-o" for="tilt"></output></div>
+      <div class="ctrl"><label for="speed">Animationsgeschwindigkeit</label><input id="speed" type="range" min="0.05" max="1" step="0.05" value="0.5"><output id="speed-o" for="speed"></output></div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="h">\(h_1\), \(h_2\)</label>
+        <label class="chk"><input type="checkbox" id="cones" checked>Kegel</label>
+        <label class="chk"><input type="checkbox" id="vel" checked>Geschwindigkeiten</label>
+      </div>
+      <div class="presets">
+        <button type="button" data-mode="kin" data-w1="6" data-w2="0" data-tilt="40">Ohne Präzession</button>
+        <button type="button" data-mode="kin" data-w1="4" data-w2="-2" data-tilt="60" data-cones="1">Kegel rollt auf einem Tisch</button>
+        <button type="button" data-mode="grav" data-w1="20" data-tilt="40">Schneller Kreisel</button>
+        <button type="button" data-mode="grav" data-w1="3" data-tilt="40">Langsamer Kreisel</button>
+        <button type="button" data-mode="grav" data-w1="12" data-tilt="90">Fahrradrad</button>
+      </div>
+      <p class="caption">\(\omega_1\) ist die Eigendrehung gegenüber der vertikalen Ebene, die die Achse enthält; die Neigung wird von der nach oben weisenden Vertikalen aus gemessen. Mit Schwerkraft ist \(\omega_2\) nicht mehr frei wählbar: Es wird durch das Drehmoment der Schwerkraft bestimmt, für ein Rad mit \(mg\ell/I_1 = 8\ \text{s}^{-2}\).</p>
+    </div>
+
+    <div class="card">
+      <h3>Messwerte</h3>
+      <dl class="readout">
+        <dt>\(|\vec\omega_1+\vec\omega_2|\)</dt><dd id="o-W"></dd>
+        <dt>Winkel der Momentanachse zur Vertikalen</dt><dd id="o-beta"></dd>
+        <dt>Winkel der Momentanachse zur Kreiselachse</dt><dd id="o-gamma"></dd>
+        <dt>\(\omega_1h_1\)</dt><dd id="o-h1"></dd>
+        <dt>\(\omega_2h_2\)</dt><dd id="o-h2"></dd>
+        <dt>Ruhender Punkt des Rades</dt><dd id="o-rest"></dd>
+        <dt>\(\omega_2/\omega_1\)</dt><dd id="o-ratio"></dd>
+      </dl>
+      <p class="caption">\(h_1\) und \(h_2\) sind die Abstände eines Punktes der Momentanachse, eine Einheit von \(O\) entfernt, zu den beiden Drehachsen.</p>
+    </div>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Winkelgeschwindigkeiten addieren sich wie Vektoren</h3>
+    <p>Ein Punkt bei \(\vec r\) von \(O\) aus wird von beiden Drehungen mitgeführt. Die Drehung der Achse gibt ihm \(\vec\omega_2\times\vec r\); die Eigendrehung, relativ zum mitdrehenden System, fügt \(\vec\omega_1\times\vec r\) hinzu. Da beide Achsen durch \(O\) gehen, gilt</p>
+    \[\vec v = \vec\omega_1\times\vec r + \vec\omega_2\times\vec r = (\vec\omega_1+\vec\omega_2)\times\vec r .\]
+    <p>In diesem Augenblick dreht sich der Kreisel um eine einzige Achse, in Richtung von \(\vec\omega_1+\vec\omega_2\) und mit dem Winkelgeschwindigkeitsbetrag \(|\vec\omega_1+\vec\omega_2|\). Jeder Punkt dieser Geraden durch \(O\) hat \(\vec v = 0\): Sie ist die Momentanachse. Wenn sie durch das Rad geht, ist der ruhende Punkt des Rades mit \(C\) markiert.</p>
+  </div>
+
+  <div class="step">
+    <h3>2. Probe mit \(h_1\) und \(h_2\)</h3>
+    <p>Man nehme einen Punkt \(Q\) auf der Momentanachse. Seine Abstände zu den beiden Achsen sind \(h_1\) (zur Kreiselachse) und \(h_2\) (zur Vertikalen). Die Eigendrehung bewegt \(Q\) mit der Geschwindigkeit \(\omega_1h_1\), die Präzession mit \(\omega_2h_2\), in entgegengesetzte Richtungen. Sie heben sich auf, denn das Dreieck aus \(\vec\omega_1\), \(\vec\omega_2\) und ihrer Summe liefert</p>
+    \[\omega_1h_1 = \omega_2h_2 = \frac{|\vec\omega_1\times\vec\omega_2|}{|\vec\omega_1+\vec\omega_2|}.\]
+    <p>In Teil 1 gilt dasselbe Gleichgewicht im Punkt \(C\): \(\omega_1\,\overline{O_1C} = \omega_2\,\overline{O_2C}\).</p>
+  </div>
+
+  <div class="step">
+    <h3>3. Die Momentanachse dreht sich um \(\vec\omega_2\)</h3>
+    <p>\(\vec\omega_1\) dreht sich mit der Kreiselachse um die Vertikale, und \(\vec\omega_2\) ändert sich nicht; also dreht sich auch ihre Summe, und mit ihr die Momentanachse, um \(\vec\omega_2\). Im Raum überstreicht sie den Spurkegel um die Vertikale. Im Kreisel überstreicht sie den Polkegel um die Kreiselachse, der vom Kreisel mitgeführt wird. Die beiden Kegel berühren sich längs der Momentanachse, die ruht, sodass der Polkegel ohne Gleiten auf dem Spurkegel abrollt. Das sind die beiden aufeinander abrollenden Kreise aus Teil 1, nun als Kegel. Die Voreinstellung „Kegel rollt auf einem Tisch“ macht das wörtlich: Mit \(\omega_2 = -\omega_1\cos\alpha\) ist die Momentanachse horizontal, der Spurkegel flacht zur Tischebene ab, und der Polkegel ist ein Kegel, der darauf abrollt.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. Die Schwerkraft dreht den Drehimpuls</h3>
+    <p>Bei einem Kreisel liegt \(\vec\omega_2\) meist längs der vertikalen (\(z\)-)Achse, der Richtung der Schwerkraft. Die Schwerkraft greift im Schwerpunkt an, im Abstand \(\ell\) von \(O\) längs der Achse; ihr Drehmoment bezüglich \(O\),</p>
+    \[\vec N = \ell\,\hat n\times(-mg\,\hat z) = mg\ell\;\hat z\times\hat n,\]
+    <p>ist horizontal und senkrecht zu \(\vec\omega_1\). Es ändert daher den Betrag von \(\vec L_1 = I_1\vec\omega_1\) kaum, wobei \(I_1\) das Trägheitsmoment bezüglich der Figurenachse des Kreisels ist. Es ändert nur \(\vec L_2 = I_2\vec\omega_2\), also die Richtung von \(\vec L_1\). Schalten Sie „Mit Schwerkraft“ ein: Das Drehmoment \(\vec N\) und die Geschwindigkeit der Spitze von \(\vec\omega_1\) zeigen in dieselbe Richtung.</p>
+  </div>
+
+  <div class="step">
+    <h3>5. Eigendrehung als Trägheit</h3>
+    <p>Für \(L_1\gg L_2\) ist der Gesamtdrehimpuls \(\vec L\approx\vec L_1\), und das Drehmoment dreht ihn nur:</p>
+    \[\vec N\approx\frac{d\vec L_1}{dt}\approx L_1\frac{d\hat L}{dt} = I_1\omega_1\,\omega_2\;\hat z\times\hat n
+    \quad\Rightarrow\quad \omega_2\approx\frac{mg\ell}{I_1\,\omega_1}.\]
+    <p>Die Neigung fällt heraus. \(L_1\) spielt die Rolle einer Trägheit, die sich Richtungsänderungen des Drehimpulses widersetzt: Je schneller die Eigendrehung, desto langsamer die Präzession. Ein Fahrradrad, das sich auf einer horizontalen Achse dreht („Fahrradrad“), kippt nicht um, sondern dreht sich langsam um die Vertikale, und es lässt sich umso schwerer umwerfen, je schneller es sich dreht. Die Näherung setzt \(\omega_2\ll\omega_1\) voraus; die Messwerte weisen darauf hin, wenn das Verhältnis nicht klein ist („Langsamer Kreisel“), und dann nickt der wirkliche Kreisel zusätzlich (Nutation).</p>
+  </div>
+
+  <p class="source">Nach K. K. Liang, Vorlesungsnotizen „Zusammenfassung der Theorie des symmetrischen Kreisels“. Teil 1: <a href="../../instantaneous-axis-planar/de/">Momentanachse (1) — Drehung um zwei parallele Achsen</a>.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Abspielen",
+ "pause": "Pause",
+ "units": "rad/s",
+ "yes": "ja, im Abstand {d} vom Radmittelpunkt",
+ "no": "nein (die Achse verfehlt das Rad)",
+ "small": "klein: Näherung gut",
+ "large": "nicht klein: Näherung schlecht",
+ "free": "frei (Kinematik)"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

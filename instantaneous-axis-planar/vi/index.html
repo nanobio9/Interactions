@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trục quay tức thời (1) — Quay quanh hai trục song song</title>
+<meta name="description" content="Mô phỏng tương tác: một đĩa tự quay ở đầu một cánh tay đang quay. Tại mỗi thời điểm có một điểm của đĩa đứng yên, và cả đĩa quay quanh điểm đó với vận tốc góc ω1 + ω2.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="vi" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Trục quay tức thời (1) — Quay quanh hai trục song song</h1>
+  <p class="lede">Tại mỗi thời điểm, các điểm của vật rắn có vận tốc bằng không tạo thành trục quay tức thời của nó. Trục này có thể dịch chuyển từ thời điểm này sang thời điểm khác; nếu nó không bao giờ dịch chuyển thì vật đang quay quanh một trục cố định. Tách chuyển động thành chuyển động của trục quay tức thời và chuyển động quay quanh trục đó thường thuận tiện hơn so với dùng khối tâm. Ở đây một đĩa \(S\) tự quay quanh trục riêng \(O_1\) của nó với \(\omega_1\), đo so với cánh tay, trong khi cánh tay \(O_2O_1\), dài \(R\), quay quanh trục cố định \(O_2\) với \(\omega_2\). Cũng như trong Phần 2, <a href="../../instantaneous-axis-top/vi/">hai trục cắt nhau</a>, chỉ số 1 dùng cho trục riêng của vật và chỉ số 2 cho trục mang nó.</p>
+</header>
+
+<main>
+<section class="ia-stack">
+  <div class="card frame-controls">
+    <p class="caption">Vận tốc góc dương là ngược chiều kim đồng hồ. Nhấp hoặc kéo trên hình để chọn điểm \(P\); điểm này gắn với đĩa và có thể nằm ngoài đĩa. Hình sẽ thu nhỏ để hiện đủ các đường tròn, tối đa gấp sáu lần cánh tay; xa hơn nữa, một mũi tên ở mép hình chỉ về phía \(C\).</p>
+    <div class="presets">
+      <button type="button" data-w1="0" data-w2="1" data-a="0.8">Đĩa gắn cứng vào cánh tay</button>
+      <button type="button" data-w1="-1" data-w2="1" data-a="0.8">Đĩa không quay</button>
+      <button type="button" data-w1="1" data-w2="1" data-a="0.8">Hai vận tốc góc bằng nhau</button>
+      <button type="button" data-w1="-2" data-w2="1" data-a="1">Quỹ đạo thẳng</button>
+      <button type="button" data-w1="-3" data-w2="1" data-a="0.8">Quỹ đạo có vòng</button>
+    </div>
+    <div class="row">
+      <button type="button" class="btn" id="play"></button>
+      <button type="button" class="btn" id="restart">Bắt đầu lại</button>
+      <label class="chk"><input type="checkbox" id="trace" checked>Quỹ đạo của \(P\)</label>
+      <label class="chk"><input type="checkbox" id="centrodes" checked>Tâm tích</label>
+      <label class="chk"><input type="checkbox" id="vel" checked>Vận tốc</label>
+    </div>
+    <div class="ctrl"><label for="w1">Đĩa so với cánh tay \(\omega_1\) (rad/s)</label><input id="w1" type="range" min="-4" max="4" step="0.05" value="-3"><output id="w1-o" for="w1"></output></div>
+    <div class="ctrl"><label for="w2">Cánh tay \(\omega_2\) (rad/s)</label><input id="w2" type="range" min="-2" max="2" step="0.05" value="1"><output id="w2-o" for="w2"></output></div>
+    <div class="ctrl"><label for="a">Bán kính đĩa \(a/R\)</label><input id="a" type="range" min="0.3" max="1.5" step="0.05" value="0.8"><output id="a-o" for="a"></output></div>
+  </div>
+
+  <div class="card frame-card">
+    <canvas id="cv" class="ia-wide ia-pick" aria-label="Một đĩa tự quay ở đầu một cánh tay đang quay, cùng với tâm quay tức thời C và quỹ đạo của một điểm P được chọn"></canvas>
+    <div class="legend">
+      <span><i class="dot ia-c"></i>Tâm quay tức thời \(C\)</span>
+      <span><i class="sw ia-trace"></i>Quỹ đạo của \(P\)</span>
+      <span><i class="sw ia-space"></i>Quỹ đạo của \(C\) (tâm tích cố định)</span>
+      <span><i class="sw ia-body"></i>Tâm tích động (gắn với \(S\))</span>
+      <span><i class="sw velocity-arrow"></i>Vận tốc</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Số đo</h3>
+    <dl class="readout ia-readout">
+      <dt>\(\omega_1 + \omega_2\)</dt><dd id="o-W"></dd>
+      <dt>\(r_C = -R\omega_2/(\omega_1+\omega_2)\)</dt><dd id="o-rc"></dd>
+      <dt>\(\overline{O_2C} = R + r_C\)</dt><dd id="o-oc"></dd>
+      <dt>Tốc độ của \(P\)</dt><dd id="o-vp"></dd>
+      <dt>\(|\omega_1+\omega_2|\cdot\overline{CP}\)</dt><dd id="o-cp"></dd>
+      <dt>Gia tốc của điểm tại \(C\)</dt><dd id="o-ac"></dd>
+    </dl>
+    <p class="caption">Độ dài tính theo đơn vị \(R\), thời gian tính bằng giây.</p>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Vận tốc của một điểm trên đĩa</h3>
+    <p>Gọi \(\theta\) là góc của cánh tay và \(\phi\) là góc của đường thẳng nối \(O_1\) với một điểm \(P\) trên đĩa, cả hai đều đo từ trục \(x\) cố định, với \(r = \overline{O_1P}\). Cánh tay quay với \(\dot\theta = \omega_2\). Đĩa quay với \(\omega_1\) so với cánh tay, như khi được một động cơ gắn trên cánh tay dẫn động, nên nhìn từ mặt đất nó quay với \(\dot\phi = \omega_1 + \omega_2\). Khi đó</p>
+    \[\vec P = \overrightarrow{O_2P} = \big(R\cos\theta + r\cos\phi,\; R\sin\theta + r\sin\phi\big),\]
+    \[\dot{\vec P} = \big(-R\omega_2\sin\theta - r(\omega_1+\omega_2)\sin\phi,\; R\omega_2\cos\theta + r(\omega_1+\omega_2)\cos\phi\big).\]
+  </div>
+
+  <div class="step">
+    <h3>2. Điểm đứng yên</h3>
+    <p>Tìm điểm \(C\) tại đó \(\dot{\vec P} = 0\):</p>
+    \[\left.\begin{aligned} R\omega_2\sin\theta + r(\omega_1+\omega_2)\sin\phi &= 0\\ R\omega_2\cos\theta + r(\omega_1+\omega_2)\cos\phi &= 0 \end{aligned}\right\}\;\Rightarrow\;\left\{\begin{aligned} \phi_C &= \theta\\ r_C &= -\frac{R\,\omega_2}{\omega_1+\omega_2} \end{aligned}\right.\]
+    <p>\(r_C\) âm nghĩa là \(C\) nằm trên cánh tay, giữa \(O_1\) và \(O_2\) hoặc ở phía bên kia \(O_2\); giá trị dương nghĩa là nó nằm ở phía xa của \(O_1\). Dù thế nào, \(C\) luôn nằm trên đường thẳng \(O_2O_1\), cách \(O_2\) một khoảng \(R + r_C = R\,\omega_1/(\omega_1+\omega_2)\). Điểm này không nhất thiết nằm trong đĩa: hãy hình dung đĩa được mở rộng ra toàn mặt phẳng.</p>
+  </div>
+
+  <div class="step">
+    <h3>3. Chuyển động quay quanh \(C\)</h3>
+    <p>Vì \(C\) đứng yên, vận tốc của mọi điểm trên đĩa đúng bằng vận tốc trong một chuyển động quay thuần túy quanh \(C\) với vận tốc góc của đĩa:</p>
+    \[\dot{\vec P} = (\omega_1+\omega_2)\,\hat z\times\overrightarrow{CP}, \qquad |\dot{\vec P}| = |\omega_1+\omega_2|\;\overline{CP}.\]
+    <p>Các mũi tên vận tốc vuông góc với đường nét đứt \(CP\), và phần số đo cho thấy hai tốc độ trùng nhau. Trong khi đó, bản thân \(C\) chạy quanh \(O_2\) trên một đường tròn bán kính \(R + r_C\) với \(\omega_2\): \(C\) quay quanh \(O_2\), còn \(S\) quay quanh \(C\) với \(\omega_1+\omega_2\). Tại \(C\) hai chuyển động quay triệt tiêu nhau, \(\omega_1\,\overline{O_1C} = \omega_2\,\overline{O_2C}\), cùng một sự cân bằng như \(\omega_1h_1 = \omega_2h_2\) trong Phần 2.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. Hai đường tròn lăn</h3>
+    <p>Quỹ đạo của \(C\) trong mặt phẳng là đường tròn bán kính \(|R + r_C|\) tâm \(O_2\), gọi là tâm tích cố định. Các điểm của đĩa lần lượt đi qua \(C\) tạo thành một đường tròn khác, bán kính \(|r_C|\) tâm \(O_1\), gọi là tâm tích động, được đĩa mang theo. Vì điểm tiếp xúc đứng yên, tâm tích động lăn không trượt trên tâm tích cố định, giống như bánh răng hành tinh lăn trên bánh răng mặt trời. Do đó mọi chuyển động loại này đều có thể tái tạo bằng hai bánh răng bán kính \(|r_C|\) và \(|R + r_C|\). Các nút cài đặt sẵn cho thấy những trường hợp đặc biệt:</p>
+    <div class="table-wrap">
+      <table class="static-table">
+        <thead><tr><th>Trường hợp</th><th>\(C\)</th><th>Chuyển động</th></tr></thead>
+        <tbody>
+          <tr><td>\(\omega_1 = 0\)</td><td>\(O_2\)</td><td>đĩa gắn cứng vào cánh tay: quay quanh một trục cố định</td></tr>
+          <tr><td>\(\omega_1 = -\omega_2\)</td><td>ở vô cực</td><td>đĩa không quay; mọi điểm chuyển động trên đường tròn bán kính \(R\) (tịnh tiến)</td></tr>
+          <tr><td>\(\omega_1 = \omega_2\)</td><td>ở chính giữa \(O_2\) và \(O_1\)</td><td>hai đường tròn bằng nhau lăn trên nhau; các điểm trên vành vẽ nên đường limaçon</td></tr>
+          <tr><td>\(\omega_1 = -2\omega_2\)</td><td>cách \(O_2\) một khoảng \(2R\)</td><td>với \(a = R\), vành đĩa lăn bên trong một đường tròn bán kính \(2R\), và mọi điểm trên vành chuyển động qua lại trên một đường thẳng</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3>5. Đứng yên, nhưng không phải trục cố định</h3>
+    <p>Điểm của đĩa tại \(C\) có vận tốc bằng không nhưng gia tốc khác không. Đạo hàm \(\dot{\vec P}\) thêm một lần nữa rồi đặt \(r = r_C\), \(\phi = \theta\),</p>
+    \[\ddot{\vec P}\big|_{C} = R\,\omega_1\omega_2\,(\cos\theta, \sin\theta).\]
+    <p>Gia tốc này hướng dọc theo cánh tay và chỉ triệt tiêu khi \(\omega_1 = 0\) hoặc \(\omega_2 = 0\), tức là khi vật quay quanh một trục cố định. Trục quay tức thời cho ngay vận tốc của mọi điểm, nhưng chỉ một lát sau nó đã gồm những điểm khác của vật. Cần thận trọng trước khi dùng nó làm điểm tham chiếu cho mômen lực và mômen động lượng.</p>
+  </div>
+
+  <p class="source">Phỏng theo bài giảng “Tóm tắt lý thuyết con quay đối xứng” của K. K. Liang. Xem tiếp ở <a href="../../instantaneous-axis-top/vi/">Trục quay tức thời (2) — Quay quanh hai trục cắt nhau</a>.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Phát",
+ "pause": "Tạm dừng",
+ "infinity": "ở vô cực",
+ "translation": "tịnh tiến thuần túy: không có điểm nào đứng yên",
+ "units": "rad/s"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>瞬軸（二）——同時繞兩相交軸旋轉</title>
+<meta name="description" content="三維互動示範：陀螺以 ω1 繞自己的軸自轉，同時軸以 ω2 繞鉛直方向轉動。瞬軸沿 ω1 + ω2 方向，本身也繞鉛直方向轉動；快速自轉的陀螺，其緩慢進動由重力決定。">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="tw" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>瞬軸（二）——同時繞兩相交軸旋轉</h1>
+  <p class="lede">對稱陀螺（這裡是支點在 \(O\) 的輪軸）以角速度 \(\vec\omega_1\) 繞自己的軸自轉，同時軸本身以 \(\vec\omega_2\) 繞鉛直方向轉動。兩個轉軸都通過 \(O\)。和<a href="../../instantaneous-axis-planar/tw/">第一部分（兩平行軸）</a>一樣，每一瞬間都有一條由靜止點構成的直線：沿 \(\vec\omega_1+\vec\omega_2\) 方向的瞬軸。拖曳圖形可以轉動視角。</p>
+</header>
+
+<main>
+<section class="lab">
+  <div class="card frame-card">
+    <div class="legend">
+      <span><i class="sw ia-omega"></i>\(\vec\omega_1\), \(\vec\omega_2\)</span>
+      <span><i class="sw ia-sum"></i>\(\vec\omega_1+\vec\omega_2\) 與瞬軸</span>
+      <span><i class="sw ia-h"></i>\(h_1\), \(h_2\)</span>
+      <span><i class="sw ia-space"></i>空間錐</span>
+      <span><i class="sw ia-body"></i>本體錐</span>
+      <span><i class="sw velocity-arrow"></i>速度</span>
+      <span><i class="sw ia-torque"></i>力矩 \(\vec N\)</span>
+    </div>
+    <canvas id="cv" class="ia-canvas ia-orbit" aria-label="陀螺繞自己的軸自轉，同時軸繞鉛直方向轉動；圖中畫出兩個角速度、它們的和以及瞬軸"></canvas>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <div class="row">
+        <span class="seg" role="group" aria-label="模式">
+          <button type="button" id="mode-kin" aria-pressed="true">運動學</button>
+          <button type="button" id="mode-grav" aria-pressed="false">加上重力</button>
+        </span>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="restart">重新開始</button>
+      </div>
+      <div class="ctrl"><label for="w1">自轉 \(\omega_1\)（rad/s）</label><input id="w1" type="range" min="-24" max="24" step="0.5" value="6"><output id="w1-o" for="w1"></output></div>
+      <div class="ctrl"><label for="w2">進動 \(\omega_2\)（rad/s）</label><input id="w2" type="range" min="-6" max="6" step="0.1" value="1.5"><output id="w2-o" for="w2"></output></div>
+      <div class="ctrl"><label for="tilt">軸的傾角</label><input id="tilt" type="range" min="0" max="150" step="1" value="40"><output id="tilt-o" for="tilt"></output></div>
+      <div class="ctrl"><label for="speed">動畫速度</label><input id="speed" type="range" min="0.05" max="1" step="0.05" value="0.5"><output id="speed-o" for="speed"></output></div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="h">\(h_1\), \(h_2\)</label>
+        <label class="chk"><input type="checkbox" id="cones" checked>錐面</label>
+        <label class="chk"><input type="checkbox" id="vel" checked>速度</label>
+      </div>
+      <div class="presets">
+        <button type="button" data-mode="kin" data-w1="6" data-w2="0" data-tilt="40">無進動</button>
+        <button type="button" data-mode="kin" data-w1="4" data-w2="-2" data-tilt="60" data-cones="1">圓錐在桌上滾</button>
+        <button type="button" data-mode="grav" data-w1="20" data-tilt="40">快陀螺</button>
+        <button type="button" data-mode="grav" data-w1="3" data-tilt="40">慢陀螺</button>
+        <button type="button" data-mode="grav" data-w1="12" data-tilt="90">腳踏車輪</button>
+      </div>
+      <p class="caption">\(\omega_1\) 是相對於「含轉軸的鉛直面」的自轉；傾角從朝上的鉛直方向量起。加上重力後，\(\omega_2\) 不再能自由設定，而由重力的力矩決定；這裡的輪子取 \(mg\ell/I_1 = 8\ \text{s}^{-2}\)。</p>
+    </div>
+
+    <div class="card">
+      <h3>讀數</h3>
+      <dl class="readout">
+        <dt>\(|\vec\omega_1+\vec\omega_2|\)</dt><dd id="o-W"></dd>
+        <dt>瞬軸與鉛直方向的夾角</dt><dd id="o-beta"></dd>
+        <dt>瞬軸與陀螺軸的夾角</dt><dd id="o-gamma"></dd>
+        <dt>\(\omega_1h_1\)</dt><dd id="o-h1"></dd>
+        <dt>\(\omega_2h_2\)</dt><dd id="o-h2"></dd>
+        <dt>輪上的靜止點</dt><dd id="o-rest"></dd>
+        <dt>\(\omega_2/\omega_1\)</dt><dd id="o-ratio"></dd>
+      </dl>
+      <p class="caption">\(h_1\)、\(h_2\) 是瞬軸上距 \(O\) 一個單位的點，到兩個轉軸的距離。</p>
+    </div>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. 角速度以向量相加</h3>
+    <p>位於 \(O\) 點位移 \(\vec r\) 處的點同時被兩個轉動帶著走。軸的轉動給它 \(\vec\omega_2\times\vec r\)；相對於這個轉動座標系的自轉再加上 \(\vec\omega_1\times\vec r\)。因為兩個轉軸都通過 \(O\)，</p>
+    \[\vec v = \vec\omega_1\times\vec r + \vec\omega_2\times\vec r = (\vec\omega_1+\vec\omega_2)\times\vec r .\]
+    <p>在這一瞬間，陀螺繞單一轉軸轉動，方向為 \(\vec\omega_1+\vec\omega_2\)，角速率為 \(|\vec\omega_1+\vec\omega_2|\)。通過 \(O\) 的這條直線上每一點都有 \(\vec v = 0\)：它就是瞬軸。瞬軸穿過輪子時，輪上的靜止點標為 \(C\)。</p>
+  </div>
+
+  <div class="step">
+    <h3>2. 用 \(h_1\) 和 \(h_2\) 驗證</h3>
+    <p>在瞬軸上取一點 \(Q\)，它到兩個轉軸的距離分別是 \(h_1\)（到陀螺軸）和 \(h_2\)（到鉛直軸）。自轉使 \(Q\) 以速率 \(\omega_1h_1\) 運動，進動使它以 \(\omega_2h_2\) 運動，兩者方向相反。由 \(\vec\omega_1\)、\(\vec\omega_2\) 與它們的和構成的三角形可得</p>
+    \[\omega_1h_1 = \omega_2h_2 = \frac{|\vec\omega_1\times\vec\omega_2|}{|\vec\omega_1+\vec\omega_2|}.\]
+    <p>所以兩者抵消。第一部分在 \(C\) 點也有同樣的平衡：\(\omega_1\,\overline{O_1C} = \omega_2\,\overline{O_2C}\)。</p>
+  </div>
+
+  <div class="step">
+    <h3>3. 瞬軸繞 \(\vec\omega_2\) 轉動</h3>
+    <p>\(\vec\omega_1\) 隨陀螺軸繞鉛直方向轉動，\(\vec\omega_2\) 不變，所以它們的和，也就是瞬軸，同樣繞 \(\vec\omega_2\) 轉動。在空間中，瞬軸繞鉛直方向掃出空間錐；在陀螺上，它繞陀螺軸掃出隨陀螺運動的本體錐。兩個錐面沿著靜止的瞬軸相切，所以本體錐在空間錐上做無滑動的滾動。這就是第一部分的兩個滾動圓，只是變成了錐面。預設「圓錐在桌上滾」把這件事具體呈現出來：當 \(\omega_2 = -\omega_1\cos\alpha\)（α 為傾角）時，瞬軸是水平的，空間錐攤平成桌面，本體錐就是在桌上滾動的圓錐。</p>
+  </div>
+
+  <div class="step">
+    <h3>4. 重力使角動量轉向</h3>
+    <p>對陀螺而言，\(\vec\omega_2\) 通常沿著鉛直（\(z\)）軸，也就是重力的方向。重力作用在質心，質心沿軸距 \(O\) 為 \(\ell\)，所以重力對 \(O\) 的力矩</p>
+    \[\vec N = \ell\,\hat n\times(-mg\,\hat z) = mg\ell\;\hat z\times\hat n,\]
+    <p>是水平的，並垂直於 \(\vec\omega_1\)。因此它幾乎不改變 \(\vec L_1 = I_1\vec\omega_1\) 的大小（\(I_1\) 是對陀螺自身軸的轉動慣量），只改變 \(\vec L_2 = I_2\vec\omega_2\)，也就是 \(\vec L_1\) 的方向。切換到「加上重力」：力矩 \(\vec N\) 與 \(\vec\omega_1\) 箭頭尖端的速度方向相同。</p>
+  </div>
+
+  <div class="step">
+    <h3>5. 自轉像是一種慣性</h3>
+    <p>當 \(L_1\gg L_2\)，總角動量 \(\vec L\approx\vec L_1\)，力矩只讓它轉向：</p>
+    \[\vec N\approx\frac{d\vec L_1}{dt}\approx L_1\frac{d\hat L}{dt} = I_1\omega_1\,\omega_2\;\hat z\times\hat n
+    \quad\Rightarrow\quad \omega_2\approx\frac{mg\ell}{I_1\,\omega_1}.\]
+    <p>傾角消去了。\(L_1\) 像是一種慣性，阻礙角動量方向的改變：自轉越快，進動越慢。在水平軸上旋轉的腳踏車輪（「腳踏車輪」）不會倒下，而是繞鉛直方向緩慢轉動；轉得越快，越難讓它翻倒。這個近似需要 \(\omega_2\ll\omega_1\)；比值不夠小時讀數會標示出來（「慢陀螺」），這時真實的陀螺還會點頭（章動）。</p>
+  </div>
+
+  <p class="source">改編自 K. K. Liang 的講義〈陀螺理論整理〉。第一部分：<a href="../../instantaneous-axis-planar/tw/">瞬軸（一）——同時繞兩平行軸旋轉</a>。</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "播放",
+ "pause": "暫停",
+ "units": "rad/s",
+ "yes": "有，距輪心 {d}",
+ "no": "沒有（瞬軸沒有穿過輪子）",
+ "small": "夠小：近似良好",
+ "large": "不夠小：近似不佳",
+ "free": "自由設定（運動學）"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

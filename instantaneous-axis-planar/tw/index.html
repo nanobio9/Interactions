@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>瞬軸（一）——同時繞兩平行軸旋轉</title>
+<meta name="description" content="互動示範：圓盤在轉動的手臂末端自轉。每一瞬間圓盤上都有一點靜止，整個圓盤以角速度 ω1 + ω2 繞它轉動。">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="tw" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>瞬軸（一）——同時繞兩平行軸旋轉</h1>
+  <p class="lede">在一特定瞬間，剛體上瞬時速度為 0 的點（軸）就是瞬軸。瞬軸可以隨時間變化；瞬軸不隨時間變化的，就是定軸運動。把剛體的運動分解成瞬軸的運動和繞瞬軸的轉動，常常比用質心座標更方便。這裡圓盤 \(S\) 繞自己的軸 \(O_1\) 以 \(\omega_1\)（在手臂上量）自轉，同時長度為 \(R\) 的手臂 \(O_2O_1\) 繞固定軸 \(O_2\) 以 \(\omega_2\) 轉動。與第二部分<a href="../../instantaneous-axis-top/tw/">同時繞兩相交軸旋轉</a>相同，下標 1 代表物體自己的軸，2 代表帶著它轉的軸。</p>
+</header>
+
+<main>
+<section class="ia-stack">
+  <div class="card frame-controls">
+    <p class="caption">角速度以逆時針為正。在圖上點選或拖曳可選定點 \(P\)；它隨圓盤一起運動，也可以在圓盤之外。圖會自動縮放以容納各個圓，最多到手臂長的六倍；超過時，邊緣的箭頭指向 \(C\)。</p>
+    <div class="presets">
+      <button type="button" data-w1="0" data-w2="1" data-a="0.8">圓盤固定在手臂上</button>
+      <button type="button" data-w1="-1" data-w2="1" data-a="0.8">圓盤不轉</button>
+      <button type="button" data-w1="1" data-w2="1" data-a="0.8">兩轉速相等</button>
+      <button type="button" data-w1="-2" data-w2="1" data-a="1">直線軌跡</button>
+      <button type="button" data-w1="-3" data-w2="1" data-a="0.8">打圈</button>
+    </div>
+    <div class="row">
+      <button type="button" class="btn" id="play"></button>
+      <button type="button" class="btn" id="restart">重新開始</button>
+      <label class="chk"><input type="checkbox" id="trace" checked>\(P\) 的軌跡</label>
+      <label class="chk"><input type="checkbox" id="centrodes" checked>瞬心軌跡</label>
+      <label class="chk"><input type="checkbox" id="vel" checked>速度</label>
+    </div>
+    <div class="ctrl"><label for="w1">圓盤（相對手臂）\(\omega_1\)（rad/s）</label><input id="w1" type="range" min="-4" max="4" step="0.05" value="-3"><output id="w1-o" for="w1"></output></div>
+    <div class="ctrl"><label for="w2">手臂 \(\omega_2\)（rad/s）</label><input id="w2" type="range" min="-2" max="2" step="0.05" value="1"><output id="w2-o" for="w2"></output></div>
+    <div class="ctrl"><label for="a">圓盤半徑 \(a/R\)</label><input id="a" type="range" min="0.3" max="1.5" step="0.05" value="0.8"><output id="a-o" for="a"></output></div>
+  </div>
+
+  <div class="card frame-card">
+    <canvas id="cv" class="ia-wide ia-pick" aria-label="在轉動手臂末端自轉的圓盤，標出瞬時轉動中心 C 與選定點 P 的軌跡"></canvas>
+    <div class="legend">
+      <span><i class="dot ia-c"></i>瞬心 \(C\)</span>
+      <span><i class="sw ia-trace"></i>\(P\) 的軌跡</span>
+      <span><i class="sw ia-space"></i>\(C\) 的軌跡（定瞬心軌跡）</span>
+      <span><i class="sw ia-body"></i>體瞬心軌跡（隨 \(S\) 運動）</span>
+      <span><i class="sw velocity-arrow"></i>速度</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>讀數</h3>
+    <dl class="readout ia-readout">
+      <dt>\(\omega_1 + \omega_2\)</dt><dd id="o-W"></dd>
+      <dt>\(r_C = -R\omega_2/(\omega_1+\omega_2)\)</dt><dd id="o-rc"></dd>
+      <dt>\(\overline{O_2C} = R + r_C\)</dt><dd id="o-oc"></dd>
+      <dt>\(P\) 的速率</dt><dd id="o-vp"></dd>
+      <dt>\(|\omega_1+\omega_2|\cdot\overline{CP}\)</dt><dd id="o-cp"></dd>
+      <dt>位於 \(C\) 之點的加速度</dt><dd id="o-ac"></dd>
+    </dl>
+    <p class="caption">長度以 \(R\) 為單位，時間以秒為單位。</p>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. 圓盤上一點的速度</h3>
+    <p>令 \(\theta\) 為手臂的角度，\(\phi\) 為 \(O_1\) 到圓盤上一點 \(P\) 的連線的角度，兩者都從固定的 \(x\) 軸量起，並令 \(r = \overline{O_1P}\)。手臂以 \(\dot\theta = \omega_2\) 轉動。圓盤相對於手臂以 \(\omega_1\) 轉動，就像裝在手臂上的馬達帶動它一樣，所以從地面看，它以 \(\dot\phi = \omega_1 + \omega_2\) 轉動。於是</p>
+    \[\vec P = \overrightarrow{O_2P} = \big(R\cos\theta + r\cos\phi,\; R\sin\theta + r\sin\phi\big),\]
+    \[\dot{\vec P} = \big(-R\omega_2\sin\theta - r(\omega_1+\omega_2)\sin\phi,\; R\omega_2\cos\theta + r(\omega_1+\omega_2)\cos\phi\big).\]
+  </div>
+
+  <div class="step">
+    <h3>2. 靜止的點</h3>
+    <p>找出使 \(\dot{\vec P} = 0\) 的點 \(C\)：</p>
+    \[\left.\begin{aligned} R\omega_2\sin\theta + r(\omega_1+\omega_2)\sin\phi &= 0\\ R\omega_2\cos\theta + r(\omega_1+\omega_2)\cos\phi &= 0 \end{aligned}\right\}\;\Rightarrow\;\left\{\begin{aligned} \phi_C &= \theta\\ r_C &= -\frac{R\,\omega_2}{\omega_1+\omega_2} \end{aligned}\right.\]
+    <p>\(r_C\) 為負，表示 \(C\) 在手臂上、介於 \(O_1\) 與 \(O_2\) 之間，或在 \(O_2\) 的另一側；為正，表示它在 \(O_1\) 的外側。無論如何，\(C\) 一定在直線 \(O_2O_1\) 上，與 \(O_2\) 相距 \(R + r_C = R\,\omega_1/(\omega_1+\omega_2)\)。它不一定在圓盤內：可以把圓盤想成延伸到整個平面。</p>
+  </div>
+
+  <div class="step">
+    <h3>3. 繞 \(C\) 的轉動</h3>
+    <p>因為 \(C\) 靜止，圓盤上每一點的速度，都等於以圓盤的角速度繞 \(C\) 純轉動的速度：</p>
+    \[\dot{\vec P} = (\omega_1+\omega_2)\,\hat z\times\overrightarrow{CP}, \qquad |\dot{\vec P}| = |\omega_1+\omega_2|\;\overline{CP}.\]
+    <p>速度箭頭都垂直於虛線 \(CP\)，讀數也顯示兩個速率相同。同時，\(C\) 本身以 \(\omega_2\) 在半徑 \(R + r_C\) 的圓上繞 \(O_2\) 運動：\(C\) 繞 \(O_2\) 轉，\(S\) 則以 \(\omega_1+\omega_2\) 繞 \(C\) 轉。在 \(C\) 點兩個轉動互相抵消，\(\omega_1\,\overline{O_1C} = \omega_2\,\overline{O_2C}\)，和第二部分的 \(\omega_1h_1 = \omega_2h_2\) 是同一個平衡。</p>
+  </div>
+
+  <div class="step">
+    <h3>4. 兩個滾動的圓</h3>
+    <p>\(C\) 在平面上的軌跡是以 \(O_2\) 為圓心、半徑 \(|R + r_C|\) 的圓，稱為定瞬心軌跡。圓盤上經過 \(C\) 的那些點則構成另一個以 \(O_1\) 為圓心、半徑 \(|r_C|\) 的圓，稱為體瞬心軌跡，它隨圓盤一起運動。因為接觸點靜止，體瞬心軌跡在定瞬心軌跡上做無滑動的滾動，就像行星齒輪繞著太陽齒輪滾。所以這類運動都可以用半徑 \(|r_C|\) 與 \(|R + r_C|\) 的兩個齒輪重現。預設按鈕對應下列特例：</p>
+    <div class="table-wrap">
+      <table class="static-table">
+        <thead><tr><th>情形</th><th>\(C\)</th><th>運動</th></tr></thead>
+        <tbody>
+          <tr><td>\(\omega_1 = 0\)</td><td>\(O_2\)</td><td>圓盤固定在手臂上：定軸轉動</td></tr>
+          <tr><td>\(\omega_1 = -\omega_2\)</td><td>在無窮遠</td><td>圓盤不轉；每一點都在半徑 \(R\) 的圓上運動（平移）</td></tr>
+          <tr><td>\(\omega_1 = \omega_2\)</td><td>\(O_2\) 與 \(O_1\) 的中點</td><td>兩個等大的圓互相滾動；圓周上的點畫出蚶線</td></tr>
+          <tr><td>\(\omega_1 = -2\omega_2\)</td><td>距 \(O_2\) 為 \(2R\)</td><td>當 \(a = R\)，圓周在半徑 \(2R\) 的圓內滾動，圓周上每一點都沿一條直線來回運動</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3>5. 靜止，但不是固定軸</h3>
+    <p>圓盤上位於 \(C\) 的點速度為零，加速度卻不為零。把 \(\dot{\vec P}\) 再微分一次，並代入 \(r = r_C\)、\(\phi = \theta\)，得</p>
+    \[\ddot{\vec P}\big|_{C} = R\,\omega_1\omega_2\,(\cos\theta, \sin\theta).\]
+    <p>它沿著手臂方向，只有在 \(\omega_1 = 0\) 或 \(\omega_2 = 0\)，也就是定軸轉動時才為零。瞬軸一次給出所有點的速度，但下一瞬間它已由物體上的其他點構成。拿它當力矩與角動量的參考點之前，要特別小心。</p>
+  </div>
+
+  <p class="source">改編自 K. K. Liang 的講義〈陀螺理論整理〉。續篇：<a href="../../instantaneous-axis-top/tw/">瞬軸（二）——同時繞兩相交軸旋轉</a>。</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "播放",
+ "pause": "暫停",
+ "infinity": "在無窮遠",
+ "translation": "純平移：沒有靜止的點",
+ "units": "rad/s"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

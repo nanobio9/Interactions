@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>순간 회전축 (1) — 평행한 두 축에 대한 회전</title>
+<meta name="description" content="인터랙티브 데모: 도는 팔의 끝에서 원판이 자전한다. 매 순간 원판의 한 점이 정지해 있고, 원판 전체는 그 점을 중심으로 각속도 ω1 + ω2로 회전한다.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="ko" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>순간 회전축 (1) — 평행한 두 축에 대한 회전</h1>
+  <p class="lede">어느 순간에 강체에서 속도가 0인 점들이 그 순간의 순간 회전축을 이룬다. 이 축은 순간마다 움직일 수 있으며, 전혀 움직이지 않는다면 강체는 고정축을 중심으로 회전하고 있는 것이다. 운동을 순간 회전축의 운동과 그 축에 대한 회전으로 나누면 질량 중심을 쓰는 것보다 편리한 경우가 많다. 여기서는 원판 \(S\)가 자기 축 \(O_1\)을 중심으로 팔에 대해 \(\omega_1\)로 자전하고, 길이 \(R\)인 팔 \(O_2O_1\)은 고정축 \(O_2\)를 중심으로 \(\omega_2\)로 돈다. 제2부 <a href="../../instantaneous-axis-top/ko/">교차하는 두 축</a>에서와 마찬가지로, 아래 첨자 1은 물체 자신의 축을, 2는 그것을 실어 나르는 축을 나타낸다.</p>
+</header>
+
+<main>
+<section class="ia-stack">
+  <div class="card frame-controls">
+    <p class="caption">각속도는 시계 반대 방향을 양으로 한다. 그림을 클릭하거나 드래그하여 점 \(P\)를 고른다. 이 점은 원판과 함께 움직이며 원판 밖에 있어도 된다. 그림은 원들이 보이도록 팔 길이의 6배까지 축소되며, 그보다 멀면 가장자리의 화살표가 \(C\)의 방향을 가리킨다.</p>
+    <div class="presets">
+      <button type="button" data-w1="0" data-w2="1" data-a="0.8">팔에 고정된 원판</button>
+      <button type="button" data-w1="-1" data-w2="1" data-a="0.8">방향이 바뀌지 않는 원판</button>
+      <button type="button" data-w1="1" data-w2="1" data-a="0.8">같은 회전</button>
+      <button type="button" data-w1="-2" data-w2="1" data-a="1">직선 경로</button>
+      <button type="button" data-w1="-3" data-w2="1" data-a="0.8">고리 모양</button>
+    </div>
+    <div class="row">
+      <button type="button" class="btn" id="play"></button>
+      <button type="button" class="btn" id="restart">처음부터</button>
+      <label class="chk"><input type="checkbox" id="trace" checked>\(P\)의 경로</label>
+      <label class="chk"><input type="checkbox" id="centrodes" checked>센트로드</label>
+      <label class="chk"><input type="checkbox" id="vel" checked>속도</label>
+    </div>
+    <div class="ctrl"><label for="w1">팔에 대한 원판 \(\omega_1\) (rad/s)</label><input id="w1" type="range" min="-4" max="4" step="0.05" value="-3"><output id="w1-o" for="w1"></output></div>
+    <div class="ctrl"><label for="w2">팔 \(\omega_2\) (rad/s)</label><input id="w2" type="range" min="-2" max="2" step="0.05" value="1"><output id="w2-o" for="w2"></output></div>
+    <div class="ctrl"><label for="a">원판 반지름 \(a/R\)</label><input id="a" type="range" min="0.3" max="1.5" step="0.05" value="0.8"><output id="a-o" for="a"></output></div>
+  </div>
+
+  <div class="card frame-card">
+    <canvas id="cv" class="ia-wide ia-pick" aria-label="도는 팔의 끝에서 자전하는 원판과 그 순간 회전 중심 C, 선택한 점 P의 경로"></canvas>
+    <div class="legend">
+      <span><i class="dot ia-c"></i>순간 중심 \(C\)</span>
+      <span><i class="sw ia-trace"></i>\(P\)의 경로</span>
+      <span><i class="sw ia-space"></i>\(C\)의 경로 (고정 센트로드)</span>
+      <span><i class="sw ia-body"></i>물체 센트로드 (\(S\)와 함께 움직임)</span>
+      <span><i class="sw velocity-arrow"></i>속도</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>측정값</h3>
+    <dl class="readout ia-readout">
+      <dt>\(\omega_1 + \omega_2\)</dt><dd id="o-W"></dd>
+      <dt>\(r_C = -R\omega_2/(\omega_1+\omega_2)\)</dt><dd id="o-rc"></dd>
+      <dt>\(\overline{O_2C} = R + r_C\)</dt><dd id="o-oc"></dd>
+      <dt>\(P\)의 속력</dt><dd id="o-vp"></dd>
+      <dt>\(|\omega_1+\omega_2|\cdot\overline{CP}\)</dt><dd id="o-cp"></dd>
+      <dt>\(C\)에 있는 점의 가속도</dt><dd id="o-ac"></dd>
+    </dl>
+    <p class="caption">길이는 \(R\)을 단위로, 시간은 초 단위로 나타낸다.</p>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. 원판 위 한 점의 속도</h3>
+    <p>팔의 각도를 \(\theta\), \(O_1\)에서 원판 위의 점 \(P\)로 향하는 선의 각도를 \(\phi\)라 하고, 둘 다 고정된 \(x\)축에서 잰다. 또 \(r = \overline{O_1P}\)라 하자. 팔은 \(\dot\theta = \omega_2\)로 돈다. 원판은 팔에 단 모터가 돌리듯이 팔에 대해 \(\omega_1\)로 돌므로, 지면에서 보면 \(\dot\phi = \omega_1 + \omega_2\)로 돈다. 따라서</p>
+    \[\vec P = \overrightarrow{O_2P} = \big(R\cos\theta + r\cos\phi,\; R\sin\theta + r\sin\phi\big),\]
+    \[\dot{\vec P} = \big(-R\omega_2\sin\theta - r(\omega_1+\omega_2)\sin\phi,\; R\omega_2\cos\theta + r(\omega_1+\omega_2)\cos\phi\big).\]
+  </div>
+
+  <div class="step">
+    <h3>2. 정지해 있는 점</h3>
+    <p>\(\dot{\vec P} = 0\)인 점 \(C\)를 찾는다:</p>
+    \[\left.\begin{aligned} R\omega_2\sin\theta + r(\omega_1+\omega_2)\sin\phi &= 0\\ R\omega_2\cos\theta + r(\omega_1+\omega_2)\cos\phi &= 0 \end{aligned}\right\}\;\Rightarrow\;\left\{\begin{aligned} \phi_C &= \theta\\ r_C &= -\frac{R\,\omega_2}{\omega_1+\omega_2} \end{aligned}\right.\]
+    <p>\(r_C\)가 음이면 \(C\)는 팔 쪽, 즉 \(O_1\)과 \(O_2\) 사이나 \(O_2\) 너머에 있고, 양이면 \(O_1\)의 바깥쪽에 있다. 어느 경우든 \(C\)는 언제나 직선 \(O_2O_1\) 위에 있으며, \(O_2\)로부터의 거리는 \(R + r_C = R\,\omega_1/(\omega_1+\omega_2)\)이다. 원판 안에 있을 필요는 없다: 원판을 평면 전체로 넓힌 것으로 생각하면 된다.</p>
+  </div>
+
+  <div class="step">
+    <h3>3. \(C\)에 대한 회전</h3>
+    <p>\(C\)가 정지해 있으므로, 원판 위 모든 점의 속도는 원판의 각속도로 \(C\)를 중심으로 순수하게 회전할 때의 속도와 같다:</p>
+    \[\dot{\vec P} = (\omega_1+\omega_2)\,\hat z\times\overrightarrow{CP}, \qquad |\dot{\vec P}| = |\omega_1+\omega_2|\;\overline{CP}.\]
+    <p>속도 화살표는 점선 \(CP\)에 수직이고, 측정값에서 두 속력이 일치함을 볼 수 있다. 한편 \(C\) 자신은 반지름 \(R + r_C\)인 원을 따라 \(\omega_2\)로 \(O_2\)를 돈다: \(C\)는 \(O_2\)를 중심으로 회전하고, \(S\)는 \(C\)를 중심으로 \(\omega_1+\omega_2\)로 회전한다. \(C\)에서는 두 회전이 상쇄되어 \(\omega_1\,\overline{O_1C} = \omega_2\,\overline{O_2C}\)가 되는데, 이는 제2부의 \(\omega_1h_1 = \omega_2h_2\)와 같은 균형이다.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. 서로 구르는 두 원</h3>
+    <p>평면에서 \(C\)의 경로는 \(O_2\)를 중심으로 하는 반지름 \(|R + r_C|\)인 원으로, 이것이 고정 센트로드이다. \(C\)를 지나가는 원판 위의 점들은 \(O_1\)을 중심으로 하는 반지름 \(|r_C|\)인 또 하나의 원을 이루는데, 이것이 원판과 함께 움직이는 물체 센트로드이다. 접점이 정지해 있으므로 물체 센트로드는 고정 센트로드 위를 미끄러지지 않고 구른다. 태양 기어 위를 구르는 유성 기어와 같다. 따라서 이런 종류의 운동은 모두 반지름 \(|r_C|\)와 \(|R + r_C|\)인 두 기어로 재현할 수 있다. 프리셋은 다음과 같은 특수한 경우를 보여 준다:</p>
+    <div class="table-wrap">
+      <table class="static-table">
+        <thead><tr><th>경우</th><th>\(C\)</th><th>운동</th></tr></thead>
+        <tbody>
+          <tr><td>\(\omega_1 = 0\)</td><td>\(O_2\)</td><td>원판이 팔에 고정됨: 고정축에 대한 회전</td></tr>
+          <tr><td>\(\omega_1 = -\omega_2\)</td><td>무한히 먼 곳</td><td>원판의 방향이 바뀌지 않으며, 모든 점이 반지름 \(R\)인 원을 그린다 (병진)</td></tr>
+          <tr><td>\(\omega_1 = \omega_2\)</td><td>\(O_2\)와 \(O_1\)의 중점</td><td>같은 두 원이 서로 구르며, 테두리 위의 점은 리마송을 그린다</td></tr>
+          <tr><td>\(\omega_1 = -2\omega_2\)</td><td>\(O_2\)에서 \(2R\)인 곳</td><td>\(a = R\)이면 테두리가 반지름 \(2R\)인 원의 안쪽을 구르고, 테두리 위의 모든 점은 직선 위를 왕복한다</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3>5. 정지해 있지만 고정축은 아니다</h3>
+    <p>\(C\)에 있는 원판의 점은 속도가 0이지만 가속도는 0이 아니다. \(\dot{\vec P}\)를 한 번 더 미분하고 \(r = r_C\), \(\phi = \theta\)로 놓으면</p>
+    \[\ddot{\vec P}\big|_{C} = R\,\omega_1\omega_2\,(\cos\theta, \sin\theta).\]
+    <p>이 가속도는 팔 방향을 향하며, \(\omega_1 = 0\) 또는 \(\omega_2 = 0\)일 때, 즉 고정축에 대한 회전일 때에만 0이 된다. 순간 회전축은 모든 점의 속도를 한꺼번에 알려 주지만, 잠시 뒤에는 강체의 다른 점들로 이루어진다. 토크와 각운동량의 기준점으로 쓰기 전에는 주의가 필요하다.</p>
+  </div>
+
+  <p class="source">K. K. Liang의 강의 노트 「대칭 팽이 이론 요약」에서 발췌·각색. 이어지는 내용: <a href="../../instantaneous-axis-top/ko/">순간 회전축 (2) — 교차하는 두 축에 대한 회전</a>.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "재생",
+ "pause": "일시 정지",
+ "infinity": "무한히 먼 곳",
+ "translation": "순수한 병진: 정지한 점이 없음",
+ "units": "rad/s"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

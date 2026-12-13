@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>瞬間回転軸 (1) — 平行な二つの軸のまわりの回転</title>
+<meta name="description" content="インタラクティブ・デモ：回転する腕の先で円板が自転する。各瞬間に円板の一点が静止しており、円板全体はその点のまわりに角速度 ω1 + ω2 で回転している。">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="ja" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>瞬間回転軸 (1) — 平行な二つの軸のまわりの回転</h1>
+  <p class="lede">ある瞬間に剛体の中で速度がゼロである点の集まりを、その瞬間の瞬間回転軸という。この軸は時々刻々と動いてよく、まったく動かなければ剛体は固定軸のまわりに回転していることになる。運動を「瞬間回転軸の運動」と「そのまわりの回転」に分けると、重心を使うよりも便利なことが多い。ここでは円板 \(S\) が自分の軸 \(O_1\) のまわりに、腕に対して \(\omega_1\) で自転し、長さ \(R\) の腕 \(O_2O_1\) が固定軸 \(O_2\) のまわりに \(\omega_2\) で回る。第 2 部の<a href="../../instantaneous-axis-top/ja/">交わる二つの軸</a>と同じく、添字 1 は物体自身の軸を、2 はそれを運ぶ軸を表す。</p>
+</header>
+
+<main>
+<section class="ia-stack">
+  <div class="card frame-controls">
+    <p class="caption">角速度は反時計回りを正とする。図をクリックまたはドラッグして点 \(P\) を選ぶ。この点は円板とともに動き、円板の外にあってもよい。図は円が見えるように腕の長さの 6 倍まで縮小表示される。それを超えると、縁の矢印が \(C\) の方向を示す。</p>
+    <div class="presets">
+      <button type="button" data-w1="0" data-w2="1" data-a="0.8">円板を腕に固定</button>
+      <button type="button" data-w1="-1" data-w2="1" data-a="0.8">円板の向きが変わらない</button>
+      <button type="button" data-w1="1" data-w2="1" data-a="0.8">等しい回転</button>
+      <button type="button" data-w1="-2" data-w2="1" data-a="1">直線の軌跡</button>
+      <button type="button" data-w1="-3" data-w2="1" data-a="0.8">ループ</button>
+    </div>
+    <div class="row">
+      <button type="button" class="btn" id="play"></button>
+      <button type="button" class="btn" id="restart">最初から</button>
+      <label class="chk"><input type="checkbox" id="trace" checked>\(P\) の軌跡</label>
+      <label class="chk"><input type="checkbox" id="centrodes" checked>極跡（セントロード）</label>
+      <label class="chk"><input type="checkbox" id="vel" checked>速度</label>
+    </div>
+    <div class="ctrl"><label for="w1">腕に対する円板 \(\omega_1\) (rad/s)</label><input id="w1" type="range" min="-4" max="4" step="0.05" value="-3"><output id="w1-o" for="w1"></output></div>
+    <div class="ctrl"><label for="w2">腕 \(\omega_2\) (rad/s)</label><input id="w2" type="range" min="-2" max="2" step="0.05" value="1"><output id="w2-o" for="w2"></output></div>
+    <div class="ctrl"><label for="a">円板の半径 \(a/R\)</label><input id="a" type="range" min="0.3" max="1.5" step="0.05" value="0.8"><output id="a-o" for="a"></output></div>
+  </div>
+
+  <div class="card frame-card">
+    <canvas id="cv" class="ia-wide ia-pick" aria-label="回転する腕の先で自転する円板と、その瞬間回転中心 C、選んだ点 P の軌跡"></canvas>
+    <div class="legend">
+      <span><i class="dot ia-c"></i>瞬間中心 \(C\)</span>
+      <span><i class="sw ia-trace"></i>\(P\) の軌跡</span>
+      <span><i class="sw ia-space"></i>\(C\) の軌跡（固定極跡）</span>
+      <span><i class="sw ia-body"></i>移動極跡（\(S\) とともに動く）</span>
+      <span><i class="sw velocity-arrow"></i>速度</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>測定値</h3>
+    <dl class="readout ia-readout">
+      <dt>\(\omega_1 + \omega_2\)</dt><dd id="o-W"></dd>
+      <dt>\(r_C = -R\omega_2/(\omega_1+\omega_2)\)</dt><dd id="o-rc"></dd>
+      <dt>\(\overline{O_2C} = R + r_C\)</dt><dd id="o-oc"></dd>
+      <dt>\(P\) の速さ</dt><dd id="o-vp"></dd>
+      <dt>\(|\omega_1+\omega_2|\cdot\overline{CP}\)</dt><dd id="o-cp"></dd>
+      <dt>\(C\) にある点の加速度</dt><dd id="o-ac"></dd>
+    </dl>
+    <p class="caption">長さは \(R\) を単位とし、時間は秒で表す。</p>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. 円板上の点の速度</h3>
+    <p>腕の角度を \(\theta\)、\(O_1\) から円板上の点 \(P\) へ向かう線の角度を \(\phi\) とし、どちらも固定された \(x\) 軸から測る。また \(r = \overline{O_1P}\) とする。腕は \(\dot\theta = \omega_2\) で回る。円板は腕に取り付けたモーターで駆動されるように、腕に対して \(\omega_1\) で回るので、地上から見ると \(\dot\phi = \omega_1 + \omega_2\) で回る。したがって</p>
+    \[\vec P = \overrightarrow{O_2P} = \big(R\cos\theta + r\cos\phi,\; R\sin\theta + r\sin\phi\big),\]
+    \[\dot{\vec P} = \big(-R\omega_2\sin\theta - r(\omega_1+\omega_2)\sin\phi,\; R\omega_2\cos\theta + r(\omega_1+\omega_2)\cos\phi\big).\]
+  </div>
+
+  <div class="step">
+    <h3>2. 静止している点</h3>
+    <p>\(\dot{\vec P} = 0\) となる点 \(C\) を探す：</p>
+    \[\left.\begin{aligned} R\omega_2\sin\theta + r(\omega_1+\omega_2)\sin\phi &= 0\\ R\omega_2\cos\theta + r(\omega_1+\omega_2)\cos\phi &= 0 \end{aligned}\right\}\;\Rightarrow\;\left\{\begin{aligned} \phi_C &= \theta\\ r_C &= -\frac{R\,\omega_2}{\omega_1+\omega_2} \end{aligned}\right.\]
+    <p>\(r_C\) が負なら、\(C\) は腕の側、つまり \(O_1\) と \(O_2\) の間か \(O_2\) の向こう側にある。正なら \(O_1\) の外側にある。いずれにせよ \(C\) は常に直線 \(O_2O_1\) 上にあり、\(O_2\) からの距離は \(R + r_C = R\,\omega_1/(\omega_1+\omega_2)\) である。円板の内部にあるとは限らない：円板を平面全体に広げたものと考えればよい。</p>
+  </div>
+
+  <div class="step">
+    <h3>3. \(C\) のまわりの回転</h3>
+    <p>\(C\) は静止しているので、円板上のすべての点の速度は、円板の角速度で \(C\) のまわりに純粋に回転するときの速度になる：</p>
+    \[\dot{\vec P} = (\omega_1+\omega_2)\,\hat z\times\overrightarrow{CP}, \qquad |\dot{\vec P}| = |\omega_1+\omega_2|\;\overline{CP}.\]
+    <p>速度の矢印は破線 \(CP\) に垂直であり、測定値を見ると二つの速さが一致していることがわかる。一方、\(C\) 自身は半径 \(R + r_C\) の円周上を \(\omega_2\) で \(O_2\) のまわりに回る：\(C\) は \(O_2\) のまわりに回転し、\(S\) は \(C\) のまわりに \(\omega_1+\omega_2\) で回転する。\(C\) では二つの回転が打ち消し合い、\(\omega_1\,\overline{O_1C} = \omega_2\,\overline{O_2C}\) となる。これは第 2 部の \(\omega_1h_1 = \omega_2h_2\) と同じつり合いである。</p>
+  </div>
+
+  <div class="step">
+    <h3>4. 転がり合う二つの円</h3>
+    <p>平面上での \(C\) の軌跡は \(O_2\) を中心とする半径 \(|R + r_C|\) の円であり、これを固定極跡という。\(C\) を通過する円板上の点の集まりは、\(O_1\) を中心とする半径 \(|r_C|\) のもう一つの円をなし、これを移動極跡という。移動極跡は円板とともに運ばれる。接点は静止しているので、移動極跡は固定極跡の上を滑らずに転がる。ちょうど太陽歯車の上を遊星歯車が転がるようなものである。したがって、この種の運動はすべて半径 \(|r_C|\) と \(|R + r_C|\) の二つの歯車で再現できる。プリセットは次の特別な場合を示す：</p>
+    <div class="table-wrap">
+      <table class="static-table">
+        <thead><tr><th>場合</th><th>\(C\)</th><th>運動</th></tr></thead>
+        <tbody>
+          <tr><td>\(\omega_1 = 0\)</td><td>\(O_2\)</td><td>円板は腕に固定されている：固定軸のまわりの回転</td></tr>
+          <tr><td>\(\omega_1 = -\omega_2\)</td><td>無限遠</td><td>円板の向きは変わらず、すべての点が半径 \(R\) の円を描く（並進）</td></tr>
+          <tr><td>\(\omega_1 = \omega_2\)</td><td>\(O_2\) と \(O_1\) の中点</td><td>等しい二つの円が互いに転がり合い、周上の点はリマソン（蝸牛線）を描く</td></tr>
+          <tr><td>\(\omega_1 = -2\omega_2\)</td><td>\(O_2\) から \(2R\) の位置</td><td>\(a = R\) のとき、周は半径 \(2R\) の円の内側を転がり、周上のすべての点は直線上を往復する</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3>5. 静止しているが、固定軸ではない</h3>
+    <p>\(C\) にある円板の点は速度がゼロだが、加速度はゼロではない。\(\dot{\vec P}\) をもう一度微分して \(r = r_C\)、\(\phi = \theta\) とおくと</p>
+    \[\ddot{\vec P}\big|_{C} = R\,\omega_1\omega_2\,(\cos\theta, \sin\theta).\]
+    <p>これは腕の方向を向き、\(\omega_1 = 0\) または \(\omega_2 = 0\) のとき、すなわち固定軸のまわりの回転のときにだけゼロになる。瞬間回転軸はすべての点の速度を一度に与えるが、少し後にはその軸は剛体の別の点で構成されている。トルクや角運動量の基準点として使う前には注意が必要である。</p>
+  </div>
+
+  <p class="source">K. K. Liang の講義ノート「対称こまの理論のまとめ」より改作。続きは<a href="../../instantaneous-axis-top/ja/">瞬間回転軸 (2) — 交わる二つの軸のまわりの回転</a>。</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "再生",
+ "pause": "一時停止",
+ "infinity": "無限遠",
+ "translation": "純粋な並進：静止する点はない",
+ "units": "rad/s"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

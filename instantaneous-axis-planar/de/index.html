@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Momentanachse (1) — Drehung um zwei parallele Achsen</title>
+<meta name="description" content="Interaktive Demonstration: Eine Scheibe dreht sich am Ende eines rotierenden Arms. In jedem Augenblick ruht ein Punkt der Scheibe, und die ganze Scheibe dreht sich um ihn mit der Winkelgeschwindigkeit ω1 + ω2.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="de" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Momentanachse (1) — Drehung um zwei parallele Achsen</h1>
+  <p class="lede">In jedem Augenblick bilden die Punkte eines starren Körpers, deren Geschwindigkeit null ist, seine momentane Drehachse (Momentanachse). Die Achse kann sich von einem Augenblick zum nächsten verschieben; bewegt sie sich nie, so dreht sich der Körper um eine feste Achse. Die Bewegung in die Bewegung der Momentanachse und eine Drehung um sie zu zerlegen, ist oft bequemer als der Weg über den Schwerpunkt. Hier dreht sich eine Scheibe \(S\) um ihre eigene Achse \(O_1\) mit \(\omega_1\), gemessen gegenüber dem Arm, während sich der Arm \(O_2O_1\) der Länge \(R\) um die feste Achse \(O_2\) mit \(\omega_2\) dreht. Wie in Teil 2, <a href="../../instantaneous-axis-top/de/">zwei sich schneidende Achsen</a>, bezeichnet der Index 1 die eigene Achse des Körpers und der Index 2 die Achse, die ihn mitführt.</p>
+</header>
+
+<main>
+<section class="ia-stack">
+  <div class="card frame-controls">
+    <p class="caption">Positive Winkelgeschwindigkeiten bedeuten Drehung gegen den Uhrzeigersinn. Klicken oder ziehen Sie im Bild, um den Punkt \(P\) zu wählen; er wird von der Scheibe mitgeführt und darf auch außerhalb von ihr liegen. Das Bild zoomt heraus, um die Kreise zu zeigen, bis zum Sechsfachen der Armlänge; darüber hinaus zeigt ein Pfeil am Rand in Richtung \(C\).</p>
+    <div class="presets">
+      <button type="button" data-w1="0" data-w2="1" data-a="0.8">Scheibe fest am Arm</button>
+      <button type="button" data-w1="-1" data-w2="1" data-a="0.8">Scheibe dreht sich nicht</button>
+      <button type="button" data-w1="1" data-w2="1" data-a="0.8">Gleiche Drehungen</button>
+      <button type="button" data-w1="-2" data-w2="1" data-a="1">Geradlinige Bahnen</button>
+      <button type="button" data-w1="-3" data-w2="1" data-a="0.8">Schleifen</button>
+    </div>
+    <div class="row">
+      <button type="button" class="btn" id="play"></button>
+      <button type="button" class="btn" id="restart">Neustart</button>
+      <label class="chk"><input type="checkbox" id="trace" checked>Bahn von \(P\)</label>
+      <label class="chk"><input type="checkbox" id="centrodes" checked>Polbahnen</label>
+      <label class="chk"><input type="checkbox" id="vel" checked>Geschwindigkeiten</label>
+    </div>
+    <div class="ctrl"><label for="w1">Scheibe gegenüber dem Arm \(\omega_1\) (rad/s)</label><input id="w1" type="range" min="-4" max="4" step="0.05" value="-3"><output id="w1-o" for="w1"></output></div>
+    <div class="ctrl"><label for="w2">Arm \(\omega_2\) (rad/s)</label><input id="w2" type="range" min="-2" max="2" step="0.05" value="1"><output id="w2-o" for="w2"></output></div>
+    <div class="ctrl"><label for="a">Scheibenradius \(a/R\)</label><input id="a" type="range" min="0.3" max="1.5" step="0.05" value="0.8"><output id="a-o" for="a"></output></div>
+  </div>
+
+  <div class="card frame-card">
+    <canvas id="cv" class="ia-wide ia-pick" aria-label="Eine Scheibe, die sich am Ende eines rotierenden Arms dreht, mit ihrem Momentanpol C und der Bahn eines gewählten Punktes P"></canvas>
+    <div class="legend">
+      <span><i class="dot ia-c"></i>Momentanpol \(C\)</span>
+      <span><i class="sw ia-trace"></i>Bahn von \(P\)</span>
+      <span><i class="sw ia-space"></i>Bahn von \(C\) (Rastpolbahn)</span>
+      <span><i class="sw ia-body"></i>Gangpolbahn (von \(S\) mitgeführt)</span>
+      <span><i class="sw velocity-arrow"></i>Geschwindigkeit</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Messwerte</h3>
+    <dl class="readout ia-readout">
+      <dt>\(\omega_1 + \omega_2\)</dt><dd id="o-W"></dd>
+      <dt>\(r_C = -R\omega_2/(\omega_1+\omega_2)\)</dt><dd id="o-rc"></dd>
+      <dt>\(\overline{O_2C} = R + r_C\)</dt><dd id="o-oc"></dd>
+      <dt>Geschwindigkeit von \(P\)</dt><dd id="o-vp"></dd>
+      <dt>\(|\omega_1+\omega_2|\cdot\overline{CP}\)</dt><dd id="o-cp"></dd>
+      <dt>Beschleunigung des Punktes bei \(C\)</dt><dd id="o-ac"></dd>
+    </dl>
+    <p class="caption">Längen in Einheiten von \(R\), Zeiten in Sekunden.</p>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Die Geschwindigkeit eines Punktes der Scheibe</h3>
+    <p>Es sei \(\theta\) der Winkel des Arms und \(\phi\) der Winkel der Verbindungslinie von \(O_1\) zu einem Punkt \(P\) der Scheibe, beide gemessen von der festen \(x\)-Achse aus, und \(r = \overline{O_1P}\). Der Arm dreht sich mit \(\dot\theta = \omega_2\). Die Scheibe dreht sich mit \(\omega_1\) gegenüber dem Arm, so wie ein auf dem Arm montierter Motor sie antreiben würde; vom Boden aus gesehen dreht sie sich also mit \(\dot\phi = \omega_1 + \omega_2\). Dann gilt</p>
+    \[\vec P = \overrightarrow{O_2P} = \big(R\cos\theta + r\cos\phi,\; R\sin\theta + r\sin\phi\big),\]
+    \[\dot{\vec P} = \big(-R\omega_2\sin\theta - r(\omega_1+\omega_2)\sin\phi,\; R\omega_2\cos\theta + r(\omega_1+\omega_2)\cos\phi\big).\]
+  </div>
+
+  <div class="step">
+    <h3>2. Der ruhende Punkt</h3>
+    <p>Gesucht ist der Punkt \(C\), in dem \(\dot{\vec P} = 0\) ist:</p>
+    \[\left.\begin{aligned} R\omega_2\sin\theta + r(\omega_1+\omega_2)\sin\phi &= 0\\ R\omega_2\cos\theta + r(\omega_1+\omega_2)\cos\phi &= 0 \end{aligned}\right\}\;\Rightarrow\;\left\{\begin{aligned} \phi_C &= \theta\\ r_C &= -\frac{R\,\omega_2}{\omega_1+\omega_2} \end{aligned}\right.\]
+    <p>Ein negatives \(r_C\) bedeutet, dass \(C\) auf dem Arm liegt, zwischen \(O_1\) und \(O_2\) oder jenseits von \(O_2\); ein positives, dass es auf der anderen Seite von \(O_1\) liegt. In jedem Fall liegt \(C\) stets auf der Geraden \(O_2O_1\), im Abstand \(R + r_C = R\,\omega_1/(\omega_1+\omega_2)\) von \(O_2\). Es muss nicht innerhalb der Scheibe liegen: Man denke sich die Scheibe auf die ganze Ebene erweitert.</p>
+  </div>
+
+  <div class="step">
+    <h3>3. Drehung um \(C\)</h3>
+    <p>Da \(C\) ruht, ist die Geschwindigkeit jedes Punktes der Scheibe die einer reinen Drehung um \(C\) mit der Winkelgeschwindigkeit der Scheibe:</p>
+    \[\dot{\vec P} = (\omega_1+\omega_2)\,\hat z\times\overrightarrow{CP}, \qquad |\dot{\vec P}| = |\omega_1+\omega_2|\;\overline{CP}.\]
+    <p>Die Geschwindigkeitspfeile stehen senkrecht auf der gestrichelten Linie \(CP\), und die Messwerte zeigen, dass beide Geschwindigkeitsbeträge übereinstimmen. Unterdessen läuft \(C\) selbst auf einem Kreis mit Radius \(R + r_C\) mit \(\omega_2\) um \(O_2\): \(C\) dreht sich um \(O_2\), und \(S\) dreht sich mit \(\omega_1+\omega_2\) um \(C\). In \(C\) heben sich die beiden Drehungen auf, \(\omega_1\,\overline{O_1C} = \omega_2\,\overline{O_2C}\), dasselbe Gleichgewicht wie \(\omega_1h_1 = \omega_2h_2\) in Teil 2.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. Zwei aufeinander abrollende Kreise</h3>
+    <p>Die Bahn von \(C\) in der Ebene ist der Kreis mit Radius \(|R + r_C|\) um \(O_2\), die Rastpolbahn. Die Punkte der Scheibe, die durch \(C\) gehen, bilden einen weiteren Kreis mit Radius \(|r_C|\) um \(O_1\), die Gangpolbahn, die von der Scheibe mitgeführt wird. Weil der Berührpunkt ruht, rollt die Gangpolbahn ohne Gleiten auf der Rastpolbahn ab, wie ein Planetenrad auf einem Sonnenrad. Jede Bewegung dieser Art lässt sich daher durch zwei Zahnräder mit den Radien \(|r_C|\) und \(|R + r_C|\) nachbilden. Die Voreinstellungen zeigen die Sonderfälle:</p>
+    <div class="table-wrap">
+      <table class="static-table">
+        <thead><tr><th>Fall</th><th>\(C\)</th><th>Bewegung</th></tr></thead>
+        <tbody>
+          <tr><td>\(\omega_1 = 0\)</td><td>\(O_2\)</td><td>die Scheibe ist fest mit dem Arm verbunden: Drehung um eine feste Achse</td></tr>
+          <tr><td>\(\omega_1 = -\omega_2\)</td><td>im Unendlichen</td><td>die Scheibe dreht sich nicht; jeder Punkt bewegt sich auf einem Kreis mit Radius \(R\) (Translation)</td></tr>
+          <tr><td>\(\omega_1 = \omega_2\)</td><td>in der Mitte zwischen \(O_2\) und \(O_1\)</td><td>zwei gleiche Kreise rollen aufeinander ab; Randpunkte beschreiben Pascal’sche Schnecken</td></tr>
+          <tr><td>\(\omega_1 = -2\omega_2\)</td><td>im Abstand \(2R\) von \(O_2\)</td><td>mit \(a = R\) rollt der Rand innen in einem Kreis mit Radius \(2R\) ab, und jeder Randpunkt bewegt sich auf einer Geraden hin und her</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3>5. In Ruhe, aber keine feste Achse</h3>
+    <p>Der Punkt der Scheibe bei \(C\) hat die Geschwindigkeit null, aber nicht die Beschleunigung null. Leitet man \(\dot{\vec P}\) noch einmal ab und setzt \(r = r_C\), \(\phi = \theta\), so folgt</p>
+    \[\ddot{\vec P}\big|_{C} = R\,\omega_1\omega_2\,(\cos\theta, \sin\theta).\]
+    <p>Sie zeigt längs des Arms und verschwindet nur für \(\omega_1 = 0\) oder \(\omega_2 = 0\), also bei Drehung um eine feste Achse. Die Momentanachse liefert die Geschwindigkeiten aller Punkte auf einmal, doch einen Augenblick später besteht sie aus anderen Punkten des Körpers. Bevor man sie als Bezugspunkt für Drehmoment und Drehimpuls verwendet, ist daher Vorsicht geboten.</p>
+  </div>
+
+  <p class="source">Nach K. K. Liang, Vorlesungsnotizen „Zusammenfassung der Theorie des symmetrischen Kreisels“. Fortsetzung in <a href="../../instantaneous-axis-top/de/">Momentanachse (2) — Drehung um zwei sich schneidende Achsen</a>.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Abspielen",
+ "pause": "Pause",
+ "infinity": "im Unendlichen",
+ "translation": "reine Translation: kein Punkt in Ruhe",
+ "units": "rad/s"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trục quay tức thời (2) — Quay quanh hai trục cắt nhau</title>
+<meta name="description" content="Mô phỏng 3D tương tác: một con quay tự quay quanh trục riêng với ω1 trong khi trục này quay quanh phương thẳng đứng với ω2. Trục quay tức thời nằm dọc theo ω1 + ω2 và chính nó cũng quay quanh phương thẳng đứng; trọng lực quyết định chuyển động tuế sai chậm của con quay quay nhanh.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="vi" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Trục quay tức thời (2) — Quay quanh hai trục cắt nhau</h1>
+  <p class="lede">Một con quay đối xứng, ở đây là một bánh xe lắp trên trục có điểm tựa tại \(O\), tự quay quanh trục riêng của nó với vận tốc góc \(\vec\omega_1\), trong khi chính trục này quay quanh phương thẳng đứng với \(\vec\omega_2\). Cả hai trục đều đi qua \(O\). Cũng như trong <a href="../../instantaneous-axis-planar/vi/">Phần 1, hai trục song song</a>, tại mỗi thời điểm có một đường thẳng gồm các điểm đứng yên: đó là trục quay tức thời, nằm dọc theo \(\vec\omega_1+\vec\omega_2\). Kéo hình để xoay nó.</p>
+</header>
+
+<main>
+<section class="lab">
+  <div class="card frame-card">
+    <div class="legend">
+      <span><i class="sw ia-omega"></i>\(\vec\omega_1\), \(\vec\omega_2\)</span>
+      <span><i class="sw ia-sum"></i>\(\vec\omega_1+\vec\omega_2\) và trục quay tức thời</span>
+      <span><i class="sw ia-h"></i>\(h_1\), \(h_2\)</span>
+      <span><i class="sw ia-space"></i>Nón cố định</span>
+      <span><i class="sw ia-body"></i>Nón động</span>
+      <span><i class="sw velocity-arrow"></i>Vận tốc</span>
+      <span><i class="sw ia-torque"></i>Mômen lực \(\vec N\)</span>
+    </div>
+    <canvas id="cv" class="ia-canvas ia-orbit" aria-label="Một con quay tự quay quanh trục riêng trong khi trục này quay quanh phương thẳng đứng, cùng với các vận tốc góc, tổng của chúng và trục quay tức thời"></canvas>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <div class="row">
+        <span class="seg" role="group" aria-label="Chế độ">
+          <button type="button" id="mode-kin" aria-pressed="true">Động học</button>
+          <button type="button" id="mode-grav" aria-pressed="false">Có trọng lực</button>
+        </span>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="restart">Bắt đầu lại</button>
+      </div>
+      <div class="ctrl"><label for="w1">Tự quay \(\omega_1\) (rad/s)</label><input id="w1" type="range" min="-24" max="24" step="0.5" value="6"><output id="w1-o" for="w1"></output></div>
+      <div class="ctrl"><label for="w2">Tuế sai \(\omega_2\) (rad/s)</label><input id="w2" type="range" min="-6" max="6" step="0.1" value="1.5"><output id="w2-o" for="w2"></output></div>
+      <div class="ctrl"><label for="tilt">Độ nghiêng của trục</label><input id="tilt" type="range" min="0" max="150" step="1" value="40"><output id="tilt-o" for="tilt"></output></div>
+      <div class="ctrl"><label for="speed">Tốc độ hoạt hình</label><input id="speed" type="range" min="0.05" max="1" step="0.05" value="0.5"><output id="speed-o" for="speed"></output></div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="h">\(h_1\), \(h_2\)</label>
+        <label class="chk"><input type="checkbox" id="cones" checked>Mặt nón</label>
+        <label class="chk"><input type="checkbox" id="vel" checked>Vận tốc</label>
+      </div>
+      <div class="presets">
+        <button type="button" data-mode="kin" data-w1="6" data-w2="0" data-tilt="40">Không tuế sai</button>
+        <button type="button" data-mode="kin" data-w1="4" data-w2="-2" data-tilt="60" data-cones="1">Nón lăn trên mặt bàn</button>
+        <button type="button" data-mode="grav" data-w1="20" data-tilt="40">Con quay nhanh</button>
+        <button type="button" data-mode="grav" data-w1="3" data-tilt="40">Con quay chậm</button>
+        <button type="button" data-mode="grav" data-w1="12" data-tilt="90">Bánh xe đạp</button>
+      </div>
+      <p class="caption">\(\omega_1\) là vận tốc tự quay so với mặt phẳng thẳng đứng chứa trục; độ nghiêng đo từ phương thẳng đứng hướng lên. Khi bật trọng lực, \(\omega_2\) không còn tự do: nó do mômen của trọng lực quyết định, cho một bánh xe có \(mg\ell/I_1 = 8\ \text{s}^{-2}\).</p>
+    </div>
+
+    <div class="card">
+      <h3>Số đo</h3>
+      <dl class="readout">
+        <dt>\(|\vec\omega_1+\vec\omega_2|\)</dt><dd id="o-W"></dd>
+        <dt>Góc giữa trục quay tức thời và phương thẳng đứng</dt><dd id="o-beta"></dd>
+        <dt>Góc giữa trục quay tức thời và trục con quay</dt><dd id="o-gamma"></dd>
+        <dt>\(\omega_1h_1\)</dt><dd id="o-h1"></dd>
+        <dt>\(\omega_2h_2\)</dt><dd id="o-h2"></dd>
+        <dt>Điểm đứng yên trên bánh xe</dt><dd id="o-rest"></dd>
+        <dt>\(\omega_2/\omega_1\)</dt><dd id="o-ratio"></dd>
+      </dl>
+      <p class="caption">\(h_1\) và \(h_2\) là khoảng cách từ một điểm trên trục quay tức thời, cách \(O\) một đơn vị, đến hai trục quay.</p>
+    </div>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Vận tốc góc cộng theo quy tắc vectơ</h3>
+    <p>Một điểm ở vị trí \(\vec r\) tính từ \(O\) chịu tác động của cả hai chuyển động quay. Sự quay của trục cho nó vận tốc \(\vec\omega_2\times\vec r\); sự tự quay, so với hệ quy chiếu đang quay, cộng thêm \(\vec\omega_1\times\vec r\). Vì cả hai trục đều đi qua \(O\),</p>
+    \[\vec v = \vec\omega_1\times\vec r + \vec\omega_2\times\vec r = (\vec\omega_1+\vec\omega_2)\times\vec r .\]
+    <p>Tại thời điểm này con quay quay quanh một trục duy nhất, theo hướng của \(\vec\omega_1+\vec\omega_2\) và với tốc độ góc \(|\vec\omega_1+\vec\omega_2|\). Mọi điểm trên đường thẳng đó đi qua \(O\) đều có \(\vec v = 0\): đó là trục quay tức thời. Khi trục này đi qua bánh xe, điểm đứng yên của bánh xe được đánh dấu là \(C\).</p>
+  </div>
+
+  <div class="step">
+    <h3>2. Kiểm tra bằng \(h_1\) và \(h_2\)</h3>
+    <p>Lấy một điểm \(Q\) trên trục quay tức thời. Khoảng cách từ nó đến hai trục là \(h_1\) (đến trục con quay) và \(h_2\) (đến phương thẳng đứng). Sự tự quay làm \(Q\) chuyển động với tốc độ \(\omega_1h_1\), sự tuế sai với tốc độ \(\omega_2h_2\), theo hai hướng ngược nhau. Chúng triệt tiêu nhau vì tam giác tạo bởi \(\vec\omega_1\), \(\vec\omega_2\) và tổng của chúng cho</p>
+    \[\omega_1h_1 = \omega_2h_2 = \frac{|\vec\omega_1\times\vec\omega_2|}{|\vec\omega_1+\vec\omega_2|}.\]
+    <p>Trong Phần 1, sự cân bằng tương tự xảy ra tại điểm \(C\): \(\omega_1\,\overline{O_1C} = \omega_2\,\overline{O_2C}\).</p>
+  </div>
+
+  <div class="step">
+    <h3>3. Trục quay tức thời quay quanh \(\vec\omega_2\)</h3>
+    <p>\(\vec\omega_1\) quay quanh phương thẳng đứng cùng với trục con quay, còn \(\vec\omega_2\) không đổi, nên tổng của chúng, và cùng với nó là trục quay tức thời, cũng quay quanh \(\vec\omega_2\). Trong không gian, trục này quét nên nón cố định quanh phương thẳng đứng. Trong con quay, nó quét nên nón động quanh trục con quay, được con quay mang theo. Hai mặt nón tiếp xúc nhau dọc theo trục quay tức thời, vốn đứng yên, nên nón động lăn không trượt trên nón cố định. Đây chính là hai đường tròn lăn của Phần 1, giờ trở thành hai mặt nón. Nút cài đặt sẵn “Nón lăn trên mặt bàn” cho thấy điều này theo đúng nghĩa đen: với \(\omega_2 = -\omega_1\cos\alpha\), trục quay tức thời nằm ngang, nón cố định dẹt lại thành mặt bàn, và nón động là một hình nón lăn trên đó.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. Trọng lực làm quay mômen động lượng</h3>
+    <p>Với con quay, \(\vec\omega_2\) thường hướng theo trục thẳng đứng (\(z\)), tức là phương của trọng lực. Trọng lực tác dụng tại khối tâm, cách \(O\) một khoảng \(\ell\) dọc theo trục, nên mômen của nó đối với \(O\),</p>
+    \[\vec N = \ell\,\hat n\times(-mg\,\hat z) = mg\ell\;\hat z\times\hat n,\]
+    <p>nằm ngang và vuông góc với \(\vec\omega_1\). Do đó nó hầu như không làm thay đổi độ lớn của \(\vec L_1 = I_1\vec\omega_1\), trong đó \(I_1\) là mômen quán tính đối với trục riêng của con quay. Nó chỉ làm thay đổi \(\vec L_2 = I_2\vec\omega_2\), tức là hướng của \(\vec L_1\). Hãy bật “Có trọng lực”: mômen lực \(\vec N\) và vận tốc của đầu mút \(\vec\omega_1\) cùng hướng.</p>
+  </div>
+
+  <div class="step">
+    <h3>5. Sự tự quay như một quán tính</h3>
+    <p>Khi \(L_1\gg L_2\), mômen động lượng toàn phần là \(\vec L\approx\vec L_1\), và mômen lực chỉ làm nó đổi hướng:</p>
+    \[\vec N\approx\frac{d\vec L_1}{dt}\approx L_1\frac{d\hat L}{dt} = I_1\omega_1\,\omega_2\;\hat z\times\hat n
+    \quad\Rightarrow\quad \omega_2\approx\frac{mg\ell}{I_1\,\omega_1}.\]
+    <p>Độ nghiêng không còn xuất hiện. \(L_1\) đóng vai trò một quán tính chống lại sự thay đổi hướng của mômen động lượng: tự quay càng nhanh thì tuế sai càng chậm. Một bánh xe đạp tự quay trên trục nằm ngang (“Bánh xe đạp”) không đổ xuống mà quay chậm quanh phương thẳng đứng, và nó quay càng nhanh thì càng khó làm nó lật nhào. Phép gần đúng đòi hỏi \(\omega_2\ll\omega_1\); phần số đo sẽ cảnh báo khi tỉ số này không nhỏ (“Con quay chậm”), và khi đó con quay thật còn gật gù (chương động).</p>
+  </div>
+
+  <p class="source">Phỏng theo bài giảng “Tóm tắt lý thuyết con quay đối xứng” của K. K. Liang. Phần 1: <a href="../../instantaneous-axis-planar/vi/">Trục quay tức thời (1) — Quay quanh hai trục song song</a>.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Phát",
+ "pause": "Tạm dừng",
+ "units": "rad/s",
+ "yes": "có, cách tâm bánh xe {d}",
+ "no": "không (trục không cắt bánh xe)",
+ "small": "nhỏ: phép gần đúng tốt",
+ "large": "không nhỏ: phép gần đúng kém",
+ "free": "tự do (động học)"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

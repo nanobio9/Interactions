@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sumbu Sesaat (2) — Berputar terhadap Dua Sumbu Berpotongan</title>
+<meta name="description" content="Demo 3D interaktif: sebuah gasing berputar pada sumbunya sendiri dengan ω1 sementara sumbu itu berputar terhadap garis vertikal dengan ω2. Sumbu sesaat terletak sepanjang ω1 + ω2 dan ikut berputar terhadap garis vertikal; gravitasi menentukan presesi lambat gasing yang berputar cepat.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="id" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Sumbu Sesaat (2) — Berputar terhadap Dua Sumbu Berpotongan</h1>
+  <p class="lede">Sebuah gasing simetris, di sini sebuah roda pada poros yang bertumpu di \(O\), berputar pada sumbunya sendiri dengan kecepatan sudut \(\vec\omega_1\), sementara sumbu itu sendiri berputar terhadap garis vertikal dengan \(\vec\omega_2\). Kedua sumbu melalui \(O\). Seperti pada <a href="../../instantaneous-axis-planar/id/">Bagian 1, dua sumbu sejajar</a>, pada setiap saat ada sebuah garis berisi titik-titik yang diam: sumbu sesaat, searah \(\vec\omega_1+\vec\omega_2\). Seret gambar untuk memutarnya.</p>
+</header>
+
+<main>
+<section class="lab">
+  <div class="card frame-card">
+    <div class="legend">
+      <span><i class="sw ia-omega"></i>\(\vec\omega_1\), \(\vec\omega_2\)</span>
+      <span><i class="sw ia-sum"></i>\(\vec\omega_1+\vec\omega_2\) dan sumbu sesaat</span>
+      <span><i class="sw ia-h"></i>\(h_1\), \(h_2\)</span>
+      <span><i class="sw ia-space"></i>Kerucut ruang</span>
+      <span><i class="sw ia-body"></i>Kerucut benda</span>
+      <span><i class="sw velocity-arrow"></i>Kecepatan</span>
+      <span><i class="sw ia-torque"></i>Torsi \(\vec N\)</span>
+    </div>
+    <canvas id="cv" class="ia-canvas ia-orbit" aria-label="Sebuah gasing berputar pada sumbunya sendiri sementara sumbu itu berputar terhadap garis vertikal, dengan kecepatan-kecepatan sudut, jumlahnya, dan sumbu sesaat"></canvas>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <div class="row">
+        <span class="seg" role="group" aria-label="Mode">
+          <button type="button" id="mode-kin" aria-pressed="true">Kinematika</button>
+          <button type="button" id="mode-grav" aria-pressed="false">Dengan gravitasi</button>
+        </span>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="restart">Mulai ulang</button>
+      </div>
+      <div class="ctrl"><label for="w1">Spin \(\omega_1\) (rad/s)</label><input id="w1" type="range" min="-24" max="24" step="0.5" value="6"><output id="w1-o" for="w1"></output></div>
+      <div class="ctrl"><label for="w2">Presesi \(\omega_2\) (rad/s)</label><input id="w2" type="range" min="-6" max="6" step="0.1" value="1.5"><output id="w2-o" for="w2"></output></div>
+      <div class="ctrl"><label for="tilt">Kemiringan sumbu</label><input id="tilt" type="range" min="0" max="150" step="1" value="40"><output id="tilt-o" for="tilt"></output></div>
+      <div class="ctrl"><label for="speed">Kecepatan animasi</label><input id="speed" type="range" min="0.05" max="1" step="0.05" value="0.5"><output id="speed-o" for="speed"></output></div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="h">\(h_1\), \(h_2\)</label>
+        <label class="chk"><input type="checkbox" id="cones" checked>Kerucut</label>
+        <label class="chk"><input type="checkbox" id="vel" checked>Kecepatan</label>
+      </div>
+      <div class="presets">
+        <button type="button" data-mode="kin" data-w1="6" data-w2="0" data-tilt="40">Tanpa presesi</button>
+        <button type="button" data-mode="kin" data-w1="4" data-w2="-2" data-tilt="60" data-cones="1">Kerucut menggelinding di meja</button>
+        <button type="button" data-mode="grav" data-w1="20" data-tilt="40">Gasing cepat</button>
+        <button type="button" data-mode="grav" data-w1="3" data-tilt="40">Gasing lambat</button>
+        <button type="button" data-mode="grav" data-w1="12" data-tilt="90">Roda sepeda</button>
+      </div>
+      <p class="caption">\(\omega_1\) adalah spin relatif terhadap bidang vertikal yang memuat sumbu; kemiringan diukur dari arah vertikal ke atas. Bila gravitasi diaktifkan, \(\omega_2\) tidak lagi bebas: nilainya ditentukan oleh torsi gravitasi, untuk roda dengan \(mg\ell/I_1 = 8\ \text{s}^{-2}\).</p>
+    </div>
+
+    <div class="card">
+      <h3>Pembacaan</h3>
+      <dl class="readout">
+        <dt>\(|\vec\omega_1+\vec\omega_2|\)</dt><dd id="o-W"></dd>
+        <dt>Sudut sumbu sesaat dari vertikal</dt><dd id="o-beta"></dd>
+        <dt>Sudut sumbu sesaat dari sumbu gasing</dt><dd id="o-gamma"></dd>
+        <dt>\(\omega_1h_1\)</dt><dd id="o-h1"></dd>
+        <dt>\(\omega_2h_2\)</dt><dd id="o-h2"></dd>
+        <dt>Titik roda yang diam</dt><dd id="o-rest"></dd>
+        <dt>\(\omega_2/\omega_1\)</dt><dd id="o-ratio"></dd>
+      </dl>
+      <p class="caption">\(h_1\) dan \(h_2\) adalah jarak dari sebuah titik pada sumbu sesaat, sejauh satu satuan dari \(O\), ke kedua sumbu rotasi.</p>
+    </div>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Kecepatan sudut dijumlahkan sebagai vektor</h3>
+    <p>Sebuah titik di \(\vec r\) dari \(O\) terbawa oleh kedua rotasi. Perputaran sumbu memberinya \(\vec\omega_2\times\vec r\); spin, relatif terhadap kerangka yang berputar, menambahkan \(\vec\omega_1\times\vec r\). Karena kedua sumbu melalui \(O\),</p>
+    \[\vec v = \vec\omega_1\times\vec r + \vec\omega_2\times\vec r = (\vec\omega_1+\vec\omega_2)\times\vec r .\]
+    <p>Pada saat ini gasing berputar terhadap satu sumbu saja, searah \(\vec\omega_1+\vec\omega_2\) dan dengan laju sudut \(|\vec\omega_1+\vec\omega_2|\). Setiap titik pada garis yang melalui \(O\) itu memiliki \(\vec v = 0\): itulah sumbu sesaat. Bila sumbu ini menembus roda, titik roda yang diam ditandai \(C\).</p>
+  </div>
+
+  <div class="step">
+    <h3>2. Pemeriksaan dengan \(h_1\) dan \(h_2\)</h3>
+    <p>Ambil sebuah titik \(Q\) pada sumbu sesaat. Jaraknya ke kedua sumbu adalah \(h_1\) (ke sumbu gasing) dan \(h_2\) (ke garis vertikal). Spin menggerakkan \(Q\) dengan laju \(\omega_1h_1\), presesi dengan laju \(\omega_2h_2\), dalam arah berlawanan. Keduanya saling meniadakan karena segitiga yang dibentuk oleh \(\vec\omega_1\), \(\vec\omega_2\), dan jumlahnya memberikan</p>
+    \[\omega_1h_1 = \omega_2h_2 = \frac{|\vec\omega_1\times\vec\omega_2|}{|\vec\omega_1+\vec\omega_2|}.\]
+    <p>Pada Bagian 1 keseimbangan yang sama berlaku di titik \(C\): \(\omega_1\,\overline{O_1C} = \omega_2\,\overline{O_2C}\).</p>
+  </div>
+
+  <div class="step">
+    <h3>3. Sumbu sesaat berputar terhadap \(\vec\omega_2\)</h3>
+    <p>\(\vec\omega_1\) berputar terhadap garis vertikal bersama sumbu gasing, sedangkan \(\vec\omega_2\) tidak berubah, sehingga jumlahnya, dan bersamanya sumbu sesaat, juga berputar terhadap \(\vec\omega_2\). Di ruang, sumbu itu menyapu kerucut ruang di sekitar garis vertikal. Di dalam gasing, sumbu itu menyapu kerucut benda di sekitar sumbu gasing, yang terbawa oleh gasing. Kedua kerucut bersinggungan sepanjang sumbu sesaat, yang diam, sehingga kerucut benda menggelinding tanpa slip pada kerucut ruang. Inilah dua lingkaran yang menggelinding pada Bagian 1, kini dalam bentuk kerucut. Prasetel “Kerucut menggelinding di meja” membuatnya harfiah: dengan \(\omega_2 = -\omega_1\cos\alpha\), sumbu sesaat mendatar, kerucut ruang memipih menjadi permukaan meja, dan kerucut benda adalah kerucut yang menggelinding di atasnya.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. Gravitasi memutar momentum sudut</h3>
+    <p>Pada gasing, \(\vec\omega_2\) biasanya searah sumbu vertikal (\(z\)), arah gravitasi. Gravitasi bekerja di pusat massa, sejauh \(\ell\) dari \(O\) sepanjang sumbu, sehingga torsinya terhadap \(O\),</p>
+    \[\vec N = \ell\,\hat n\times(-mg\,\hat z) = mg\ell\;\hat z\times\hat n,\]
+    <p>mendatar dan tegak lurus \(\vec\omega_1\). Karena itu torsi ini hampir tidak mengubah besar \(\vec L_1 = I_1\vec\omega_1\), dengan \(I_1\) momen inersia terhadap sumbu gasing itu sendiri. Torsi ini hanya mengubah \(\vec L_2 = I_2\vec\omega_2\), yaitu arah \(\vec L_1\). Aktifkan “Dengan gravitasi”: torsi \(\vec N\) dan kecepatan ujung \(\vec\omega_1\) menunjuk ke arah yang sama.</p>
+  </div>
+
+  <div class="step">
+    <h3>5. Spin sebagai inersia</h3>
+    <p>Bila \(L_1\gg L_2\), momentum sudut total adalah \(\vec L\approx\vec L_1\), dan torsi hanya memutar arahnya:</p>
+    \[\vec N\approx\frac{d\vec L_1}{dt}\approx L_1\frac{d\hat L}{dt} = I_1\omega_1\,\omega_2\;\hat z\times\hat n
+    \quad\Rightarrow\quad \omega_2\approx\frac{mg\ell}{I_1\,\omega_1}.\]
+    <p>Kemiringan tidak lagi muncul. \(L_1\) berperan sebagai inersia yang menahan perubahan arah momentum sudut: makin cepat spin, makin lambat presesi. Roda sepeda yang berputar pada poros mendatar (“Roda sepeda”) tidak jatuh, tetapi berputar perlahan terhadap garis vertikal, dan makin cepat ia berputar, makin sulit membuatnya terguling. Pendekatan ini memerlukan \(\omega_2\ll\omega_1\); pembacaan memberi tanda bila rasionya tidak kecil (“Gasing lambat”), dan saat itu gasing sungguhan juga mengangguk-angguk (nutasi).</p>
+  </div>
+
+  <p class="source">Diadaptasi dari catatan kuliah K. K. Liang, “Ringkasan teori gasing simetris”. Bagian 1: <a href="../../instantaneous-axis-planar/id/">Sumbu Sesaat (1) — Berputar terhadap Dua Sumbu Sejajar</a>.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Putar",
+ "pause": "Jeda",
+ "units": "rad/s",
+ "yes": "ya, sejauh {d} dari pusat roda",
+ "no": "tidak (sumbu tidak menembus roda)",
+ "small": "kecil: pendekatan baik",
+ "large": "tidak kecil: pendekatan buruk",
+ "free": "bebas (kinematika)"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

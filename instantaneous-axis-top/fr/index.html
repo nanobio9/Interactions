@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Axe instantané (2) — rotation autour de deux axes concourants</title>
+<meta name="description" content="Démonstration interactive en 3D : une toupie tourne autour de son propre axe à ω1 tandis que cet axe tourne autour de la verticale à ω2. L’axe instantané de rotation est dirigé selon ω1 + ω2 et tourne lui-même autour de la verticale ; la pesanteur fixe la lente précession d’une toupie rapide.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="fr" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Axe instantané (2) — rotation autour de deux axes concourants</h1>
+  <p class="lede">Une toupie symétrique, ici une roue montée sur un axe articulé en \(O\), tourne autour de son propre axe avec la vitesse angulaire \(\vec\omega_1\), tandis que l’axe lui-même tourne autour de la verticale avec \(\vec\omega_2\). Les deux axes passent par \(O\). Comme dans la <a href="../../instantaneous-axis-planar/fr/">partie 1, deux axes parallèles</a>, il existe à chaque instant une droite de points au repos : l’axe instantané de rotation, dirigé selon \(\vec\omega_1+\vec\omega_2\). Faites glisser la figure pour la faire pivoter.</p>
+</header>
+
+<main>
+<section class="lab">
+  <div class="card frame-card">
+    <div class="legend">
+      <span><i class="sw ia-omega"></i>\(\vec\omega_1\), \(\vec\omega_2\)</span>
+      <span><i class="sw ia-sum"></i>\(\vec\omega_1+\vec\omega_2\) et l’axe instantané</span>
+      <span><i class="sw ia-h"></i>\(h_1\), \(h_2\)</span>
+      <span><i class="sw ia-space"></i>Cône fixe</span>
+      <span><i class="sw ia-body"></i>Cône mobile</span>
+      <span><i class="sw velocity-arrow"></i>Vitesse</span>
+      <span><i class="sw ia-torque"></i>Moment \(\vec N\)</span>
+    </div>
+    <canvas id="cv" class="ia-canvas ia-orbit" aria-label="Une toupie tournant autour de son propre axe tandis que cet axe tourne autour de la verticale, avec les vitesses angulaires, leur somme et l’axe instantané de rotation"></canvas>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <div class="row">
+        <span class="seg" role="group" aria-label="Mode">
+          <button type="button" id="mode-kin" aria-pressed="true">Cinématique</button>
+          <button type="button" id="mode-grav" aria-pressed="false">Avec pesanteur</button>
+        </span>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="restart">Recommencer</button>
+      </div>
+      <div class="ctrl"><label for="w1">Rotation propre \(\omega_1\) (rad/s)</label><input id="w1" type="range" min="-24" max="24" step="0.5" value="6"><output id="w1-o" for="w1"></output></div>
+      <div class="ctrl"><label for="w2">Précession \(\omega_2\) (rad/s)</label><input id="w2" type="range" min="-6" max="6" step="0.1" value="1.5"><output id="w2-o" for="w2"></output></div>
+      <div class="ctrl"><label for="tilt">Inclinaison de l’axe</label><input id="tilt" type="range" min="0" max="150" step="1" value="40"><output id="tilt-o" for="tilt"></output></div>
+      <div class="ctrl"><label for="speed">Vitesse de l’animation</label><input id="speed" type="range" min="0.05" max="1" step="0.05" value="0.5"><output id="speed-o" for="speed"></output></div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="h">\(h_1\), \(h_2\)</label>
+        <label class="chk"><input type="checkbox" id="cones" checked>Cônes</label>
+        <label class="chk"><input type="checkbox" id="vel" checked>Vitesses</label>
+      </div>
+      <div class="presets">
+        <button type="button" data-mode="kin" data-w1="6" data-w2="0" data-tilt="40">Sans précession</button>
+        <button type="button" data-mode="kin" data-w1="4" data-w2="-2" data-tilt="60" data-cones="1">Cône roulant sur une table</button>
+        <button type="button" data-mode="grav" data-w1="20" data-tilt="40">Toupie rapide</button>
+        <button type="button" data-mode="grav" data-w1="3" data-tilt="40">Toupie lente</button>
+        <button type="button" data-mode="grav" data-w1="12" data-tilt="90">Roue de vélo</button>
+      </div>
+      <p class="caption">\(\omega_1\) est la rotation propre par rapport au plan vertical qui contient l’axe ; l’inclinaison est mesurée à partir de la verticale ascendante. Avec la pesanteur, \(\omega_2\) n’est plus libre : elle est fixée par le moment du poids, pour une roue avec \(mg\ell/I_1 = 8\ \text{s}^{-2}\).</p>
+    </div>
+
+    <div class="card">
+      <h3>Mesures</h3>
+      <dl class="readout">
+        <dt>\(|\vec\omega_1+\vec\omega_2|\)</dt><dd id="o-W"></dd>
+        <dt>Angle entre l’axe instantané et la verticale</dt><dd id="o-beta"></dd>
+        <dt>Angle entre l’axe instantané et l’axe de la toupie</dt><dd id="o-gamma"></dd>
+        <dt>\(\omega_1h_1\)</dt><dd id="o-h1"></dd>
+        <dt>\(\omega_2h_2\)</dt><dd id="o-h2"></dd>
+        <dt>Point de la roue au repos</dt><dd id="o-rest"></dd>
+        <dt>\(\omega_2/\omega_1\)</dt><dd id="o-ratio"></dd>
+      </dl>
+      <p class="caption">\(h_1\) et \(h_2\) sont les distances d’un point de l’axe instantané, situé à une unité de \(O\), aux deux axes de rotation.</p>
+    </div>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Les vitesses angulaires s’additionnent comme des vecteurs</h3>
+    <p>Un point situé en \(\vec r\) par rapport à \(O\) est entraîné par les deux rotations. La rotation de l’axe lui donne \(\vec\omega_2\times\vec r\) ; la rotation propre, relative au référentiel tournant, ajoute \(\vec\omega_1\times\vec r\). Comme les deux axes passent par \(O\),</p>
+    \[\vec v = \vec\omega_1\times\vec r + \vec\omega_2\times\vec r = (\vec\omega_1+\vec\omega_2)\times\vec r .\]
+    <p>À cet instant, la toupie tourne autour d’un axe unique, dans la direction de \(\vec\omega_1+\vec\omega_2\) et avec la vitesse angulaire \(|\vec\omega_1+\vec\omega_2|\). Tout point de cette droite passant par \(O\) a \(\vec v = 0\) : c’est l’axe instantané de rotation. Lorsqu’il traverse la roue, le point de la roue au repos est marqué \(C\).</p>
+  </div>
+
+  <div class="step">
+    <h3>2. Vérification avec \(h_1\) et \(h_2\)</h3>
+    <p>Prenons un point \(Q\) de l’axe instantané. Ses distances aux deux axes sont \(h_1\) (à l’axe de la toupie) et \(h_2\) (à la verticale). La rotation propre déplace \(Q\) à la vitesse \(\omega_1h_1\), la précession à \(\omega_2h_2\), en sens opposés. Elles se compensent, car le triangle formé par \(\vec\omega_1\), \(\vec\omega_2\) et leur somme donne</p>
+    \[\omega_1h_1 = \omega_2h_2 = \frac{|\vec\omega_1\times\vec\omega_2|}{|\vec\omega_1+\vec\omega_2|}.\]
+    <p>Dans la partie 1, le même équilibre est vérifié au point \(C\) : \(\omega_1\,\overline{O_1C} = \omega_2\,\overline{O_2C}\).</p>
+  </div>
+
+  <div class="step">
+    <h3>3. L’axe instantané tourne autour de \(\vec\omega_2\)</h3>
+    <p>\(\vec\omega_1\) tourne autour de la verticale avec l’axe de la toupie, et \(\vec\omega_2\) ne change pas ; leur somme, et avec elle l’axe instantané, tourne donc aussi autour de \(\vec\omega_2\). Dans l’espace, il balaie le cône fixe autour de la verticale. Dans la toupie, il balaie le cône mobile autour de l’axe de la toupie, entraîné par celle-ci. Les deux cônes se touchent le long de l’axe instantané, qui est au repos, si bien que le cône mobile roule sans glisser sur le cône fixe. Ce sont les deux cercles roulants de la partie 1, devenus des cônes. Le préréglage « Cône roulant sur une table » le montre au sens propre : avec \(\omega_2 = -\omega_1\cos\alpha\), l’axe instantané est horizontal, le cône fixe s’aplatit pour devenir la table, et le cône mobile est un cône qui roule dessus.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. La pesanteur fait tourner le moment cinétique</h3>
+    <p>Pour une toupie, \(\vec\omega_2\) est en général dirigé selon l’axe vertical (\(z\)), la direction de la pesanteur. Le poids s’applique au centre de masse, à une distance \(\ell\) de \(O\) le long de l’axe ; son moment par rapport à \(O\),</p>
+    \[\vec N = \ell\,\hat n\times(-mg\,\hat z) = mg\ell\;\hat z\times\hat n,\]
+    <p>est horizontal et perpendiculaire à \(\vec\omega_1\). Il ne modifie donc presque pas la norme de \(\vec L_1 = I_1\vec\omega_1\), où \(I_1\) est le moment d’inertie par rapport à l’axe propre de la toupie. Il ne modifie que \(\vec L_2 = I_2\vec\omega_2\), c’est-à-dire la direction de \(\vec L_1\). Activez « Avec pesanteur » : le moment \(\vec N\) et la vitesse de l’extrémité de \(\vec\omega_1\) pointent dans la même direction.</p>
+  </div>
+
+  <div class="step">
+    <h3>5. La rotation propre comme inertie</h3>
+    <p>Lorsque \(L_1\gg L_2\), le moment cinétique total est \(\vec L\approx\vec L_1\), et le moment des forces ne fait que le faire tourner :</p>
+    \[\vec N\approx\frac{d\vec L_1}{dt}\approx L_1\frac{d\hat L}{dt} = I_1\omega_1\,\omega_2\;\hat z\times\hat n
+    \quad\Rightarrow\quad \omega_2\approx\frac{mg\ell}{I_1\,\omega_1}.\]
+    <p>L’inclinaison disparaît. \(L_1\) joue le rôle d’une inertie qui s’oppose aux changements de direction du moment cinétique : plus la rotation propre est rapide, plus la précession est lente. Une roue de vélo tournant sur un axe horizontal (« Roue de vélo ») ne tombe pas mais tourne lentement autour de la verticale, et il est d’autant plus difficile de la faire basculer qu’elle tourne vite. L’approximation suppose \(\omega_2\ll\omega_1\) ; les mesures le signalent lorsque le rapport n’est pas petit (« Toupie lente »), et la vraie toupie oscille alors aussi (nutation).</p>
+  </div>
+
+  <p class="source">D’après K. K. Liang, notes de cours « Résumé de la théorie des toupies symétriques ». Partie 1 : <a href="../../instantaneous-axis-planar/fr/">Axe instantané (1) — rotation autour de deux axes parallèles</a>.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Lecture",
+ "pause": "Pause",
+ "units": "rad/s",
+ "yes": "oui, à {d} du centre de la roue",
+ "no": "non (l’axe ne traverse pas la roue)",
+ "small": "petit : bonne approximation",
+ "large": "pas petit : approximation médiocre",
+ "free": "libre (cinématique)"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

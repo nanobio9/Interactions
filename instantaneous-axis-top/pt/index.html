@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eixo instantâneo (2) — rotação em torno de dois eixos concorrentes</title>
+<meta name="description" content="Demonstração interativa em 3D: um pião gira em torno do seu próprio eixo com ω1 enquanto o eixo gira em torno da vertical com ω2. O eixo instantâneo tem a direção de ω1 + ω2 e gira, por sua vez, em torno da vertical; a gravidade determina a lenta precessão de um pião rápido.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="pt" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Eixo instantâneo (2) — rotação em torno de dois eixos concorrentes</h1>
+  <p class="lede">Um pião simétrico, aqui uma roda num eixo articulado em \(O\), gira em torno do seu próprio eixo com velocidade angular \(\vec\omega_1\), enquanto o próprio eixo gira em torno da vertical com \(\vec\omega_2\). Os dois eixos passam por \(O\). Como na <a href="../../instantaneous-axis-planar/pt/">parte 1, dois eixos paralelos</a>, em cada instante há uma reta de pontos em repouso: o eixo instantâneo, na direção de \(\vec\omega_1+\vec\omega_2\). Arraste a figura para girá-la.</p>
+</header>
+
+<main>
+<section class="lab">
+  <div class="card frame-card">
+    <div class="legend">
+      <span><i class="sw ia-omega"></i>\(\vec\omega_1\), \(\vec\omega_2\)</span>
+      <span><i class="sw ia-sum"></i>\(\vec\omega_1+\vec\omega_2\) e o eixo instantâneo</span>
+      <span><i class="sw ia-h"></i>\(h_1\), \(h_2\)</span>
+      <span><i class="sw ia-space"></i>Cone espacial</span>
+      <span><i class="sw ia-body"></i>Cone do corpo</span>
+      <span><i class="sw velocity-arrow"></i>Velocidade</span>
+      <span><i class="sw ia-torque"></i>Torque \(\vec N\)</span>
+    </div>
+    <canvas id="cv" class="ia-canvas ia-orbit" aria-label="Um pião girando em torno do seu próprio eixo enquanto o eixo gira em torno da vertical, com as velocidades angulares, a sua soma e o eixo instantâneo"></canvas>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <div class="row">
+        <span class="seg" role="group" aria-label="Modo">
+          <button type="button" id="mode-kin" aria-pressed="true">Cinemática</button>
+          <button type="button" id="mode-grav" aria-pressed="false">Com gravidade</button>
+        </span>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="restart">Reiniciar</button>
+      </div>
+      <div class="ctrl"><label for="w1">Rotação própria \(\omega_1\) (rad/s)</label><input id="w1" type="range" min="-24" max="24" step="0.5" value="6"><output id="w1-o" for="w1"></output></div>
+      <div class="ctrl"><label for="w2">Precessão \(\omega_2\) (rad/s)</label><input id="w2" type="range" min="-6" max="6" step="0.1" value="1.5"><output id="w2-o" for="w2"></output></div>
+      <div class="ctrl"><label for="tilt">Inclinação do eixo</label><input id="tilt" type="range" min="0" max="150" step="1" value="40"><output id="tilt-o" for="tilt"></output></div>
+      <div class="ctrl"><label for="speed">Velocidade da animação</label><input id="speed" type="range" min="0.05" max="1" step="0.05" value="0.5"><output id="speed-o" for="speed"></output></div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="h">\(h_1\), \(h_2\)</label>
+        <label class="chk"><input type="checkbox" id="cones" checked>Cones</label>
+        <label class="chk"><input type="checkbox" id="vel" checked>Velocidades</label>
+      </div>
+      <div class="presets">
+        <button type="button" data-mode="kin" data-w1="6" data-w2="0" data-tilt="40">Sem precessão</button>
+        <button type="button" data-mode="kin" data-w1="4" data-w2="-2" data-tilt="60" data-cones="1">Cone rolando sobre uma mesa</button>
+        <button type="button" data-mode="grav" data-w1="20" data-tilt="40">Pião rápido</button>
+        <button type="button" data-mode="grav" data-w1="3" data-tilt="40">Pião lento</button>
+        <button type="button" data-mode="grav" data-w1="12" data-tilt="90">Roda de bicicleta</button>
+      </div>
+      <p class="caption">\(\omega_1\) é a rotação própria em relação ao plano vertical que contém o eixo; a inclinação é medida a partir da vertical para cima. Com a gravidade ligada, \(\omega_2\) deixa de ser livre: é determinada pelo torque da gravidade, para uma roda com \(mg\ell/I_1 = 8\ \text{s}^{-2}\).</p>
+    </div>
+
+    <div class="card">
+      <h3>Leituras</h3>
+      <dl class="readout">
+        <dt>\(|\vec\omega_1+\vec\omega_2|\)</dt><dd id="o-W"></dd>
+        <dt>Eixo instantâneo em relação à vertical</dt><dd id="o-beta"></dd>
+        <dt>Eixo instantâneo em relação ao eixo do pião</dt><dd id="o-gamma"></dd>
+        <dt>\(\omega_1h_1\)</dt><dd id="o-h1"></dd>
+        <dt>\(\omega_2h_2\)</dt><dd id="o-h2"></dd>
+        <dt>Ponto da roda em repouso</dt><dd id="o-rest"></dd>
+        <dt>\(\omega_2/\omega_1\)</dt><dd id="o-ratio"></dd>
+      </dl>
+      <p class="caption">\(h_1\) e \(h_2\) são as distâncias de um ponto do eixo instantâneo, a uma unidade de \(O\), aos dois eixos de rotação.</p>
+    </div>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. As velocidades angulares se somam como vetores</h3>
+    <p>Um ponto em \(\vec r\) a partir de \(O\) é levado pelas duas rotações. O giro do eixo lhe dá \(\vec\omega_2\times\vec r\); a rotação própria, relativa ao referencial que gira, acrescenta \(\vec\omega_1\times\vec r\). Como os dois eixos passam por \(O\),</p>
+    \[\vec v = \vec\omega_1\times\vec r + \vec\omega_2\times\vec r = (\vec\omega_1+\vec\omega_2)\times\vec r .\]
+    <p>Neste instante o pião gira em torno de um único eixo, na direção de \(\vec\omega_1+\vec\omega_2\) e com rapidez angular \(|\vec\omega_1+\vec\omega_2|\). Todo ponto dessa reta que passa por \(O\) tem \(\vec v = 0\): é o eixo instantâneo. Quando ele atravessa a roda, o ponto da roda em repouso é marcado como \(C\).</p>
+  </div>
+
+  <div class="step">
+    <h3>2. Verificação com \(h_1\) e \(h_2\)</h3>
+    <p>Tome um ponto \(Q\) do eixo instantâneo. As suas distâncias aos dois eixos são \(h_1\) (ao eixo do pião) e \(h_2\) (à vertical). A rotação própria move \(Q\) com rapidez \(\omega_1h_1\), a precessão com \(\omega_2h_2\), em sentidos opostos. Elas se anulam porque o triângulo formado por \(\vec\omega_1\), \(\vec\omega_2\) e a sua soma dá</p>
+    \[\omega_1h_1 = \omega_2h_2 = \frac{|\vec\omega_1\times\vec\omega_2|}{|\vec\omega_1+\vec\omega_2|}.\]
+    <p>Na parte 1 o mesmo equilíbrio vale no ponto \(C\): \(\omega_1\,\overline{O_1C} = \omega_2\,\overline{O_2C}\).</p>
+  </div>
+
+  <div class="step">
+    <h3>3. O eixo instantâneo gira em torno de \(\vec\omega_2\)</h3>
+    <p>\(\vec\omega_1\) gira em torno da vertical junto com o eixo do pião, e \(\vec\omega_2\) não muda, de modo que a sua soma, e com ela o eixo instantâneo, também gira em torno de \(\vec\omega_2\). No espaço ele descreve o cone espacial em torno da vertical. No pião ele descreve o cone do corpo em torno do eixo do pião, levado pelo pião. Os dois cones se tocam ao longo do eixo instantâneo, que está em repouso, e por isso o cone do corpo rola sem deslizar sobre o cone espacial. São as duas circunferências que rolam da parte 1, agora como cones. A predefinição “Cone rolando sobre uma mesa” torna isso literal: com \(\omega_2 = -\omega_1\cos\alpha\), o eixo instantâneo é horizontal, o cone espacial se achata até virar a mesa, e o cone do corpo é um cone que rola sobre ela.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. A gravidade faz girar o momento angular</h3>
+    <p>Para um pião, \(\vec\omega_2\) costuma estar ao longo do eixo vertical (\(z\)), a direção da gravidade. A gravidade atua no centro de massa, a uma distância \(\ell\) de \(O\) ao longo do eixo, de modo que o seu torque em relação a \(O\),</p>
+    \[\vec N = \ell\,\hat n\times(-mg\,\hat z) = mg\ell\;\hat z\times\hat n,\]
+    <p>é horizontal e perpendicular a \(\vec\omega_1\). Por isso ele quase não altera o módulo de \(\vec L_1 = I_1\vec\omega_1\), onde \(I_1\) é o momento de inércia em relação ao eixo próprio do pião. Ele só altera \(\vec L_2 = I_2\vec\omega_2\), isto é, a direção de \(\vec L_1\). Ligue “Com gravidade”: o torque \(\vec N\) e a velocidade da ponta de \(\vec\omega_1\) apontam no mesmo sentido.</p>
+  </div>
+
+  <div class="step">
+    <h3>5. A rotação própria como inércia</h3>
+    <p>Quando \(L_1\gg L_2\), o momento angular total é \(\vec L\approx\vec L_1\), e o torque apenas o faz girar:</p>
+    \[\vec N\approx\frac{d\vec L_1}{dt}\approx L_1\frac{d\hat L}{dt} = I_1\omega_1\,\omega_2\;\hat z\times\hat n
+    \quad\Rightarrow\quad \omega_2\approx\frac{mg\ell}{I_1\,\omega_1}.\]
+    <p>A inclinação desaparece. \(L_1\) faz o papel de uma inércia que resiste a mudanças na direção do momento angular: quanto mais rápida a rotação própria, mais lenta a precessão. Uma roda de bicicleta girando num eixo horizontal (“Roda de bicicleta”) não cai, mas gira lentamente em torno da vertical, e quanto mais rápido ela gira, mais difícil é derrubá-la. A aproximação exige \(\omega_2\ll\omega_1\); as leituras avisam quando a razão não é pequena (“Pião lento”), e então o pião real também oscila para cima e para baixo (nutação).</p>
+  </div>
+
+  <p class="source">Adaptado de K. K. Liang, notas de aula “Resumo da teoria do pião simétrico”. Parte 1: <a href="../../instantaneous-axis-planar/pt/">Eixo instantâneo (1) — rotação em torno de dois eixos paralelos</a>.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Reproduzir",
+ "pause": "Pausar",
+ "units": "rad/s",
+ "yes": "sim, a {d} do centro da roda",
+ "no": "não (o eixo não passa pela roda)",
+ "small": "pequena: boa aproximação",
+ "large": "não pequena: aproximação ruim",
+ "free": "livre (cinemática)"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

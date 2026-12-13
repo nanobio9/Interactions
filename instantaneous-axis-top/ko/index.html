@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>순간 회전축 (2) — 교차하는 두 축에 대한 회전</title>
+<meta name="description" content="인터랙티브 3D 데모: 팽이가 자기 축을 중심으로 ω1로 자전하고, 그 축은 연직선을 중심으로 ω2로 돈다. 순간 회전축은 ω1 + ω2 방향에 있으며 그 자체도 연직선을 중심으로 돈다. 빠른 팽이의 느린 세차 운동은 중력이 정한다.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="ko" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>순간 회전축 (2) — 교차하는 두 축에 대한 회전</h1>
+  <p class="lede">대칭 팽이(여기서는 \(O\)를 받침점으로 하는 굴대에 달린 바퀴)가 자기 축을 중심으로 각속도 \(\vec\omega_1\)로 자전하고, 그 축 자체는 연직선을 중심으로 \(\vec\omega_2\)로 돈다. 두 축은 모두 \(O\)를 지난다. <a href="../../instantaneous-axis-planar/ko/">제1부의 평행한 두 축</a>에서와 마찬가지로, 매 순간 정지한 점들이 늘어선 직선이 있다: 바로 \(\vec\omega_1+\vec\omega_2\) 방향의 순간 회전축이다. 그림을 드래그하면 돌려 볼 수 있다.</p>
+</header>
+
+<main>
+<section class="lab">
+  <div class="card frame-card">
+    <div class="legend">
+      <span><i class="sw ia-omega"></i>\(\vec\omega_1\), \(\vec\omega_2\)</span>
+      <span><i class="sw ia-sum"></i>\(\vec\omega_1+\vec\omega_2\)와 순간 회전축</span>
+      <span><i class="sw ia-h"></i>\(h_1\), \(h_2\)</span>
+      <span><i class="sw ia-space"></i>공간 원뿔</span>
+      <span><i class="sw ia-body"></i>물체 원뿔</span>
+      <span><i class="sw velocity-arrow"></i>속도</span>
+      <span><i class="sw ia-torque"></i>토크 \(\vec N\)</span>
+    </div>
+    <canvas id="cv" class="ia-canvas ia-orbit" aria-label="자기 축을 중심으로 자전하면서 그 축이 연직선을 중심으로 도는 팽이와 각속도, 그 합, 순간 회전축"></canvas>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <div class="row">
+        <span class="seg" role="group" aria-label="모드">
+          <button type="button" id="mode-kin" aria-pressed="true">운동학</button>
+          <button type="button" id="mode-grav" aria-pressed="false">중력 포함</button>
+        </span>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="restart">처음부터</button>
+      </div>
+      <div class="ctrl"><label for="w1">자전 \(\omega_1\) (rad/s)</label><input id="w1" type="range" min="-24" max="24" step="0.5" value="6"><output id="w1-o" for="w1"></output></div>
+      <div class="ctrl"><label for="w2">세차 \(\omega_2\) (rad/s)</label><input id="w2" type="range" min="-6" max="6" step="0.1" value="1.5"><output id="w2-o" for="w2"></output></div>
+      <div class="ctrl"><label for="tilt">축의 기울기</label><input id="tilt" type="range" min="0" max="150" step="1" value="40"><output id="tilt-o" for="tilt"></output></div>
+      <div class="ctrl"><label for="speed">애니메이션 속도</label><input id="speed" type="range" min="0.05" max="1" step="0.05" value="0.5"><output id="speed-o" for="speed"></output></div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="h">\(h_1\), \(h_2\)</label>
+        <label class="chk"><input type="checkbox" id="cones" checked>원뿔</label>
+        <label class="chk"><input type="checkbox" id="vel" checked>속도</label>
+      </div>
+      <div class="presets">
+        <button type="button" data-mode="kin" data-w1="6" data-w2="0" data-tilt="40">세차 없음</button>
+        <button type="button" data-mode="kin" data-w1="4" data-w2="-2" data-tilt="60" data-cones="1">탁자 위를 구르는 원뿔</button>
+        <button type="button" data-mode="grav" data-w1="20" data-tilt="40">빠른 팽이</button>
+        <button type="button" data-mode="grav" data-w1="3" data-tilt="40">느린 팽이</button>
+        <button type="button" data-mode="grav" data-w1="12" data-tilt="90">자전거 바퀴</button>
+      </div>
+      <p class="caption">\(\omega_1\)은 축을 포함하는 연직면에 대한 자전 각속도이고, 기울기는 위쪽 연직 방향에서 잰다. 중력을 켜면 \(\omega_2\)는 더 이상 자유롭게 정할 수 없고 중력의 토크로 정해진다. 바퀴는 \(mg\ell/I_1 = 8\ \text{s}^{-2}\)로 한다.</p>
+    </div>
+
+    <div class="card">
+      <h3>측정값</h3>
+      <dl class="readout">
+        <dt>\(|\vec\omega_1+\vec\omega_2|\)</dt><dd id="o-W"></dd>
+        <dt>연직선과 순간 회전축 사이의 각</dt><dd id="o-beta"></dd>
+        <dt>팽이 축과 순간 회전축 사이의 각</dt><dd id="o-gamma"></dd>
+        <dt>\(\omega_1h_1\)</dt><dd id="o-h1"></dd>
+        <dt>\(\omega_2h_2\)</dt><dd id="o-h2"></dd>
+        <dt>바퀴의 정지한 점</dt><dd id="o-rest"></dd>
+        <dt>\(\omega_2/\omega_1\)</dt><dd id="o-ratio"></dd>
+      </dl>
+      <p class="caption">\(h_1\)과 \(h_2\)는 순간 회전축 위에서 \(O\)로부터 한 단위 떨어진 점에서 두 회전축까지의 거리이다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. 각속도는 벡터로 더해진다</h3>
+    <p>\(O\)에서 \(\vec r\)인 곳의 점은 두 회전 모두에 의해 움직인다. 축의 회전은 이 점에 \(\vec\omega_2\times\vec r\)를 주고, 도는 좌표계에 대한 자전이 \(\vec\omega_1\times\vec r\)를 더한다. 두 축 모두 \(O\)를 지나므로</p>
+    \[\vec v = \vec\omega_1\times\vec r + \vec\omega_2\times\vec r = (\vec\omega_1+\vec\omega_2)\times\vec r .\]
+    <p>이 순간 팽이는 \(\vec\omega_1+\vec\omega_2\) 방향의 한 축을 중심으로 각속력 \(|\vec\omega_1+\vec\omega_2|\)로 회전한다. \(O\)를 지나는 이 직선 위의 모든 점은 \(\vec v = 0\)이다: 이것이 순간 회전축이다. 이 축이 바퀴를 지날 때, 바퀴의 정지한 점을 \(C\)로 표시한다.</p>
+  </div>
+
+  <div class="step">
+    <h3>2. \(h_1\)과 \(h_2\)로 확인하기</h3>
+    <p>순간 회전축 위에 점 \(Q\)를 잡자. 이 점에서 두 축까지의 거리를 \(h_1\)(팽이 축까지)과 \(h_2\)(연직선까지)라 하자. 자전은 \(Q\)를 속력 \(\omega_1h_1\)로, 세차는 \(\omega_2h_2\)로 서로 반대 방향으로 움직인다. \(\vec\omega_1\), \(\vec\omega_2\)와 그 합이 이루는 삼각형에서</p>
+    \[\omega_1h_1 = \omega_2h_2 = \frac{|\vec\omega_1\times\vec\omega_2|}{|\vec\omega_1+\vec\omega_2|}.\]
+    <p>이므로 둘은 상쇄된다. 제1부에서는 같은 균형이 점 \(C\)에서 성립한다: \(\omega_1\,\overline{O_1C} = \omega_2\,\overline{O_2C}\).</p>
+  </div>
+
+  <div class="step">
+    <h3>3. 순간 회전축은 \(\vec\omega_2\)를 중심으로 돈다</h3>
+    <p>\(\vec\omega_1\)은 팽이 축과 함께 연직선을 중심으로 돌고 \(\vec\omega_2\)는 변하지 않으므로, 둘의 합, 따라서 순간 회전축도 \(\vec\omega_2\)를 중심으로 돈다. 공간에서 순간 회전축은 연직선을 축으로 하는 공간 원뿔을 쓸고 지나간다. 팽이 안에서는 팽이 축을 축으로 하는 물체 원뿔을 쓸고 지나가며, 물체 원뿔은 팽이와 함께 움직인다. 두 원뿔은 정지해 있는 순간 회전축을 따라 맞닿으므로, 물체 원뿔은 공간 원뿔 위를 미끄러지지 않고 구른다. 제1부의 서로 구르는 두 원이 원뿔이 된 것이다. 프리셋 「탁자 위를 구르는 원뿔」은 이를 말 그대로 보여 준다: \(\omega_2 = -\omega_1\cos\alpha\)이면 순간 회전축이 수평이 되어 공간 원뿔은 납작하게 펴져 탁자 면이 되고, 물체 원뿔은 그 위를 구르는 원뿔이 된다.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. 중력이 각운동량의 방향을 바꾼다</h3>
+    <p>팽이에서 \(\vec\omega_2\)는 보통 중력 방향인 연직(\(z\))축을 따른다. 중력은 축 위에서 \(O\)로부터 거리 \(\ell\)인 질량 중심에 작용하므로, \(O\)에 대한 그 토크</p>
+    \[\vec N = \ell\,\hat n\times(-mg\,\hat z) = mg\ell\;\hat z\times\hat n,\]
+    <p>는 수평이고 \(\vec\omega_1\)에 수직이다. 따라서 \(\vec L_1 = I_1\vec\omega_1\)(\(I_1\)은 팽이 자신의 축에 대한 관성 모멘트)의 크기는 거의 바뀌지 않는다. 바뀌는 것은 \(\vec L_2 = I_2\vec\omega_2\), 즉 \(\vec L_1\)의 방향뿐이다. 「중력 포함」을 켜 보면 토크 \(\vec N\)과 \(\vec\omega_1\) 끝점의 속도가 같은 방향을 향한다.</p>
+  </div>
+
+  <div class="step">
+    <h3>5. 관성으로서의 자전</h3>
+    <p>\(L_1\gg L_2\)이면 전체 각운동량은 \(\vec L\approx\vec L_1\)이고, 토크는 그 방향만 바꾼다:</p>
+    \[\vec N\approx\frac{d\vec L_1}{dt}\approx L_1\frac{d\hat L}{dt} = I_1\omega_1\,\omega_2\;\hat z\times\hat n
+    \quad\Rightarrow\quad \omega_2\approx\frac{mg\ell}{I_1\,\omega_1}.\]
+    <p>기울기는 식에서 사라진다. \(L_1\)은 각운동량 방향의 변화에 저항하는 관성의 역할을 한다: 자전이 빠를수록 세차 운동은 느리다. 수평 굴대 위에서 도는 자전거 바퀴(「자전거 바퀴」)는 쓰러지지 않고 연직선을 중심으로 천천히 돌며, 빨리 돌수록 뒤집기 어렵다. 이 근사에는 \(\omega_2\ll\omega_1\)이 필요하다. 비가 작지 않으면(「느린 팽이」) 측정값에 표시되며, 이때 실제 팽이는 고개를 끄덕이는 운동(장동)도 한다.</p>
+  </div>
+
+  <p class="source">K. K. Liang의 강의 노트 「대칭 팽이 이론 요약」에서 발췌·각색. 제1부: <a href="../../instantaneous-axis-planar/ko/">순간 회전축 (1) — 평행한 두 축에 대한 회전</a>.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "재생",
+ "pause": "일시 정지",
+ "units": "rad/s",
+ "yes": "있음: 바퀴 중심에서 {d}인 곳",
+ "no": "없음 (축이 바퀴를 지나지 않음)",
+ "small": "작음: 근사가 좋음",
+ "large": "작지 않음: 근사가 나쁨",
+ "free": "자유 (운동학)"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sumbu Sesaat (1) — Berputar terhadap Dua Sumbu Sejajar</title>
+<meta name="description" content="Demo interaktif: sebuah cakram berputar di ujung lengan yang juga berputar. Pada setiap saat ada satu titik cakram yang diam, dan seluruh cakram berputar terhadap titik itu dengan kecepatan sudut ω1 + ω2.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="id" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Sumbu Sesaat (1) — Berputar terhadap Dua Sumbu Sejajar</h1>
+  <p class="lede">Pada setiap saat, titik-titik benda tegar yang kecepatannya nol membentuk sumbu rotasi sesaatnya. Sumbu ini dapat berpindah dari satu saat ke saat berikutnya; jika tidak pernah berpindah, benda berputar terhadap sumbu tetap. Memisahkan gerak menjadi gerak sumbu sesaat dan rotasi terhadapnya sering kali lebih praktis daripada memakai pusat massa. Di sini sebuah cakram \(S\) berputar terhadap porosnya sendiri \(O_1\) dengan \(\omega_1\), diukur relatif terhadap lengan, sementara lengan \(O_2O_1\) yang panjangnya \(R\) berputar terhadap sumbu tetap \(O_2\) dengan \(\omega_2\). Seperti pada Bagian 2, <a href="../../instantaneous-axis-top/id/">dua sumbu berpotongan</a>, indeks 1 menandai sumbu benda itu sendiri dan 2 sumbu yang membawanya.</p>
+</header>
+
+<main>
+<section class="ia-stack">
+  <div class="card frame-controls">
+    <p class="caption">Kecepatan sudut positif berlawanan arah jarum jam. Klik atau seret pada gambar untuk memilih titik \(P\); titik ini terbawa oleh cakram dan boleh terletak di luarnya. Gambar diperkecil agar lingkaran-lingkarannya terlihat, hingga enam kali panjang lengan; di luar itu sebuah panah di tepi gambar menunjuk ke arah \(C\).</p>
+    <div class="presets">
+      <button type="button" data-w1="0" data-w2="1" data-a="0.8">Cakram terpasang mati pada lengan</button>
+      <button type="button" data-w1="-1" data-w2="1" data-a="0.8">Cakram tidak berputar</button>
+      <button type="button" data-w1="1" data-w2="1" data-a="0.8">Putaran sama besar</button>
+      <button type="button" data-w1="-2" data-w2="1" data-a="1">Lintasan garis lurus</button>
+      <button type="button" data-w1="-3" data-w2="1" data-a="0.8">Lintasan berlingkar</button>
+    </div>
+    <div class="row">
+      <button type="button" class="btn" id="play"></button>
+      <button type="button" class="btn" id="restart">Mulai ulang</button>
+      <label class="chk"><input type="checkbox" id="trace" checked>Lintasan \(P\)</label>
+      <label class="chk"><input type="checkbox" id="centrodes" checked>Sentroda</label>
+      <label class="chk"><input type="checkbox" id="vel" checked>Kecepatan</label>
+    </div>
+    <div class="ctrl"><label for="w1">Cakram pada lengan \(\omega_1\) (rad/s)</label><input id="w1" type="range" min="-4" max="4" step="0.05" value="-3"><output id="w1-o" for="w1"></output></div>
+    <div class="ctrl"><label for="w2">Lengan \(\omega_2\) (rad/s)</label><input id="w2" type="range" min="-2" max="2" step="0.05" value="1"><output id="w2-o" for="w2"></output></div>
+    <div class="ctrl"><label for="a">Jari-jari cakram \(a/R\)</label><input id="a" type="range" min="0.3" max="1.5" step="0.05" value="0.8"><output id="a-o" for="a"></output></div>
+  </div>
+
+  <div class="card frame-card">
+    <canvas id="cv" class="ia-wide ia-pick" aria-label="Sebuah cakram berputar di ujung lengan yang berputar, dengan pusat rotasi sesaatnya C dan lintasan titik P yang dipilih"></canvas>
+    <div class="legend">
+      <span><i class="dot ia-c"></i>Pusat sesaat \(C\)</span>
+      <span><i class="sw ia-trace"></i>Lintasan \(P\)</span>
+      <span><i class="sw ia-space"></i>Lintasan \(C\) (sentroda tetap)</span>
+      <span><i class="sw ia-body"></i>Sentroda benda (terbawa oleh \(S\))</span>
+      <span><i class="sw velocity-arrow"></i>Kecepatan</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Pembacaan</h3>
+    <dl class="readout ia-readout">
+      <dt>\(\omega_1 + \omega_2\)</dt><dd id="o-W"></dd>
+      <dt>\(r_C = -R\omega_2/(\omega_1+\omega_2)\)</dt><dd id="o-rc"></dd>
+      <dt>\(\overline{O_2C} = R + r_C\)</dt><dd id="o-oc"></dd>
+      <dt>Laju \(P\)</dt><dd id="o-vp"></dd>
+      <dt>\(|\omega_1+\omega_2|\cdot\overline{CP}\)</dt><dd id="o-cp"></dd>
+      <dt>Percepatan titik di \(C\)</dt><dd id="o-ac"></dd>
+    </dl>
+    <p class="caption">Panjang dalam satuan \(R\), waktu dalam detik.</p>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Kecepatan sebuah titik pada cakram</h3>
+    <p>Misalkan \(\theta\) adalah sudut lengan dan \(\phi\) sudut garis dari \(O_1\) ke sebuah titik \(P\) pada cakram, keduanya diukur dari sumbu \(x\) yang tetap, dengan \(r = \overline{O_1P}\). Lengan berputar dengan \(\dot\theta = \omega_2\). Cakram berputar dengan \(\omega_1\) relatif terhadap lengan, seperti bila digerakkan oleh motor yang terpasang pada lengan, sehingga dilihat dari tanah cakram berputar dengan \(\dot\phi = \omega_1 + \omega_2\). Maka</p>
+    \[\vec P = \overrightarrow{O_2P} = \big(R\cos\theta + r\cos\phi,\; R\sin\theta + r\sin\phi\big),\]
+    \[\dot{\vec P} = \big(-R\omega_2\sin\theta - r(\omega_1+\omega_2)\sin\phi,\; R\omega_2\cos\theta + r(\omega_1+\omega_2)\cos\phi\big).\]
+  </div>
+
+  <div class="step">
+    <h3>2. Titik yang diam</h3>
+    <p>Cari titik \(C\) tempat \(\dot{\vec P} = 0\):</p>
+    \[\left.\begin{aligned} R\omega_2\sin\theta + r(\omega_1+\omega_2)\sin\phi &= 0\\ R\omega_2\cos\theta + r(\omega_1+\omega_2)\cos\phi &= 0 \end{aligned}\right\}\;\Rightarrow\;\left\{\begin{aligned} \phi_C &= \theta\\ r_C &= -\frac{R\,\omega_2}{\omega_1+\omega_2} \end{aligned}\right.\]
+    <p>\(r_C\) negatif berarti \(C\) terletak pada lengan, di antara \(O_1\) dan \(O_2\) atau di seberang \(O_2\); nilai positif berarti titik itu terletak di sisi jauh \(O_1\). Bagaimanapun, \(C\) selalu berada pada garis \(O_2O_1\), pada jarak \(R + r_C = R\,\omega_1/(\omega_1+\omega_2)\) dari \(O_2\). Titik ini tidak harus berada di dalam cakram: bayangkan cakram diperluas ke seluruh bidang.</p>
+  </div>
+
+  <div class="step">
+    <h3>3. Rotasi terhadap \(C\)</h3>
+    <p>Karena \(C\) diam, kecepatan setiap titik cakram sama dengan kecepatan pada rotasi murni terhadap \(C\) dengan kecepatan sudut cakram:</p>
+    \[\dot{\vec P} = (\omega_1+\omega_2)\,\hat z\times\overrightarrow{CP}, \qquad |\dot{\vec P}| = |\omega_1+\omega_2|\;\overline{CP}.\]
+    <p>Panah kecepatan tegak lurus terhadap garis putus-putus \(CP\), dan pembacaan menunjukkan bahwa kedua laju itu sama. Sementara itu \(C\) sendiri mengelilingi \(O_2\) pada lingkaran berjari-jari \(R + r_C\) dengan \(\omega_2\): \(C\) berputar terhadap \(O_2\), dan \(S\) berputar terhadap \(C\) dengan \(\omega_1+\omega_2\). Di \(C\) kedua rotasi saling meniadakan, \(\omega_1\,\overline{O_1C} = \omega_2\,\overline{O_2C}\), keseimbangan yang sama dengan \(\omega_1h_1 = \omega_2h_2\) pada Bagian 2.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. Dua lingkaran yang menggelinding</h3>
+    <p>Lintasan \(C\) pada bidang adalah lingkaran berjari-jari \(|R + r_C|\) dengan pusat \(O_2\), yaitu sentroda tetap. Titik-titik cakram yang melewati \(C\) membentuk lingkaran lain, berjari-jari \(|r_C|\) dengan pusat \(O_1\), yaitu sentroda benda, yang terbawa oleh cakram. Karena titik kontaknya diam, sentroda benda menggelinding tanpa slip pada sentroda tetap, seperti roda gigi planet pada roda gigi matahari. Karena itu setiap gerak semacam ini dapat ditiru dengan dua roda gigi berjari-jari \(|r_C|\) dan \(|R + r_C|\). Tombol prasetel menunjukkan kasus-kasus khusus:</p>
+    <div class="table-wrap">
+      <table class="static-table">
+        <thead><tr><th>Kasus</th><th>\(C\)</th><th>Gerak</th></tr></thead>
+        <tbody>
+          <tr><td>\(\omega_1 = 0\)</td><td>\(O_2\)</td><td>cakram terpasang mati pada lengan: rotasi terhadap sumbu tetap</td></tr>
+          <tr><td>\(\omega_1 = -\omega_2\)</td><td>di tak hingga</td><td>cakram tidak berputar; setiap titik bergerak pada lingkaran berjari-jari \(R\) (translasi)</td></tr>
+          <tr><td>\(\omega_1 = \omega_2\)</td><td>tepat di tengah antara \(O_2\) dan \(O_1\)</td><td>dua lingkaran sama besar menggelinding satu pada yang lain; titik-titik pada tepinya menggambar limaçon</td></tr>
+          <tr><td>\(\omega_1 = -2\omega_2\)</td><td>pada jarak \(2R\) dari \(O_2\)</td><td>dengan \(a = R\) tepi cakram menggelinding di dalam lingkaran berjari-jari \(2R\), dan setiap titik pada tepinya bergerak bolak-balik pada garis lurus</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3>5. Diam, tetapi bukan sumbu tetap</h3>
+    <p>Titik cakram di \(C\) memiliki kecepatan nol, tetapi percepatannya tidak nol. Dengan menurunkan \(\dot{\vec P}\) sekali lagi lalu mengambil \(r = r_C\), \(\phi = \theta\),</p>
+    \[\ddot{\vec P}\big|_{C} = R\,\omega_1\omega_2\,(\cos\theta, \sin\theta).\]
+    <p>Percepatan ini searah lengan dan hanya lenyap bila \(\omega_1 = 0\) atau \(\omega_2 = 0\), yaitu untuk rotasi terhadap sumbu tetap. Sumbu sesaat memberikan kecepatan semua titik sekaligus, tetapi sesaat kemudian sumbu itu sudah terdiri atas titik-titik lain dari benda. Perlu kehati-hatian sebelum menggunakannya sebagai titik acuan untuk torsi dan momentum sudut.</p>
+  </div>
+
+  <p class="source">Diadaptasi dari catatan kuliah K. K. Liang, “Ringkasan teori gasing simetris”. Berlanjut di <a href="../../instantaneous-axis-top/id/">Sumbu Sesaat (2) — Berputar terhadap Dua Sumbu Berpotongan</a>.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Putar",
+ "pause": "Jeda",
+ "infinity": "di tak hingga",
+ "translation": "translasi murni: tidak ada titik yang diam",
+ "units": "rad/s"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

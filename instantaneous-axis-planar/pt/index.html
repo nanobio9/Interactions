@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eixo instantâneo (1) — rotação em torno de dois eixos paralelos</title>
+<meta name="description" content="Demonstração interativa: um disco gira na ponta de um braço que também gira. Em cada instante um ponto do disco está em repouso, e o disco inteiro gira em torno dele com velocidade angular ω1 + ω2.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="pt" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Eixo instantâneo (1) — rotação em torno de dois eixos paralelos</h1>
+  <p class="lede">Em cada instante, os pontos de um corpo rígido cuja velocidade é nula formam o seu eixo instantâneo de rotação. O eixo pode deslocar-se de um instante para outro; se nunca se move, o corpo gira em torno de um eixo fixo. Decompor o movimento no movimento do eixo instantâneo e numa rotação em torno dele costuma ser mais conveniente do que usar o centro de massa. Aqui um disco \(S\) gira em torno do seu próprio eixo \(O_1\) com \(\omega_1\), medida em relação ao braço, enquanto o braço \(O_2O_1\), de comprimento \(R\), gira em torno do eixo fixo \(O_2\) com \(\omega_2\). Como na parte 2, <a href="../../instantaneous-axis-top/pt/">dois eixos concorrentes</a>, o índice 1 indica o eixo próprio do corpo e o 2 o eixo que o transporta.</p>
+</header>
+
+<main>
+<section class="ia-stack">
+  <div class="card frame-controls">
+    <p class="caption">Velocidades angulares positivas são no sentido anti-horário. Clique ou arraste sobre a figura para escolher o ponto \(P\); ele é levado pelo disco e pode ficar fora dele. A figura se afasta para mostrar as circunferências, até seis vezes o braço; além disso, uma seta na borda aponta para \(C\).</p>
+    <div class="presets">
+      <button type="button" data-w1="0" data-w2="1" data-a="0.8">Disco preso ao braço</button>
+      <button type="button" data-w1="-1" data-w2="1" data-a="0.8">O disco não gira</button>
+      <button type="button" data-w1="1" data-w2="1" data-a="0.8">Giros iguais</button>
+      <button type="button" data-w1="-2" data-w2="1" data-a="1">Trajetórias retas</button>
+      <button type="button" data-w1="-3" data-w2="1" data-a="0.8">Laços</button>
+    </div>
+    <div class="row">
+      <button type="button" class="btn" id="play"></button>
+      <button type="button" class="btn" id="restart">Reiniciar</button>
+      <label class="chk"><input type="checkbox" id="trace" checked>Trajetória de \(P\)</label>
+      <label class="chk"><input type="checkbox" id="centrodes" checked>Centroides</label>
+      <label class="chk"><input type="checkbox" id="vel" checked>Velocidades</label>
+    </div>
+    <div class="ctrl"><label for="w1">Disco em relação ao braço \(\omega_1\) (rad/s)</label><input id="w1" type="range" min="-4" max="4" step="0.05" value="-3"><output id="w1-o" for="w1"></output></div>
+    <div class="ctrl"><label for="w2">Braço \(\omega_2\) (rad/s)</label><input id="w2" type="range" min="-2" max="2" step="0.05" value="1"><output id="w2-o" for="w2"></output></div>
+    <div class="ctrl"><label for="a">Raio do disco \(a/R\)</label><input id="a" type="range" min="0.3" max="1.5" step="0.05" value="0.8"><output id="a-o" for="a"></output></div>
+  </div>
+
+  <div class="card frame-card">
+    <canvas id="cv" class="ia-wide ia-pick" aria-label="Um disco girando na ponta de um braço giratório, com o seu centro instantâneo de rotação C e a trajetória de um ponto escolhido P"></canvas>
+    <div class="legend">
+      <span><i class="dot ia-c"></i>Centro instantâneo \(C\)</span>
+      <span><i class="sw ia-trace"></i>Trajetória de \(P\)</span>
+      <span><i class="sw ia-space"></i>Trajetória de \(C\) (centroide fixa)</span>
+      <span><i class="sw ia-body"></i>Centroide móvel (levada por \(S\))</span>
+      <span><i class="sw velocity-arrow"></i>Velocidade</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Leituras</h3>
+    <dl class="readout ia-readout">
+      <dt>\(\omega_1 + \omega_2\)</dt><dd id="o-W"></dd>
+      <dt>\(r_C = -R\omega_2/(\omega_1+\omega_2)\)</dt><dd id="o-rc"></dd>
+      <dt>\(\overline{O_2C} = R + r_C\)</dt><dd id="o-oc"></dd>
+      <dt>Rapidez de \(P\)</dt><dd id="o-vp"></dd>
+      <dt>\(|\omega_1+\omega_2|\cdot\overline{CP}\)</dt><dd id="o-cp"></dd>
+      <dt>Aceleração do ponto que está em \(C\)</dt><dd id="o-ac"></dd>
+    </dl>
+    <p class="caption">Comprimentos em unidades de \(R\), tempos em segundos.</p>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. A velocidade de um ponto do disco</h3>
+    <p>Seja \(\theta\) o ângulo do braço e \(\phi\) o ângulo da reta que vai de \(O_1\) a um ponto \(P\) do disco, ambos medidos a partir do eixo \(x\) fixo, com \(r = \overline{O_1P}\). O braço gira com \(\dot\theta = \omega_2\). O disco gira com \(\omega_1\) em relação ao braço, como o acionaria um motor montado no braço, e por isso, visto do chão, gira com \(\dot\phi = \omega_1 + \omega_2\). Então</p>
+    \[\vec P = \overrightarrow{O_2P} = \big(R\cos\theta + r\cos\phi,\; R\sin\theta + r\sin\phi\big),\]
+    \[\dot{\vec P} = \big(-R\omega_2\sin\theta - r(\omega_1+\omega_2)\sin\phi,\; R\omega_2\cos\theta + r(\omega_1+\omega_2)\cos\phi\big).\]
+  </div>
+
+  <div class="step">
+    <h3>2. O ponto em repouso</h3>
+    <p>Procuramos o ponto \(C\) em que \(\dot{\vec P} = 0\):</p>
+    \[\left.\begin{aligned} R\omega_2\sin\theta + r(\omega_1+\omega_2)\sin\phi &= 0\\ R\omega_2\cos\theta + r(\omega_1+\omega_2)\cos\phi &= 0 \end{aligned}\right\}\;\Rightarrow\;\left\{\begin{aligned} \phi_C &= \theta\\ r_C &= -\frac{R\,\omega_2}{\omega_1+\omega_2} \end{aligned}\right.\]
+    <p>Um \(r_C\) negativo significa que \(C\) está sobre o braço, entre \(O_1\) e \(O_2\) ou além de \(O_2\); um positivo, que está do outro lado de \(O_1\). Em qualquer caso, \(C\) está sempre sobre a reta \(O_2O_1\), à distância \(R + r_C = R\,\omega_1/(\omega_1+\omega_2)\) de \(O_2\). Ele não precisa estar dentro do disco: imagine o disco estendido a todo o plano.</p>
+  </div>
+
+  <div class="step">
+    <h3>3. Rotação em torno de \(C\)</h3>
+    <p>Como \(C\) está em repouso, a velocidade de cada ponto do disco é a de uma rotação pura em torno de \(C\) com a velocidade angular do disco:</p>
+    \[\dot{\vec P} = (\omega_1+\omega_2)\,\hat z\times\overrightarrow{CP}, \qquad |\dot{\vec P}| = |\omega_1+\omega_2|\;\overline{CP}.\]
+    <p>As setas de velocidade são perpendiculares à linha tracejada \(CP\), e as leituras mostram que as duas rapidezes coincidem. Enquanto isso, o próprio \(C\) dá voltas em torno de \(O_2\) numa circunferência de raio \(R + r_C\) com \(\omega_2\): \(C\) gira em torno de \(O_2\), e \(S\) gira em torno de \(C\) com \(\omega_1+\omega_2\). Em \(C\) as duas rotações se anulam, \(\omega_1\,\overline{O_1C} = \omega_2\,\overline{O_2C}\), o mesmo equilíbrio que \(\omega_1h_1 = \omega_2h_2\) na parte 2.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. Duas circunferências que rolam</h3>
+    <p>A trajetória de \(C\) no plano é a circunferência de raio \(|R + r_C|\) com centro em \(O_2\), a centroide fixa. Os pontos do disco que passam por \(C\) formam outra circunferência, de raio \(|r_C|\) com centro em \(O_1\), a centroide móvel, levada pelo disco. Como o ponto de contato está em repouso, a centroide móvel rola sem deslizar sobre a centroide fixa, como uma engrenagem planetária sobre a engrenagem solar. Portanto, qualquer movimento desse tipo pode ser reproduzido por duas engrenagens de raios \(|r_C|\) e \(|R + r_C|\). As predefinições mostram os casos particulares:</p>
+    <div class="table-wrap">
+      <table class="static-table">
+        <thead><tr><th>Caso</th><th>\(C\)</th><th>Movimento</th></tr></thead>
+        <tbody>
+          <tr><td>\(\omega_1 = 0\)</td><td>\(O_2\)</td><td>o disco está preso ao braço: rotação em torno de um eixo fixo</td></tr>
+          <tr><td>\(\omega_1 = -\omega_2\)</td><td>no infinito</td><td>o disco não gira; cada ponto se move numa circunferência de raio \(R\) (translação)</td></tr>
+          <tr><td>\(\omega_1 = \omega_2\)</td><td>no ponto médio entre \(O_2\) e \(O_1\)</td><td>duas circunferências iguais rolam uma sobre a outra; os pontos da borda descrevem limaçons de Pascal</td></tr>
+          <tr><td>\(\omega_1 = -2\omega_2\)</td><td>a \(2R\) de \(O_2\)</td><td>com \(a = R\) a borda rola por dentro de uma circunferência de raio \(2R\), e cada ponto da borda vai e volta sobre uma linha reta</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3>5. Em repouso, mas não um eixo fixo</h3>
+    <p>O ponto do disco que está em \(C\) tem velocidade nula, mas não aceleração nula. Derivando \(\dot{\vec P}\) mais uma vez e fazendo \(r = r_C\), \(\phi = \theta\),</p>
+    \[\ddot{\vec P}\big|_{C} = R\,\omega_1\omega_2\,(\cos\theta, \sin\theta).\]
+    <p>Ela aponta ao longo do braço e só se anula quando \(\omega_1 = 0\) ou \(\omega_2 = 0\), isto é, na rotação em torno de um eixo fixo. O eixo instantâneo dá de uma vez as velocidades de todos os pontos, mas um momento depois é formado por outros pontos do corpo. É preciso cuidado antes de usá-lo como ponto de referência para o torque e o momento angular.</p>
+  </div>
+
+  <p class="source">Adaptado de K. K. Liang, notas de aula “Resumo da teoria do pião simétrico”. Continua em <a href="../../instantaneous-axis-top/pt/">Eixo instantâneo (2) — rotação em torno de dois eixos concorrentes</a>.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Reproduzir",
+ "pause": "Pausar",
+ "infinity": "no infinito",
+ "translation": "translação pura: nenhum ponto em repouso",
+ "units": "rad/s"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

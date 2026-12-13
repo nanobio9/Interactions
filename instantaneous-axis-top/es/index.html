@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eje instantáneo (2) — rotación en torno a dos ejes que se cortan</title>
+<meta name="description" content="Demostración interactiva en 3D: una peonza gira en torno a su propio eje con ω1 mientras el eje gira en torno a la vertical con ω2. El eje instantáneo está dirigido según ω1 + ω2 y gira a su vez en torno a la vertical; la gravedad fija la lenta precesión de una peonza rápida.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="es" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Eje instantáneo (2) — rotación en torno a dos ejes que se cortan</h1>
+  <p class="lede">Una peonza simétrica, aquí una rueda sobre un eje articulado en \(O\), gira en torno a su propio eje con velocidad angular \(\vec\omega_1\), mientras el propio eje gira en torno a la vertical con \(\vec\omega_2\). Ambos ejes pasan por \(O\). Como en la <a href="../../instantaneous-axis-planar/es/">parte 1, dos ejes paralelos</a>, en cada instante hay una recta de puntos en reposo: el eje instantáneo, dirigido según \(\vec\omega_1+\vec\omega_2\). Arrastra la figura para girarla.</p>
+</header>
+
+<main>
+<section class="lab">
+  <div class="card frame-card">
+    <div class="legend">
+      <span><i class="sw ia-omega"></i>\(\vec\omega_1\), \(\vec\omega_2\)</span>
+      <span><i class="sw ia-sum"></i>\(\vec\omega_1+\vec\omega_2\) y el eje instantáneo</span>
+      <span><i class="sw ia-h"></i>\(h_1\), \(h_2\)</span>
+      <span><i class="sw ia-space"></i>Cono espacial</span>
+      <span><i class="sw ia-body"></i>Cono del cuerpo</span>
+      <span><i class="sw velocity-arrow"></i>Velocidad</span>
+      <span><i class="sw ia-torque"></i>Momento de fuerza \(\vec N\)</span>
+    </div>
+    <canvas id="cv" class="ia-canvas ia-orbit" aria-label="Una peonza que gira en torno a su propio eje mientras el eje gira en torno a la vertical, con las velocidades angulares, su suma y el eje instantáneo"></canvas>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <div class="row">
+        <span class="seg" role="group" aria-label="Modo">
+          <button type="button" id="mode-kin" aria-pressed="true">Cinemática</button>
+          <button type="button" id="mode-grav" aria-pressed="false">Con gravedad</button>
+        </span>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="restart">Reiniciar</button>
+      </div>
+      <div class="ctrl"><label for="w1">Giro propio \(\omega_1\) (rad/s)</label><input id="w1" type="range" min="-24" max="24" step="0.5" value="6"><output id="w1-o" for="w1"></output></div>
+      <div class="ctrl"><label for="w2">Precesión \(\omega_2\) (rad/s)</label><input id="w2" type="range" min="-6" max="6" step="0.1" value="1.5"><output id="w2-o" for="w2"></output></div>
+      <div class="ctrl"><label for="tilt">Inclinación del eje</label><input id="tilt" type="range" min="0" max="150" step="1" value="40"><output id="tilt-o" for="tilt"></output></div>
+      <div class="ctrl"><label for="speed">Velocidad de la animación</label><input id="speed" type="range" min="0.05" max="1" step="0.05" value="0.5"><output id="speed-o" for="speed"></output></div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="h">\(h_1\), \(h_2\)</label>
+        <label class="chk"><input type="checkbox" id="cones" checked>Conos</label>
+        <label class="chk"><input type="checkbox" id="vel" checked>Velocidades</label>
+      </div>
+      <div class="presets">
+        <button type="button" data-mode="kin" data-w1="6" data-w2="0" data-tilt="40">Sin precesión</button>
+        <button type="button" data-mode="kin" data-w1="4" data-w2="-2" data-tilt="60" data-cones="1">Cono rodando sobre una mesa</button>
+        <button type="button" data-mode="grav" data-w1="20" data-tilt="40">Peonza rápida</button>
+        <button type="button" data-mode="grav" data-w1="3" data-tilt="40">Peonza lenta</button>
+        <button type="button" data-mode="grav" data-w1="12" data-tilt="90">Rueda de bicicleta</button>
+      </div>
+      <p class="caption">\(\omega_1\) es el giro propio respecto al plano vertical que contiene el eje; la inclinación se mide desde la vertical hacia arriba. Con la gravedad activada, \(\omega_2\) deja de ser libre: lo fija el momento de la gravedad, para una rueda con \(mg\ell/I_1 = 8\ \text{s}^{-2}\).</p>
+    </div>
+
+    <div class="card">
+      <h3>Lecturas</h3>
+      <dl class="readout">
+        <dt>\(|\vec\omega_1+\vec\omega_2|\)</dt><dd id="o-W"></dd>
+        <dt>Eje instantáneo respecto a la vertical</dt><dd id="o-beta"></dd>
+        <dt>Eje instantáneo respecto al eje de la peonza</dt><dd id="o-gamma"></dd>
+        <dt>\(\omega_1h_1\)</dt><dd id="o-h1"></dd>
+        <dt>\(\omega_2h_2\)</dt><dd id="o-h2"></dd>
+        <dt>Punto de la rueda en reposo</dt><dd id="o-rest"></dd>
+        <dt>\(\omega_2/\omega_1\)</dt><dd id="o-ratio"></dd>
+      </dl>
+      <p class="caption">\(h_1\) y \(h_2\) son las distancias desde un punto del eje instantáneo, a una unidad de \(O\), a los dos ejes de rotación.</p>
+    </div>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Las velocidades angulares se suman como vectores</h3>
+    <p>Un punto situado en \(\vec r\) respecto a \(O\) es arrastrado por ambas rotaciones. El giro del eje le da \(\vec\omega_2\times\vec r\); el giro propio, relativo al sistema que gira, añade \(\vec\omega_1\times\vec r\). Como ambos ejes pasan por \(O\),</p>
+    \[\vec v = \vec\omega_1\times\vec r + \vec\omega_2\times\vec r = (\vec\omega_1+\vec\omega_2)\times\vec r .\]
+    <p>En este instante la peonza gira en torno a un único eje, en la dirección de \(\vec\omega_1+\vec\omega_2\) y con rapidez angular \(|\vec\omega_1+\vec\omega_2|\). Todo punto de esa recta que pasa por \(O\) tiene \(\vec v = 0\): es el eje instantáneo. Cuando atraviesa la rueda, el punto de la rueda en reposo se marca como \(C\).</p>
+  </div>
+
+  <div class="step">
+    <h3>2. Comprobación con \(h_1\) y \(h_2\)</h3>
+    <p>Toma un punto \(Q\) del eje instantáneo. Sus distancias a los dos ejes son \(h_1\) (al eje de la peonza) y \(h_2\) (a la vertical). El giro propio mueve \(Q\) con rapidez \(\omega_1h_1\), la precesión con \(\omega_2h_2\), en sentidos opuestos. Se compensan porque el triángulo formado por \(\vec\omega_1\), \(\vec\omega_2\) y su suma da</p>
+    \[\omega_1h_1 = \omega_2h_2 = \frac{|\vec\omega_1\times\vec\omega_2|}{|\vec\omega_1+\vec\omega_2|}.\]
+    <p>En la parte 1 el mismo equilibrio se cumple en el punto \(C\): \(\omega_1\,\overline{O_1C} = \omega_2\,\overline{O_2C}\).</p>
+  </div>
+
+  <div class="step">
+    <h3>3. El eje instantáneo gira en torno a \(\vec\omega_2\)</h3>
+    <p>\(\vec\omega_1\) gira en torno a la vertical junto con el eje de la peonza, y \(\vec\omega_2\) no cambia, así que su suma, y con ella el eje instantáneo, gira también en torno a \(\vec\omega_2\). En el espacio describe el cono espacial en torno a la vertical. En la peonza describe el cono del cuerpo en torno al eje de la peonza, arrastrado por ella. Los dos conos se tocan a lo largo del eje instantáneo, que está en reposo, de modo que el cono del cuerpo rueda sin deslizar sobre el cono espacial. Son las dos circunferencias que ruedan de la parte 1, ahora convertidas en conos. El ajuste «Cono rodando sobre una mesa» lo hace literal: con \(\omega_2 = -\omega_1\cos\alpha\), el eje instantáneo es horizontal, el cono espacial se aplana hasta ser la mesa, y el cono del cuerpo es un cono que rueda sobre ella.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. La gravedad hace girar el momento angular</h3>
+    <p>Para una peonza, \(\vec\omega_2\) suele estar a lo largo del eje vertical (\(z\)), la dirección de la gravedad. La gravedad actúa en el centro de masas, a una distancia \(\ell\) de \(O\) a lo largo del eje, así que su momento respecto a \(O\),</p>
+    \[\vec N = \ell\,\hat n\times(-mg\,\hat z) = mg\ell\;\hat z\times\hat n,\]
+    <p>es horizontal y perpendicular a \(\vec\omega_1\). Por eso apenas cambia el módulo de \(\vec L_1 = I_1\vec\omega_1\), donde \(I_1\) es el momento de inercia respecto al eje propio de la peonza. Solo cambia \(\vec L_2 = I_2\vec\omega_2\), es decir, la dirección de \(\vec L_1\). Activa «Con gravedad»: el momento de fuerza \(\vec N\) y la velocidad del extremo de \(\vec\omega_1\) apuntan en el mismo sentido.</p>
+  </div>
+
+  <div class="step">
+    <h3>5. El giro propio como inercia</h3>
+    <p>Cuando \(L_1\gg L_2\), el momento angular total es \(\vec L\approx\vec L_1\), y el momento de fuerza solo lo hace girar:</p>
+    \[\vec N\approx\frac{d\vec L_1}{dt}\approx L_1\frac{d\hat L}{dt} = I_1\omega_1\,\omega_2\;\hat z\times\hat n
+    \quad\Rightarrow\quad \omega_2\approx\frac{mg\ell}{I_1\,\omega_1}.\]
+    <p>La inclinación desaparece. \(L_1\) hace el papel de una inercia que se opone a los cambios de dirección del momento angular: cuanto más rápido es el giro propio, más lenta es la precesión. Una rueda de bicicleta que gira sobre un eje horizontal («Rueda de bicicleta») no se cae, sino que gira lentamente en torno a la vertical, y cuanto más rápido gira, más difícil es volcarla. La aproximación requiere \(\omega_2\ll\omega_1\); las lecturas lo indican cuando el cociente no es pequeño («Peonza lenta»), y entonces la peonza real también cabecea (nutación).</p>
+  </div>
+
+  <p class="source">Adaptado de K. K. Liang, apuntes de clase «Resumen de la teoría de la peonza simétrica». Parte 1: <a href="../../instantaneous-axis-planar/es/">Eje instantáneo (1) — rotación en torno a dos ejes paralelos</a>.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Reproducir",
+ "pause": "Pausa",
+ "units": "rad/s",
+ "yes": "sí, a {d} del centro de la rueda",
+ "no": "no (el eje no corta la rueda)",
+ "small": "pequeño: buena aproximación",
+ "large": "no pequeño: mala aproximación",
+ "free": "libre (cinemática)"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>
