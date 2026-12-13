@@ -2,13 +2,14 @@
 // Shared by every language version; all user-visible text drawn here comes from
 // the page's <script id="strings" type="application/json"> block.
 //
-// The arm O1O2 (length R = 1) turns about O1 at ω1; the disk S turns about its
-// axle O2 at ω2 relative to the arm, so in the fixed frame
-//   θ = ω1 t   (arm),   φ = Ω t with Ω = ω1 + ω2   (a line fixed in the disk).
-// A point of the disk with body coordinates p (relative to O2) is at
-//   x = R e(θ) + Rot(φ) p,     v = R ω1 e⊥(θ) + Ω ẑ × (x − O2).
-// The instantaneous centre: C = (R + r_C) e(θ), r_C = −R ω1 / Ω, and v = Ω ẑ × (x − C).
-// Fixed centrode: circle |R + r_C| about O1.  Body centrode: circle |r_C| about O2,
+// Subscript 1 = the body's own axis, 2 = the axis that carries it (as in Part 2).
+// The arm O2O1 (length R = 1) turns about the fixed axis O2 (the origin) at ω2;
+// the disk S turns about its axle O1 at ω1 relative to the arm, so in the fixed frame
+//   θ = ω2 t   (arm),   φ = Ω t with Ω = ω1 + ω2   (a line fixed in the disk).
+// A point of the disk with body coordinates p (relative to the axle) is at
+//   x = R e(θ) + Rot(φ) p,     v = R ω2 e⊥(θ) + Ω ẑ × (x − axle).
+// The instantaneous centre: C = (R + r_C) e(θ), r_C = −R ω2 / Ω, and v = Ω ẑ × (x − C).
+// Fixed centrode: circle |R + r_C| about O2.  Body centrode: circle |r_C| about O1,
 // carried by the disk; it rolls on the fixed one.
 (() => {
   const R = 1;
@@ -37,21 +38,21 @@
   const state = { t: 0, playing: true, pb: [0.8, 0] };   // pb: P in disk coordinates
   let par = null;
   function readPars() {
-    const w1 = +w1In.value, w2 = +w2In.value, a = +aIn.value, W = w1 + w2;
+    const w1 = +w1In.value, w2 = +w2In.value, a = +aIn.value, W = w1 + w2;   // w1 disk, w2 arm
     const still = Math.abs(W) < EPS;
-    const rc = still ? Infinity : -R * w1 / W;
+    const rc = still ? Infinity : -R * w2 / W;
     const span = 1.1 * Math.max(R + a, R + len(state.pb),
       still ? 0 : Math.min(Math.max(Math.abs(R + rc), R + Math.abs(rc)), 3.2));
     // velocity arrows: the fastest point of the disk gets 0.3·span
-    const vmax = still ? R * Math.abs(w1) : Math.abs(W) * (Math.abs(rc) + Math.max(a, len(state.pb)));
+    const vmax = still ? R * Math.abs(w2) : Math.abs(W) * (Math.abs(rc) + Math.max(a, len(state.pb)));
     par = { w1, w2, a, W, still, rc, span, kv: vmax > EPS ? 0.3 * span / vmax : 0 };
   }
 
-  const theta = t => par.w1 * t;
+  const theta = t => par.w2 * t;
   const phi = t => par.W * t;
-  const O2at = t => scale(e(theta(t)), R);
-  const place = (p, t) => add(O2at(t), rot(p, phi(t)));
-  const velAt = (x, t) => add(scale(perp(e(theta(t))), R * par.w1), scale(perp(sub(x, O2at(t))), par.W));
+  const axleAt = t => scale(e(theta(t)), R);
+  const place = (p, t) => add(axleAt(t), rot(p, phi(t)));
+  const velAt = (x, t) => add(scale(perp(e(theta(t))), R * par.w2), scale(perp(sub(x, axleAt(t))), par.W));
 
   // ---------- drawing ----------
   const colors = {};
@@ -128,21 +129,21 @@
   function render() {
     const { ctx, k, P } = fitCanvas();
     const t = state.t, th = theta(t), ph = phi(t);
-    const O1 = [0, 0], O2 = O2at(t);
+    const PIVOT = [0, 0], AXLE = axleAt(t);
 
-    // faint fixed axis through O1
+    // faint fixed line through the pivot O2
     ctx.save();
     ctx.strokeStyle = colors.line; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(...P([-par.span, 0])); ctx.lineTo(...P([par.span, 0])); ctx.stroke();
     ctx.restore();
 
     // the disk, with spokes that turn with it
-    circle(ctx, P, k, O2, par.a, colors.ok, 1.5, [], colors.grid);
+    circle(ctx, P, k, AXLE, par.a, colors.ok, 1.5, [], colors.grid);
     ctx.save();
     ctx.strokeStyle = colors.ok; ctx.globalAlpha = 0.45; ctx.lineWidth = 1;
     for (let i = 0; i < 3; i++) {
       const d = rot([par.a, 0], ph + i * Math.PI / 3);
-      ctx.beginPath(); ctx.moveTo(...P(sub(O2, d))); ctx.lineTo(...P(add(O2, d))); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(...P(sub(AXLE, d))); ctx.lineTo(...P(add(AXLE, d))); ctx.stroke();
     }
     ctx.restore();
 
@@ -150,22 +151,22 @@
     ctx.save();
     ctx.lineCap = 'round';
     ctx.strokeStyle = colors.ext; ctx.lineWidth = 14;
-    ctx.beginPath(); ctx.moveTo(...P(O1)); ctx.lineTo(...P(O2)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(...P(PIVOT)); ctx.lineTo(...P(AXLE)); ctx.stroke();
     ctx.strokeStyle = colors.bg; ctx.lineWidth = 9;
-    ctx.beginPath(); ctx.moveTo(...P(O1)); ctx.lineTo(...P(O2)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(...P(PIVOT)); ctx.lineTo(...P(AXLE)); ctx.stroke();
     ctx.restore();
-    dot(ctx, P, O1, 5, colors.b2, colors.bg);
-    dot(ctx, P, O2, 5, colors.b2, colors.bg);
-    label(ctx, P, O1, 'O', colors.ink, -10, 24, '1');
-    label(ctx, P, O2, 'O', colors.ink, -10, 24, '2');
+    dot(ctx, P, PIVOT, 5, colors.b2, colors.bg);
+    dot(ctx, P, AXLE, 5, colors.b2, colors.bg);
+    label(ctx, P, PIVOT, 'O', colors.ink, -10, 24, '2');
+    label(ctx, P, AXLE, 'O', colors.ink, -10, 24, '1');
 
     // centrodes and C
     let C = null;
     if (!par.still) {
       C = scale(e(th), R + par.rc);
       if (centChk.checked) {
-        circle(ctx, P, k, O1, R + par.rc, colors.bad, 1.3, [3, 4]);
-        circle(ctx, P, k, O2, par.rc, colors.warn, 1.3, [6, 4]);
+        circle(ctx, P, k, PIVOT, R + par.rc, colors.bad, 1.3, [3, 4]);
+        circle(ctx, P, k, AXLE, par.rc, colors.warn, 1.3, [6, 4]);
         // ticks fixed in the disk, so that the rolling shows
         for (let i = 0; i < 12; i++) {
           const m = place(rot([Math.abs(par.rc), 0], i * Math.PI / 6), t);
@@ -214,7 +215,7 @@
       dot(ctx, P, C, 6, colors.bad, colors.bg);
       label(ctx, P, C, 'C', colors.bad, 8, -10);
     }
-    label(ctx, P, add(O2, rot([par.a, 0], Math.PI / 4)), 'S', colors.ok, 4, -2);
+    label(ctx, P, add(AXLE, rot([par.a, 0], Math.PI / 4)), 'S', colors.ok, 4, -2);
 
     // readings
     const vp = len(velAt(Pp, t));
@@ -270,7 +271,7 @@
     const r = cv.getBoundingClientRect();
     let x = view.unP([ev.clientX - r.left, ev.clientY - r.top]);
     if (len(x) > par.span) x = scale(x, par.span / len(x));
-    state.pb = rot(sub(x, O2at(state.t)), -phi(state.t));
+    state.pb = rot(sub(x, axleAt(state.t)), -phi(state.t));
     readPars(); render();
   }
   cv.addEventListener('pointerdown', ev => { dragging = true; cv.setPointerCapture(ev.pointerId); pick(ev); });
