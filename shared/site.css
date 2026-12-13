@@ -375,6 +375,12 @@ tbody tr:hover td { background: color-mix(in srgb, var(--accent) 18%, transparen
   #plot1 { height: 320px; }
   .discussion .display-eq { margin-right: 0; margin-left: 0; }
   .ctrl { grid-template-columns: minmax(5em, max-content) minmax(0, 1fr) 3.4em; }
+  /* Opt-in per page (class ctrl-stack on the controls container): the label and the
+     value share one line and the slider takes the full width of the next line. */
+  .ctrl-stack .ctrl { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label value" "slider slider"; gap: 2px 8px; margin: 8px 0; }
+  .ctrl-stack .ctrl label { grid-area: label; }
+  .ctrl-stack .ctrl output { grid-area: value; }
+  .ctrl-stack .ctrl input[type="range"] { grid-area: slider; }
   .seg { max-width: 100%; }
   .seg button { padding: 4px 8px; }
 }
