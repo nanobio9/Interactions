@@ -349,6 +349,9 @@ tbody tr:hover td { background: color-mix(in srgb, var(--accent) 18%, transparen
 .ia-stack { display: grid; gap: 14px; margin-top: 24px; }
 .ia-stack .frame-controls .presets,
 .ia-stack .frame-controls .caption { grid-column: 1 / -1; }
+.ia-stack .frame-controls .caption { margin-bottom: 4px; }
+.ia-stack .frame-controls .presets { margin-top: 0; }
+.frame-card .legend:first-child { padding: 2px 4px 8px; }
 .ia-wide { aspect-ratio: 3 / 2; max-height: 80vh; }
 .ia-readout { grid-template-columns: repeat(3, max-content minmax(5em, 1fr)); gap: 2px 14px; }
 
