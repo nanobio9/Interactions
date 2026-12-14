@@ -364,6 +364,13 @@ tbody tr:hover td { background: color-mix(in srgb, var(--accent) 18%, transparen
   .ia-wide { aspect-ratio: 1 / 1; }
 }
 
+/* Opt-in per page (class twin-landscape on the .twin container): a phone held
+   sideways keeps the two frames side by side instead of stacking them. */
+@media (max-width: 900px) and (min-width: 560px) and (orientation: landscape) {
+  .twin.twin-landscape { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .twin-landscape .square-canvas { max-height: 80vh; }
+}
+
 @media (max-width: 600px) {
   body { padding: 16px 12px 40px; }
   .home-page main { padding-top: 12px; }
