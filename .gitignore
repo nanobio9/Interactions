@@ -6,3 +6,4 @@ temp/
 
 # Reference material for building pages; never published
 *-ignore/
+__pycache__/
