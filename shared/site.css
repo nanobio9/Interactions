@@ -355,8 +355,19 @@ tbody tr:hover td { background: color-mix(in srgb, var(--accent) 18%, transparen
 .ia-wide { aspect-ratio: 3 / 2; max-height: 80vh; }
 .ia-readout { grid-template-columns: repeat(3, max-content minmax(5em, 1fr)); gap: 2px 14px; }
 
+/* Ball-between-plates page */
+.bbp-lab { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; gap: 14px; margin-top: 24px; }
+.bbp-canvas { aspect-ratio: 4 / 3; cursor: grab; touch-action: pan-y; }
+.bbp-canvas.dragging { cursor: grabbing; }
+.bbp-strip { height: 110px; margin-top: 6px; touch-action: auto; }
+.bbp-pos { background: var(--chart-c2); }
+.bbp-neg { background: var(--chart-c1); }
+.bbp-line { background: var(--level); }
+.bbp-force { background: var(--warn); }
+
 @media (max-width: 900px) {
-  .lab { grid-template-columns: minmax(0, 1fr); }
+  .lab,
+  .bbp-lab { grid-template-columns: minmax(0, 1fr); }
   .frame-controls { grid-template-columns: minmax(0, 1fr); }
   .twin,
   .twin-controls { grid-template-columns: minmax(0, 1fr); }

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>축전기 극판 사이를 오가는 공 — 표면 전하와 전기력선</title>
+<meta name="description" content="인터랙티브 시뮬레이션: 도체 공이 축전기의 두 극판 사이를 오가며 전하를 나른다. 공이 움직이는 동안 준정적 표면 전하와 전기력선이 어떻게 바뀌는지 살펴본다.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="ko" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>축전기 극판 사이를 오가는 공 — 표면 전하와 전기력선</h1>
+  <p class="lede">금속으로 코팅된 공이 축전기의 두 극판 사이에 실로 매달려 있다. 공을 한쪽 극판에 닿게 하면 공은 앞뒤로 오가기 시작하며 틈을 가로질러 전하를 나른다. 이 페이지는 매 순간 공과 극판의 정전기 문제를 푼다(준정적 근사). 색칠된 고리는 공의 단면 위 표면 전하이고, 곡선은 전기력선이다. 공을 움직이는 힘도 같은 해로부터 계산한다.</p>
+</header>
+
+<main>
+<section class="bbp-lab">
+  <div class="card frame-card">
+    <canvas id="field-canvas" class="bbp-canvas" aria-label="극판 사이에 있는 공의 단면과 그 표면 전하 및 전기력선"></canvas>
+    <div class="legend">
+      <span><i class="sw bbp-pos"></i>\(\sigma > 0\)</span>
+      <span><i class="sw bbp-neg"></i>\(\sigma < 0\)</span>
+      <span><i class="sw bbp-line"></i>전기력선</span>
+      <span><i class="sw bbp-force"></i>공에 작용하는 전기력</span>
+    </div>
+    <canvas id="strip-canvas" class="bbp-strip" aria-label="최근 2초 동안의 공의 위치"></canvas>
+  </div>
+
+  <div class="side ctrl-stack">
+    <div class="card">
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="reset-plate">− 극판에 접촉</button>
+        <button type="button" class="btn" id="reset-push">중성, 살짝 밀기</button>
+      </div>
+      <div class="ctrl"><label for="volt">전압 \(V\) (kV)</label><input id="volt" type="range" min="0.1" max="8" step="0.1" value="3"><output id="volt-o" for="volt"></output></div>
+      <div class="ctrl"><label for="rest">반발 계수 \(e\)</label><input id="rest" type="range" min="0.5" max="0.95" step="0.01" value="0.8"><output id="rest-o" for="rest"></output></div>
+      <div class="row">
+        <span>속도</span>
+        <span class="seg" id="speed">
+          <button type="button" data-speed="1" aria-pressed="false">1×</button>
+          <button type="button" data-speed="0.3" aria-pressed="false">0.3×</button>
+          <button type="button" data-speed="0.1" aria-pressed="true">0.1×</button>
+          <button type="button" data-speed="0.03" aria-pressed="false">0.03×</button>
+        </span>
+      </div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="lines" checked>전기력선</label>
+        <label class="chk"><input type="checkbox" id="arrow" checked>힘 화살표</label>
+      </div>
+      <p class="caption">공의 반지름 \(a = 1\) cm, 극판 간격 \(d = 5a\), 질량 0.5 g, 실 길이 30 cm. 공을 드래그하면 일시 정지되고 손으로 옮길 수 있다. 전하는 그대로 유지된다.</p>
+    </div>
+
+    <div class="card">
+      <h3>측정값</h3>
+      <dl class="readout">
+        <dt>공의 전하 \(q\)</dt><dd id="o-q"></dd>
+        <dt>\(q/q_c\)</dt><dd id="o-qr"></dd>
+        <dt>접촉 전하 \(q_c\)</dt><dd id="o-qc"></dd>
+        <dt>전기력 \(F_x\)</dt><dd id="o-F"></dd>
+        <dt>\(|F_x| / |qE|\)</dt><dd id="o-Fr"></dd>
+        <dt>실의 힘 \(-mgx/L\)</dt><dd id="o-kx"></dd>
+        <dt>\(\sigma/\varepsilon_0E\)의 최댓값</dt><dd id="o-sig"></dd>
+        <dt>왕복 진동수 \(f\)</dt><dd id="o-f"></dd>
+        <dt>평균 전류 \(2q_cf\)</dt><dd id="o-I"></dd>
+      </dl>
+      <p class="caption">\(F_x\)가 양수이면 힘은 + 극판(오른쪽)을 향한다. 여기서 \(E = V/d\)는 공이 없을 때 극판 사이의 전기장이다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. 공이 계속 움직이는 이유</h3>
+    <p>공이 극판에 닿으면 그 도체의 일부가 되어 극판과 같은 전위가 되도록 하는 전하를 받는다. 균일한 전기장 \(E\) 안에서 한 평면에 닿아 있는 구에 대해 맥스웰은 다음 결과를 얻었다:</p>
+    \[q_c = \frac{\pi^2}{6}\,4\pi\varepsilon_0 a^2 E \approx 1.645\cdot 4\pi\varepsilon_0 a^2 E .\]
+    <p>두 번째 극판이 겨우 \(5a\) 떨어져 있으면 이 계수는 1.706으로 커진다(여기서 공은 틈이 \(0.02a\)가 될 때 극판을 떠난다). 극판과 같은 부호의 전하는 밀려나므로 공은 틈을 가로지르고, 반대편 극판에서 공의 전하는 상쇄되는 것이 아니라 뒤집힌다. 즉 \(+q_c\)를 가지고 도착해서 \(-q_c\)를 가지고 떠난다. 따라서 한 번 왕복할 때마다 \(2q_c\)가 + 극판에서 − 극판으로 옮겨지고, 평균 전류는 \(I = 2q_c f\)이다. 흔히 말하는 것처럼 공이 먼저 중성이 되는 것이 아니다.</p>
+  </div>
+
+  <div class="step">
+    <h3>2. 표면 전하</h3>
+    <p>공은 전하가 재배치되는 데 걸리는 시간에 비해 느리게 움직이므로, 매 순간 공 위의 전하는 정전기적 분포를 이룬다. 공 바깥의 전위는 공을 중심으로 한 축대칭 다중극 급수로 나타내고, 접지된 극판은 마주 보는 두 평행 거울 사이에서처럼 무한히 늘어선 영상 전하로 바꾼다:</p>
+    \[\phi = E x + \sum_{\text{ball and images}} \sum_{l} \frac{A_l\,P_l(\cos\theta)}{r^{l+1}}, \qquad \sigma(\theta) = \varepsilon_0 \sum_l (2l+1)\,\frac{A_l\,P_l(\cos\theta)}{a^{l+2}} .\]
+    <p>계수 \(A_l\)은 공의 표면이 등전위면이고 전체 전하가 \(q\)라는 조건에서 정해진다. 극판에서 멀리 떨어진 중성 공은 \(\sigma = 3\varepsilon_0 E\cos\theta\)이며(\(\theta\)는 전기장 방향에서 잰다), + 극판을 향한 쪽은 음, 반대쪽은 양이다. 극판 가까이에서는 전하가 좁은 틈에 몰리며, \(q\)의 부호가 반대일 때 최대 밀도는 \(\varepsilon_0 E\)의 수십 배에 이른다. 고리의 색은 \(|\sigma| = 8\varepsilon_0 E\)에서 포화되며, 최댓값은 측정값에 표시된다.</p>
+  </div>
+
+  <div class="step">
+    <h3>3. 힘은 \(qE\)만이 아니다</h3>
+    <p>힘은 표면 위에서 \(\sigma^2/2\varepsilon_0\)를 적분한 것이며, \(q\)와 \(E\)에 대해 이차식이다:</p>
+    \[F_x = \frac{q^2}{\varepsilon_0 a^2}\,f_{QQ}(x) + qE\,f_{QE}(x) + \varepsilon_0 a^2E^2\,f_{EE}(x) .\]
+    <p>첫째 항은 공이 자신의 영상 전하에 끌리는 힘이고, 셋째 항은 중성인 공조차 더 가까운 극판 쪽으로 끌어당기며, 가운데 항은 익숙한 \(qE\)가 극판 때문에 커진 것이다. 중앙에서 \(|F_x|/|qE| = 1.07\)이다. 접촉 직후 공은 겨우 \(0.86\,|q|E\)의 힘으로 밀려나는데, 극판을 마주한 좁은 틈에는 전하가 거의 없기 때문이다. 반대편 극판에 다가가면 인력은 \(9\,|q|E\) 이상으로 커진다. 공을 드래그하면서 측정값을 확인해 보자.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. 전기력선 그리기</h3>
+    <p>축대칭인 장에서 전기력선은 스토크스 흐름 함수 \(\Psi(x,\rho)\)의 등위선이다. 이 함수는 반지름 \(\rho\)인 원을 지나는 선속을 \(2\pi\)로 나눈 것이다. 각 다중극은 간단한 항을 주고, 균일한 전기장은 \(-E\rho^2/2\)를 준다. 여기서 그리는 전기력선은 극판 위의 고르게 떨어진 점에서 출발하므로, 그 밀도가 극판에서의 전기장 세기를 나타낸다. 전기력선은 도체에서 당연히 그래야 하듯이 공과 극판에 직각으로 만난다.</p>
+  </div>
+
+  <div class="step">
+    <h3>5. 언제 멈추는가?</h3>
+    <p>공기 저항과 비탄성 충돌(\(e < 1\))이 에너지를 빼앗고, 전기장은 공이 틈을 가로지를 때마다 에너지를 되돌려 준다. 수백 볼트 아래에서는 전기장이 따라가지 못해 공이 중앙에 멈춘다. 전압이 높으면 가로지르는 시간이 전기장으로 정해지므로 진동수는 대략 \(V\)에 비례하고 전류는 \(V^2\)에 비례해 커진다. 극판을 이상적인 전원에 연결하면 전압은 일정하게 유지된다. 충전한 뒤 분리한 극판 쌍은 전압이 그 문턱값 아래로 떨어질 때까지 공을 통해 방전된다.</p>
+    <p class="caption">모형: 무한히 넓은 극판, 긴 진자(작은 각도), Schiller–Naumann 공기 저항, \(l = 60\)까지의 다중극을 쓴 준정적 정전기학.</p>
+  </div>
+
+  <p class="source">PhysicsIsFun의 동영상 <a href="https://www.youtube.com/shorts/dbAAR1mvQjo">“A fun way to visualize electric field lines!”</a>에서 착안했다. 접촉 전하는 평면에 닿은 구에 대한 맥스웰의 결과이다. Jackson, <i>Classical Electrodynamics</i> 2–4장의 영상법과 비교해 보라.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "재생",
+ "pause": "일시 정지",
+ "none": "—",
+ "stopped": "왕복하지 않음",
+ "stripLabel": "위치 x(t), 최근 2초"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../data.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

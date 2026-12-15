@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>コンデンサーの極板の間を往復する球 — 表面電荷と電気力線</title>
+<meta name="description" content="インタラクティブ・シミュレーション：導体の球がコンデンサーの二枚の極板の間を往復して電荷を運ぶ。球が動くにつれて、準静的な表面電荷と電気力線がどう変わるかを見る。">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="ja" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>コンデンサーの極板の間を往復する球 — 表面電荷と電気力線</h1>
+  <p class="lede">金属で覆われた球が、コンデンサーの二枚の極板の間に糸でつり下げられている。球を一方の極板に触れさせると、球は行ったり来たりを始め、すき間を越えて電荷を運ぶ。このページは、球と極板の静電場を各瞬間ごとに解く（準静的近似）。色のついた輪は球の断面上の表面電荷を、曲線は電気力線を表す。球を動かす力も同じ解から計算している。</p>
+</header>
+
+<main>
+<section class="bbp-lab">
+  <div class="card frame-card">
+    <canvas id="field-canvas" class="bbp-canvas" aria-label="極板の間にある球の断面と、その表面電荷および電気力線"></canvas>
+    <div class="legend">
+      <span><i class="sw bbp-pos"></i>\(\sigma > 0\)</span>
+      <span><i class="sw bbp-neg"></i>\(\sigma < 0\)</span>
+      <span><i class="sw bbp-line"></i>電気力線</span>
+      <span><i class="sw bbp-force"></i>球にはたらく電気力</span>
+    </div>
+    <canvas id="strip-canvas" class="bbp-strip" aria-label="直近 2 秒間の球の位置"></canvas>
+  </div>
+
+  <div class="side ctrl-stack">
+    <div class="card">
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="reset-plate">− 極板に接触させる</button>
+        <button type="button" class="btn" id="reset-push">中性、軽く押す</button>
+      </div>
+      <div class="ctrl"><label for="volt">電圧 \(V\) (kV)</label><input id="volt" type="range" min="0.1" max="8" step="0.1" value="3"><output id="volt-o" for="volt"></output></div>
+      <div class="ctrl"><label for="rest">反発係数 \(e\)</label><input id="rest" type="range" min="0.5" max="0.95" step="0.01" value="0.8"><output id="rest-o" for="rest"></output></div>
+      <div class="row">
+        <span>速さ</span>
+        <span class="seg" id="speed">
+          <button type="button" data-speed="1" aria-pressed="false">1×</button>
+          <button type="button" data-speed="0.3" aria-pressed="false">0.3×</button>
+          <button type="button" data-speed="0.1" aria-pressed="true">0.1×</button>
+          <button type="button" data-speed="0.03" aria-pressed="false">0.03×</button>
+        </span>
+      </div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="lines" checked>電気力線</label>
+        <label class="chk"><input type="checkbox" id="arrow" checked>力の矢印</label>
+      </div>
+      <p class="caption">球の半径 \(a = 1\) cm、極板間隔 \(d = 5a\)、質量 0.5 g、糸の長さ 30 cm。球をドラッグすると一時停止し、手で動かせる。電荷はそのまま保たれる。</p>
+    </div>
+
+    <div class="card">
+      <h3>測定値</h3>
+      <dl class="readout">
+        <dt>球の電荷 \(q\)</dt><dd id="o-q"></dd>
+        <dt>\(q/q_c\)</dt><dd id="o-qr"></dd>
+        <dt>接触電荷 \(q_c\)</dt><dd id="o-qc"></dd>
+        <dt>電気力 \(F_x\)</dt><dd id="o-F"></dd>
+        <dt>\(|F_x| / |qE|\)</dt><dd id="o-Fr"></dd>
+        <dt>糸による力 \(-mgx/L\)</dt><dd id="o-kx"></dd>
+        <dt>\(\sigma/\varepsilon_0E\) の最大値</dt><dd id="o-sig"></dd>
+        <dt>往復の振動数 \(f\)</dt><dd id="o-f"></dd>
+        <dt>平均電流 \(2q_cf\)</dt><dd id="o-I"></dd>
+      </dl>
+      <p class="caption">\(F_x\) が正のとき力は + 極板（右）を向く。\(E = V/d\) は球がないときの極板間の電場である。</p>
+    </div>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. 球が動き続ける理由</h3>
+    <p>球が極板に触れると、球はその導体の一部となり、極板と同じ電位になるだけの電荷を受け取る。一様な電場 \(E\) の中で一枚の平面に接する球について、マクスウェルは次の結果を得た。</p>
+    \[q_c = \frac{\pi^2}{6}\,4\pi\varepsilon_0 a^2 E \approx 1.645\cdot 4\pi\varepsilon_0 a^2 E .\]
+    <p>もう一枚の極板がわずか \(5a\) の距離にあると、この係数は 1.706 に上がる（ここでは球はすき間が \(0.02a\) になったところで極板を離れる）。極板と同符号の電荷は反発されるので、球はすき間を横切る。反対側の極板で球の電荷は打ち消されるのではなく反転する。すなわち \(+q_c\) で到着し、\(-q_c\) で離れる。したがって一往復ごとに \(2q_c\) が + 極板から − 極板へ運ばれ、平均電流は \(I = 2q_c f\) となる。よく言われるように球がいったん中性になるわけではない。</p>
+  </div>
+
+  <div class="step">
+    <h3>2. 表面電荷</h3>
+    <p>球の動きは電荷が再配置されるのに要する時間に比べてゆっくりなので、各瞬間に球上の電荷は静電的なものになっている。球の外側の電位は球を中心とする軸対称の多重極展開で表され、接地された極板は、二枚の平行な鏡の間のように無限に並んだ鏡像で置き換えられる。</p>
+    \[\phi = E x + \sum_{\text{ball and images}} \sum_{l} \frac{A_l\,P_l(\cos\theta)}{r^{l+1}}, \qquad \sigma(\theta) = \varepsilon_0 \sum_l (2l+1)\,\frac{A_l\,P_l(\cos\theta)}{a^{l+2}} .\]
+    <p>係数 \(A_l\) は、球の表面が等電位面で全電荷が \(q\) であるという条件から決まる。極板から遠く離れた中性の球では \(\sigma = 3\varepsilon_0 E\cos\theta\) であり（\(\theta\) は電場の方向から測る）、+ 極板に面した側が負、反対側が正になる。極板の近くでは電荷が狭いすき間に集まり、\(q\) が逆符号のときにはピークの密度が \(\varepsilon_0 E\) の数十倍に達する。輪の色は \(|\sigma| = 8\varepsilon_0 E\) で飽和する。最大値は測定値の欄に表示される。</p>
+  </div>
+
+  <div class="step">
+    <h3>3. 力は \(qE\) だけではない</h3>
+    <p>力は表面上で \(\sigma^2/2\varepsilon_0\) を積分したもので、\(q\) と \(E\) について二次式になる。</p>
+    \[F_x = \frac{q^2}{\varepsilon_0 a^2}\,f_{QQ}(x) + qE\,f_{QE}(x) + \varepsilon_0 a^2E^2\,f_{EE}(x) .\]
+    <p>第一項は球が自分自身の鏡像に引かれる力、第三項は中性の球でさえ近いほうの極板へ引き寄せる力であり、中央の項はおなじみの \(qE\) が極板によって強められたものである。中央では \(|F_x|/|qE| = 1.07\) である。接触の直後、球はわずか \(0.86\,|q|E\) の力で押し出される。極板に面した狭いすき間にはほとんど電荷がないからである。反対側の極板に近づくと、引力は \(9\,|q|E\) 以上にまで大きくなる。球をドラッグしながら測定値を確かめてみよう。</p>
+  </div>
+
+  <div class="step">
+    <h3>4. 電気力線の描き方</h3>
+    <p>軸対称な場では、電気力線はストークスの流れ関数 \(\Psi(x,\rho)\)（半径 \(\rho\) の円を貫く電束を \(2\pi\) で割ったもの）の等高線である。各多重極は簡単な項を与え、一様な電場は \(-E\rho^2/2\) を与える。ここで描く電気力線は極板上の等間隔の点から出発するので、その密度は極板での電場の強さを表す。電気力線は導体に対してそうでなければならないように、球と極板に直角に交わる。</p>
+  </div>
+
+  <div class="step">
+    <h3>5. いつ止まるか</h3>
+    <p>空気抵抗と非弾性的な衝突（\(e < 1\)）がエネルギーを奪い、電場は横断のたびにエネルギーを補う。数百ボルト以下では電場が追いつかず、球は中央に落ち着く。電圧が高いと横断時間は電場で決まるので、振動数はほぼ \(V\) に比例し、電流は \(V^2\) に比例して増える。極板を理想的な電源につないでいれば電圧は一定に保たれる。充電したあと切り離した極板の対は、電圧がそのしきい値を下回るまで球を通じて放電する。</p>
+    <p class="caption">モデル：無限に広い極板、長い振り子（小角度）、Schiller–Naumann の空気抵抗、\(l = 60\) までの多重極による準静的な静電場。</p>
+  </div>
+
+  <p class="source">PhysicsIsFun の動画 <a href="https://www.youtube.com/shorts/dbAAR1mvQjo">“A fun way to visualize electric field lines!”</a> をもとにした。接触電荷は平面に接する球についてのマクスウェルの結果である。Jackson, <i>Classical Electrodynamics</i> 第 2–4 章の鏡像法と比べてほしい。</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "再生",
+ "pause": "一時停止",
+ "none": "—",
+ "stopped": "往復していない",
+ "stripLabel": "位置 x(t)、直近 2 秒間"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../data.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

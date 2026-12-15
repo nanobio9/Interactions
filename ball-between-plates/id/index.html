@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bola yang Memantul di Antara Keping Kapasitor — Muatan Permukaan dan Garis Medan</title>
+<meta name="description" content="Simulasi interaktif: sebuah bola konduktor memindahkan muatan bolak-balik di antara dua keping kapasitor. Amati muatan permukaan kuasistatisnya dan garis-garis medan listrik berubah saat bola bergerak.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="id" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Bola yang Memantul di Antara Keping Kapasitor — Muatan Permukaan dan Garis Medan</h1>
+  <p class="lede">Sebuah bola berlapis logam digantung dengan benang di antara dua keping kapasitor. Sentuhkan bola ke salah satu keping, dan bola mulai bergerak bolak-balik, membawa muatan menyeberangi celah. Halaman ini menyelesaikan persoalan elektrostatika bola dan keping pada setiap saat (pendekatan kuasistatis): cincin berwarna adalah muatan permukaan pada penampang bola, dan kurva-kurvanya adalah garis medan listrik. Gaya yang menggerakkan bola dihitung dari solusi yang sama.</p>
+</header>
+
+<main>
+<section class="bbp-lab">
+  <div class="card frame-card">
+    <canvas id="field-canvas" class="bbp-canvas" aria-label="Penampang bola di antara keping, beserta muatan permukaannya dan garis-garis medan listrik"></canvas>
+    <div class="legend">
+      <span><i class="sw bbp-pos"></i>\(\sigma > 0\)</span>
+      <span><i class="sw bbp-neg"></i>\(\sigma < 0\)</span>
+      <span><i class="sw bbp-line"></i>garis medan</span>
+      <span><i class="sw bbp-force"></i>gaya listrik pada bola</span>
+    </div>
+    <canvas id="strip-canvas" class="bbp-strip" aria-label="Posisi bola selama dua detik gerak terakhir"></canvas>
+  </div>
+
+  <div class="side ctrl-stack">
+    <div class="card">
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="reset-plate">Sentuhkan ke keping −</button>
+        <button type="button" class="btn" id="reset-push">Netral, dorongan kecil</button>
+      </div>
+      <div class="ctrl"><label for="volt">Tegangan \(V\) (kV)</label><input id="volt" type="range" min="0.1" max="8" step="0.1" value="3"><output id="volt-o" for="volt"></output></div>
+      <div class="ctrl"><label for="rest">Koefisien restitusi \(e\)</label><input id="rest" type="range" min="0.5" max="0.95" step="0.01" value="0.8"><output id="rest-o" for="rest"></output></div>
+      <div class="row">
+        <span>Kecepatan</span>
+        <span class="seg" id="speed">
+          <button type="button" data-speed="1" aria-pressed="false">1×</button>
+          <button type="button" data-speed="0.3" aria-pressed="false">0.3×</button>
+          <button type="button" data-speed="0.1" aria-pressed="true">0.1×</button>
+          <button type="button" data-speed="0.03" aria-pressed="false">0.03×</button>
+        </span>
+      </div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="lines" checked>Garis medan</label>
+        <label class="chk"><input type="checkbox" id="arrow" checked>Panah gaya</label>
+      </div>
+      <p class="caption">Jari-jari bola \(a = 1\) cm, jarak antarkeping \(d = 5a\), massa 0.5 g, panjang benang 30 cm. Seret bola untuk menjeda dan memindahkannya dengan tangan; muatannya tetap.</p>
+    </div>
+
+    <div class="card">
+      <h3>Pembacaan</h3>
+      <dl class="readout">
+        <dt>Muatan bola \(q\)</dt><dd id="o-q"></dd>
+        <dt>\(q/q_c\)</dt><dd id="o-qr"></dd>
+        <dt>Muatan kontak \(q_c\)</dt><dd id="o-qc"></dd>
+        <dt>Gaya listrik \(F_x\)</dt><dd id="o-F"></dd>
+        <dt>\(|F_x| / |qE|\)</dt><dd id="o-Fr"></dd>
+        <dt>Gaya benang \(-mgx/L\)</dt><dd id="o-kx"></dd>
+        <dt>\(\sigma/\varepsilon_0E\) terbesar</dt><dd id="o-sig"></dd>
+        <dt>Frekuensi pantulan \(f\)</dt><dd id="o-f"></dd>
+        <dt>Arus rata-rata \(2q_cf\)</dt><dd id="o-I"></dd>
+      </dl>
+      <p class="caption">\(F_x\) positif mengarah ke keping + (kanan); \(E = V/d\) adalah medan yang akan dimiliki keping seandainya tidak ada bola.</p>
+    </div>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Mengapa bola terus bergerak</h3>
+    <p>Ketika bola menyentuh sebuah keping, bola menjadi bagian dari konduktor itu dan menerima muatan yang membuat potensialnya sama dengan potensial keping. Untuk bola yang menyentuh satu bidang datar dalam medan seragam \(E\), Maxwell mendapatkan</p>
+    \[q_c = \frac{\pi^2}{6}\,4\pi\varepsilon_0 a^2 E \approx 1.645\cdot 4\pi\varepsilon_0 a^2 E .\]
+    <p>Dengan keping kedua yang hanya berjarak \(5a\), faktor ini naik menjadi 1.706 (di sini bola meninggalkan keping pada celah \(0.02a\)). Muatan yang sejenis dengan keping ditolak, sehingga bola menyeberangi celah, dan di keping seberang muatannya tidak dinetralkan melainkan dibalik: bola tiba dengan \(+q_c\) dan pergi dengan \(-q_c\). Karena itu setiap perjalanan pulang-pergi membawa \(2q_c\) dari keping + ke keping −, dan arus rata-ratanya \(I = 2q_c f\). Bola tidak menjadi netral terlebih dahulu, seperti yang sering dikatakan.</p>
+  </div>
+
+  <div class="step">
+    <h3>2. Muatan permukaan</h3>
+    <p>Bola bergerak lambat dibandingkan waktu yang dibutuhkan muatannya untuk menata ulang diri, sehingga pada setiap saat muatan pada bola adalah muatan elektrostatis. Di luar bola, potensialnya berupa deret multipol aksial yang berpusat di bola, dan keping-keping yang dibumikan digantikan oleh deretan bayangan yang tak berhingga, seperti di antara dua cermin sejajar:</p>
+    \[\phi = E x + \sum_{\text{ball and images}} \sum_{l} \frac{A_l\,P_l(\cos\theta)}{r^{l+1}}, \qquad \sigma(\theta) = \varepsilon_0 \sum_l (2l+1)\,\frac{A_l\,P_l(\cos\theta)}{a^{l+2}} .\]
+    <p>Koefisien \(A_l\) diperoleh dari syarat bahwa permukaan bola adalah bidang ekuipotensial dengan muatan total \(q\). Jauh dari keping, bola netral memiliki \(\sigma = 3\varepsilon_0 E\cos\theta\), dengan \(\theta\) diukur dari arah medan: negatif di sisi yang menghadap keping +, positif di sisi lainnya. Di dekat keping, muatan menumpuk di celah sempit; jika \(q\) berlawanan tanda, rapat muatan puncaknya mencapai puluhan kali \(\varepsilon_0 E\). Warna cincin jenuh pada \(|\sigma| = 8\varepsilon_0 E\); nilai terbesarnya ditampilkan di pembacaan.</p>
+  </div>
+
+  <div class="step">
+    <h3>3. Gayanya bukan sekadar \(qE\)</h3>
+    <p>Gaya adalah integral \(\sigma^2/2\varepsilon_0\) pada permukaan, dan gaya ini kuadratik dalam \(q\) dan \(E\):</p>
+    \[F_x = \frac{q^2}{\varepsilon_0 a^2}\,f_{QQ}(x) + qE\,f_{QE}(x) + \varepsilon_0 a^2E^2\,f_{EE}(x) .\]
+    <p>Suku pertama adalah tarikan bola oleh bayangan-bayangannya sendiri, suku ketiga menarik bahkan bola netral ke arah keping yang lebih dekat, dan suku tengah adalah \(qE\) yang sudah dikenal, diperkuat oleh keping: \(|F_x|/|qE| = 1.07\) di tengah. Sesaat setelah kontak, bola didorong menjauh dengan hanya \(0.86\,|q|E\), karena hampir tidak ada muatan di celah sempit yang menghadap keping. Saat mendekati keping seberang, tarikannya bertambah hingga lebih dari \(9\,|q|E\). Coba perhatikan pembacaan sambil menyeret bola.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. Menggambar garis medan</h3>
+    <p>Untuk medan yang simetris terhadap sumbu, garis-garis medan adalah kontur fungsi fluks Stokes \(\Psi(x,\rho)\), yaitu fluks yang menembus lingkaran berjari-jari \(\rho\) dibagi \(2\pi\). Setiap multipol menyumbang satu suku sederhana, dan medan seragam menyumbang \(-E\rho^2/2\). Garis-garis yang digambar di sini berawal dari titik-titik berjarak sama pada keping, sehingga kerapatannya menunjukkan kuat medan di sana. Garis-garis itu bertemu bola dan keping secara tegak lurus, sebagaimana seharusnya pada konduktor.</p>
+  </div>
+
+  <div class="step">
+    <h3>5. Kapan bola berhenti?</h3>
+    <p>Hambatan udara dan pantulan tak lenting (\(e < 1\)) mengambil energi, dan medan mengembalikan energi pada setiap penyeberangan. Di bawah beberapa ratus volt, medan tidak mampu mengimbangi dan bola berhenti di tengah. Pada tegangan yang lebih tinggi, waktu penyeberangan ditentukan oleh medan, sehingga frekuensi naik kira-kira sebanding dengan \(V\) dan arus sebanding dengan \(V^2\). Jika keping dihubungkan ke sumber ideal, tegangannya tetap. Sepasang keping yang diberi muatan lalu diputus akan melepaskan muatannya melalui bola sampai tegangannya turun di bawah ambang tersebut.</p>
+    <p class="caption">Model: keping berukuran tak hingga, bandul panjang (sudut kecil), hambatan udara Schiller–Naumann, elektrostatika kuasistatis dengan multipol hingga \(l = 60\).</p>
+  </div>
+
+  <p class="source">Diilhami oleh video PhysicsIsFun <a href="https://www.youtube.com/shorts/dbAAR1mvQjo">“A fun way to visualize electric field lines!”</a>. Muatan kontak adalah hasil Maxwell untuk bola yang menyentuh bidang datar; bandingkan dengan metode bayangan dalam Jackson, <i>Classical Electrodynamics</i>, Bab 2–4.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Putar",
+ "pause": "Jeda",
+ "none": "—",
+ "stopped": "tidak memantul",
+ "stripLabel": "posisi x(t), 2 s gerak terakhir"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../data.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

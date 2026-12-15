@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Una bola que rebota entre las placas de un condensador — carga superficial y líneas de campo</title>
+<meta name="description" content="Simulación interactiva: una bola conductora transporta carga de una placa a otra de un condensador. Observa cómo cambian su carga superficial cuasiestática y las líneas de campo eléctrico mientras se mueve.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="es" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Una bola que rebota entre las placas de un condensador — carga superficial y líneas de campo</h1>
+  <p class="lede">Una bola recubierta de metal cuelga de un hilo entre las dos placas de un condensador. Al tocar una placa empieza a ir y venir, transportando carga de un lado al otro del hueco. Esta página resuelve la electrostática de la bola y las placas en cada instante (la aproximación cuasiestática): el anillo de colores es la carga superficial sobre la sección transversal de la bola, y las curvas son las líneas de campo eléctrico. La fuerza que impulsa la bola se calcula a partir de la misma solución.</p>
+</header>
+
+<main>
+<section class="bbp-lab">
+  <div class="card frame-card">
+    <canvas id="field-canvas" class="bbp-canvas" aria-label="Sección transversal de la bola entre las placas, con su carga superficial y las líneas de campo eléctrico"></canvas>
+    <div class="legend">
+      <span><i class="sw bbp-pos"></i>\(\sigma > 0\)</span>
+      <span><i class="sw bbp-neg"></i>\(\sigma < 0\)</span>
+      <span><i class="sw bbp-line"></i>línea de campo</span>
+      <span><i class="sw bbp-force"></i>fuerza eléctrica sobre la bola</span>
+    </div>
+    <canvas id="strip-canvas" class="bbp-strip" aria-label="Posición de la bola durante los dos últimos segundos de movimiento"></canvas>
+  </div>
+
+  <div class="side ctrl-stack">
+    <div class="card">
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="reset-plate">Tocar la placa −</button>
+        <button type="button" class="btn" id="reset-push">Neutra, pequeño empujón</button>
+      </div>
+      <div class="ctrl"><label for="volt">Tensión \(V\) (kV)</label><input id="volt" type="range" min="0.1" max="8" step="0.1" value="3"><output id="volt-o" for="volt"></output></div>
+      <div class="ctrl"><label for="rest">Restitución \(e\)</label><input id="rest" type="range" min="0.5" max="0.95" step="0.01" value="0.8"><output id="rest-o" for="rest"></output></div>
+      <div class="row">
+        <span>Velocidad</span>
+        <span class="seg" id="speed">
+          <button type="button" data-speed="1" aria-pressed="false">1×</button>
+          <button type="button" data-speed="0.3" aria-pressed="false">0.3×</button>
+          <button type="button" data-speed="0.1" aria-pressed="true">0.1×</button>
+          <button type="button" data-speed="0.03" aria-pressed="false">0.03×</button>
+        </span>
+      </div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="lines" checked>Líneas de campo</label>
+        <label class="chk"><input type="checkbox" id="arrow" checked>Flecha de fuerza</label>
+      </div>
+      <p class="caption">Radio de la bola \(a = 1\) cm, separación entre placas \(d = 5a\), masa 0.5 g, hilo de 30 cm. Arrastra la bola para pausar y moverla a mano; conserva su carga.</p>
+    </div>
+
+    <div class="card">
+      <h3>Lecturas</h3>
+      <dl class="readout">
+        <dt>Carga de la bola \(q\)</dt><dd id="o-q"></dd>
+        <dt>\(q/q_c\)</dt><dd id="o-qr"></dd>
+        <dt>Carga de contacto \(q_c\)</dt><dd id="o-qc"></dd>
+        <dt>Fuerza eléctrica \(F_x\)</dt><dd id="o-F"></dd>
+        <dt>\(|F_x| / |qE|\)</dt><dd id="o-Fr"></dd>
+        <dt>Fuerza del hilo \(-mgx/L\)</dt><dd id="o-kx"></dd>
+        <dt>Mayor \(\sigma/\varepsilon_0E\)</dt><dd id="o-sig"></dd>
+        <dt>Frecuencia de rebote \(f\)</dt><dd id="o-f"></dd>
+        <dt>Corriente media \(2q_cf\)</dt><dd id="o-I"></dd>
+      </dl>
+      <p class="caption">\(F_x\) positiva apunta hacia la placa + (a la derecha), donde \(E = V/d\) es el campo que tendrían las placas sin la bola.</p>
+    </div>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Por qué la bola sigue moviéndose</h3>
+    <p>Cuando la bola toca una placa pasa a formar parte de ese conductor y adquiere la carga que la pone al potencial de la placa. Para una esfera que toca un único plano en un campo uniforme \(E\), Maxwell obtuvo</p>
+    \[q_c = \frac{\pi^2}{6}\,4\pi\varepsilon_0 a^2 E \approx 1.645\cdot 4\pi\varepsilon_0 a^2 E .\]
+    <p>Con la segunda placa a solo \(5a\) de distancia, el factor sube a 1.706 (aquí la bola se separa de la placa a una distancia de \(0.02a\)). Una carga del mismo signo que la placa es repelida, así que la bola cruza el hueco, y en la otra placa su carga no se anula sino que se invierte: llega con \(+q_c\) y sale con \(-q_c\). Por tanto, cada viaje de ida y vuelta lleva \(2q_c\) de la placa + a la placa −, y la corriente media es \(I = 2q_c f\). La bola no se vuelve primero neutra, como se suele decir.</p>
+  </div>
+
+  <div class="step">
+    <h3>2. La carga superficial</h3>
+    <p>La bola se mueve despacio comparado con el tiempo que necesitan sus cargas para reorganizarse, así que en cada instante la carga sobre ella es la electrostática. Fuera de la bola el potencial es una serie multipolar axial centrada en la bola, y las placas conectadas a tierra se sustituyen por una fila infinita de imágenes, como entre dos espejos paralelos:</p>
+    \[\phi = E x + \sum_{\text{ball and images}} \sum_{l} \frac{A_l\,P_l(\cos\theta)}{r^{l+1}}, \qquad \sigma(\theta) = \varepsilon_0 \sum_l (2l+1)\,\frac{A_l\,P_l(\cos\theta)}{a^{l+2}} .\]
+    <p>Los coeficientes \(A_l\) se obtienen exigiendo que la superficie de la bola sea una equipotencial con carga total \(q\). Lejos de las placas, una bola neutra tiene \(\sigma = 3\varepsilon_0 E\cos\theta\), con \(\theta\) medido desde la dirección del campo: negativa en el lado que mira a la placa +, positiva en el otro lado. Cerca de una placa la carga se acumula en el estrecho hueco; con \(q\) de signo opuesto, la densidad máxima llega a decenas de veces \(\varepsilon_0 E\). El color del anillo se satura en \(|\sigma| = 8\varepsilon_0 E\); el valor máximo se muestra en las lecturas.</p>
+  </div>
+
+  <div class="step">
+    <h3>3. La fuerza no es solo \(qE\)</h3>
+    <p>La fuerza es la integral de \(\sigma^2/2\varepsilon_0\) sobre la superficie, y es cuadrática en \(q\) y \(E\):</p>
+    \[F_x = \frac{q^2}{\varepsilon_0 a^2}\,f_{QQ}(x) + qE\,f_{QE}(x) + \varepsilon_0 a^2E^2\,f_{EE}(x) .\]
+    <p>El primer término es la atracción de la bola hacia sus propias imágenes, el tercero atrae incluso a una bola neutra hacia la placa más cercana, y el del medio es el conocido \(qE\), amplificado por las placas: \(|F_x|/|qE| = 1.07\) en el centro. Justo después del contacto la bola es empujada con solo \(0.86\,|q|E\), porque casi no hay carga en el estrecho hueco frente a la placa. Al acercarse a la placa opuesta la atracción crece hasta más de \(9\,|q|E\). Observa las lecturas mientras arrastras la bola.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. Cómo se dibujan las líneas de campo</h3>
+    <p>Para un campo con simetría axial, las líneas son las curvas de nivel de la función de flujo de Stokes \(\Psi(x,\rho)\), el flujo a través de un círculo de radio \(\rho\) dividido por \(2\pi\). Cada multipolo aporta un término sencillo, y el campo uniforme aporta \(-E\rho^2/2\). Las líneas dibujadas aquí parten de puntos equiespaciados sobre las placas, de modo que su densidad muestra allí la intensidad del campo. Llegan a la bola y a las placas en ángulo recto, como debe ocurrir en un conductor.</p>
+  </div>
+
+  <div class="step">
+    <h3>5. ¿Cuándo se detiene?</h3>
+    <p>La resistencia del aire y los rebotes inelásticos (\(e < 1\)) quitan energía, y el campo la repone en cada cruce. Por debajo de unos cientos de voltios el campo no da abasto y la bola se queda en el centro. A tensiones mayores el tiempo de cruce lo fija el campo, así que la frecuencia crece aproximadamente en proporción a \(V\) y la corriente como \(V^2\). Con las placas conectadas a una fuente ideal la tensión se mantiene fija. Un par de placas cargado y luego desconectado se descargaría a través de la bola hasta que la tensión cayera por debajo de ese umbral.</p>
+    <p class="caption">Modelo: placas de extensión infinita, péndulo largo (ángulos pequeños), resistencia del aire de Schiller–Naumann, electrostática cuasiestática con multipolos hasta \(l = 60\).</p>
+  </div>
+
+  <p class="source">Sugerido por el vídeo de PhysicsIsFun <a href="https://www.youtube.com/shorts/dbAAR1mvQjo">“A fun way to visualize electric field lines!”</a>. La carga de contacto es el resultado de Maxwell para una esfera que toca un plano; compárese con los métodos de imágenes de Jackson, <i>Classical Electrodynamics</i>, capítulos 2–4.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Reproducir",
+ "pause": "Pausa",
+ "none": "—",
+ "stopped": "no rebota",
+ "stripLabel": "posición x(t), últimos 2 s de movimiento"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../data.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eine Kugel springt zwischen Kondensatorplatten — Oberflächenladung und Feldlinien</title>
+<meta name="description" content="Interaktive Simulation: Eine leitende Kugel transportiert Ladung zwischen zwei Kondensatorplatten hin und her. Beobachten Sie, wie sich ihre quasistatische Oberflächenladung und die elektrischen Feldlinien während der Bewegung ändern.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="de" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Eine Kugel springt zwischen Kondensatorplatten — Oberflächenladung und Feldlinien</h1>
+  <p class="lede">Eine metallbeschichtete Kugel hängt an einem Faden zwischen zwei Kondensatorplatten. Berührt sie eine Platte, beginnt sie hin und her zu pendeln und trägt dabei Ladung über den Spalt. Diese Seite löst die Elektrostatik von Kugel und Platten in jedem Augenblick (quasistatische Näherung): Der farbige Ring zeigt die Oberflächenladung auf dem Querschnitt der Kugel, die Kurven sind die elektrischen Feldlinien. Die Kraft, die die Kugel antreibt, wird aus derselben Lösung berechnet.</p>
+</header>
+
+<main>
+<section class="bbp-lab">
+  <div class="card frame-card">
+    <canvas id="field-canvas" class="bbp-canvas" aria-label="Querschnitt der Kugel zwischen den Platten mit ihrer Oberflächenladung und den elektrischen Feldlinien"></canvas>
+    <div class="legend">
+      <span><i class="sw bbp-pos"></i>\(\sigma > 0\)</span>
+      <span><i class="sw bbp-neg"></i>\(\sigma < 0\)</span>
+      <span><i class="sw bbp-line"></i>Feldlinie</span>
+      <span><i class="sw bbp-force"></i>elektrische Kraft auf die Kugel</span>
+    </div>
+    <canvas id="strip-canvas" class="bbp-strip" aria-label="Position der Kugel in den letzten zwei Sekunden der Bewegung"></canvas>
+  </div>
+
+  <div class="side ctrl-stack">
+    <div class="card">
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="reset-plate">An die −-Platte halten</button>
+        <button type="button" class="btn" id="reset-push">Neutral, kleiner Anstoß</button>
+      </div>
+      <div class="ctrl"><label for="volt">Spannung \(V\) (kV)</label><input id="volt" type="range" min="0.1" max="8" step="0.1" value="3"><output id="volt-o" for="volt"></output></div>
+      <div class="ctrl"><label for="rest">Stoßzahl \(e\)</label><input id="rest" type="range" min="0.5" max="0.95" step="0.01" value="0.8"><output id="rest-o" for="rest"></output></div>
+      <div class="row">
+        <span>Geschwindigkeit</span>
+        <span class="seg" id="speed">
+          <button type="button" data-speed="1" aria-pressed="false">1×</button>
+          <button type="button" data-speed="0.3" aria-pressed="false">0.3×</button>
+          <button type="button" data-speed="0.1" aria-pressed="true">0.1×</button>
+          <button type="button" data-speed="0.03" aria-pressed="false">0.03×</button>
+        </span>
+      </div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="lines" checked>Feldlinien</label>
+        <label class="chk"><input type="checkbox" id="arrow" checked>Kraftpfeil</label>
+      </div>
+      <p class="caption">Kugelradius \(a = 1\) cm, Plattenabstand \(d = 5a\), Masse 0,5 g, Faden 30 cm. Ziehen Sie die Kugel, um anzuhalten und sie von Hand zu bewegen; sie behält ihre Ladung.</p>
+    </div>
+
+    <div class="card">
+      <h3>Messwerte</h3>
+      <dl class="readout">
+        <dt>Ladung der Kugel \(q\)</dt><dd id="o-q"></dd>
+        <dt>\(q/q_c\)</dt><dd id="o-qr"></dd>
+        <dt>Kontaktladung \(q_c\)</dt><dd id="o-qc"></dd>
+        <dt>Elektrische Kraft \(F_x\)</dt><dd id="o-F"></dd>
+        <dt>\(|F_x| / |qE|\)</dt><dd id="o-Fr"></dd>
+        <dt>Fadenkraft \(-mgx/L\)</dt><dd id="o-kx"></dd>
+        <dt>Größtes \(\sigma/\varepsilon_0E\)</dt><dd id="o-sig"></dd>
+        <dt>Sprungfrequenz \(f\)</dt><dd id="o-f"></dd>
+        <dt>Mittlerer Strom \(2q_cf\)</dt><dd id="o-I"></dd>
+      </dl>
+      <p class="caption">Positives \(F_x\) zeigt zur +-Platte (rechts); dabei ist \(E = V/d\) das Feld, das die Platten ohne die Kugel hätten.</p>
+    </div>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Warum die Kugel in Bewegung bleibt</h3>
+    <p>Berührt die Kugel eine Platte, wird sie Teil dieses Leiters und nimmt die Ladung auf, die sie auf das Potential der Platte bringt. Für eine Kugel, die eine einzelne Ebene in einem homogenen Feld \(E\) berührt, fand Maxwell</p>
+    \[q_c = \frac{\pi^2}{6}\,4\pi\varepsilon_0 a^2 E \approx 1.645\cdot 4\pi\varepsilon_0 a^2 E .\]
+    <p>Ist die zweite Platte nur \(5a\) entfernt, steigt der Faktor auf 1,706 (hier verlässt die Kugel die Platte bei einem Abstand von \(0.02a\)). Eine Ladung mit demselben Vorzeichen wie die Platte wird abgestoßen, sodass die Kugel den Spalt durchquert, und an der anderen Platte wird ihre Ladung nicht neutralisiert, sondern umgekehrt: Sie kommt mit \(+q_c\) an und verlässt die Platte mit \(-q_c\). Jeder Hin- und Rückweg trägt daher \(2q_c\) von der +-Platte zur −-Platte, und der mittlere Strom ist \(I = 2q_c f\). Die Kugel wird nicht erst neutral, wie oft behauptet wird.</p>
+  </div>
+
+  <div class="step">
+    <h3>2. Die Oberflächenladung</h3>
+    <p>Die Kugel bewegt sich langsam im Vergleich zu der Zeit, die ihre Ladungen zum Umordnen brauchen, sodass ihre Ladung in jedem Augenblick die elektrostatische ist. Außerhalb der Kugel ist das Potential eine axiale Multipolreihe um den Kugelmittelpunkt, und die geerdeten Platten werden durch eine unendliche Reihe von Bildladungen ersetzt, wie zwischen zwei parallelen Spiegeln:</p>
+    \[\phi = E x + \sum_{\text{ball and images}} \sum_{l} \frac{A_l\,P_l(\cos\theta)}{r^{l+1}}, \qquad \sigma(\theta) = \varepsilon_0 \sum_l (2l+1)\,\frac{A_l\,P_l(\cos\theta)}{a^{l+2}} .\]
+    <p>Die Koeffizienten \(A_l\) folgen aus der Bedingung, dass die Kugeloberfläche eine Äquipotentialfläche mit der Gesamtladung \(q\) ist. Weit weg von den Platten hat eine neutrale Kugel \(\sigma = 3\varepsilon_0 E\cos\theta\), wobei \(\theta\) von der Feldrichtung aus gemessen wird: negativ auf der Seite, die der +-Platte zugewandt ist, positiv auf der anderen Seite. In der Nähe einer Platte sammelt sich die Ladung im engen Spalt; bei \(q\) mit entgegengesetztem Vorzeichen erreicht die Spitzendichte ein Vielfaches von \(\varepsilon_0 E\), oft das Dutzendfache und mehr. Die Farbe des Rings sättigt bei \(|\sigma| = 8\varepsilon_0 E\); der größte Wert wird bei den Messwerten angezeigt.</p>
+  </div>
+
+  <div class="step">
+    <h3>3. Die Kraft ist nicht einfach \(qE\)</h3>
+    <p>Die Kraft ist das Integral von \(\sigma^2/2\varepsilon_0\) über die Oberfläche und ist quadratisch in \(q\) und \(E\):</p>
+    \[F_x = \frac{q^2}{\varepsilon_0 a^2}\,f_{QQ}(x) + qE\,f_{QE}(x) + \varepsilon_0 a^2E^2\,f_{EE}(x) .\]
+    <p>Der erste Term ist die Anziehung der Kugel durch ihre eigenen Bildladungen, der dritte zieht selbst eine neutrale Kugel zur näheren Platte, und der mittlere ist das bekannte \(qE\), verstärkt durch die Platten: \(|F_x|/|qE| = 1.07\) in der Mitte. Direkt nach dem Kontakt wird die Kugel nur mit \(0.86\,|q|E\) abgestoßen, weil sich im engen Spalt zur Platte fast keine Ladung befindet. Nähert sie sich der gegenüberliegenden Platte, wächst die Anziehung auf mehr als \(9\,|q|E\). Beobachten Sie die Messwerte, während Sie die Kugel ziehen.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. Das Zeichnen der Feldlinien</h3>
+    <p>Bei einem axialsymmetrischen Feld sind die Feldlinien die Höhenlinien der Stokes’schen Stromfunktion \(\Psi(x,\rho)\), des Flusses durch einen Kreis mit Radius \(\rho\), geteilt durch \(2\pi\). Jeder Multipol liefert einen einfachen Term, das homogene Feld liefert \(-E\rho^2/2\). Die hier gezeichneten Linien beginnen an gleichmäßig verteilten Punkten auf den Platten, sodass ihre Dichte die dortige Feldstärke zeigt. Sie treffen senkrecht auf Kugel und Platten, wie es an einem Leiter sein muss.</p>
+  </div>
+
+  <div class="step">
+    <h3>5. Wann kommt sie zur Ruhe?</h3>
+    <p>Luftwiderstand und die unelastischen Stöße (\(e < 1\)) entziehen Energie, und das Feld führt bei jeder Durchquerung Energie zu. Unterhalb einiger hundert Volt kommt das Feld nicht mehr nach, und die Kugel kommt in der Mitte zur Ruhe. Bei höherer Spannung bestimmt das Feld die Durchquerungszeit, sodass die Frequenz ungefähr proportional zu \(V\) wächst und der Strom wie \(V^2\). Sind die Platten an eine ideale Quelle angeschlossen, bleibt die Spannung konstant. Ein Plattenpaar, das aufgeladen und dann abgetrennt wird, würde sich über die Kugel entladen, bis die Spannung unter diese Schwelle fällt.</p>
+    <p class="caption">Modell: unendlich ausgedehnte Platten, langes Pendel (kleine Winkel), Luftwiderstand nach Schiller–Naumann, quasistatische Elektrostatik mit Multipolen bis \(l = 60\).</p>
+  </div>
+
+  <p class="source">Angeregt durch das PhysicsIsFun-Video <a href="https://www.youtube.com/shorts/dbAAR1mvQjo">„A fun way to visualize electric field lines!“</a>. Die Kontaktladung ist Maxwells Ergebnis für eine Kugel, die eine Ebene berührt; vergleiche die Bildladungsmethoden in Jackson, <i>Classical Electrodynamics</i>, Kapitel 2–4.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Abspielen",
+ "pause": "Pause",
+ "none": "—",
+ "stopped": "springt nicht",
+ "stripLabel": "Position x(t), letzte 2 s der Bewegung"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../data.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

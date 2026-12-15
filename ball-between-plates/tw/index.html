@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>電容器極板間彈跳的小球——表面電荷與電力線</title>
+<meta name="description" content="互動模擬：導體小球在兩片電容器極板之間來回搬運電荷，同時畫出它在準靜態近似下的表面電荷與電力線。">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="tw" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>電容器極板間彈跳的小球——表面電荷與電力線</h1>
+  <p class="lede">一顆鍍金屬的小球用細線吊在兩片電容器極板之間。讓它碰一下其中一片極板，它就開始來回擺盪，把電荷搬過兩板之間的空隙。本頁在每一瞬間求解小球與極板的靜電問題（準靜態近似）：彩色圓環是小球截面上的表面電荷，曲線是電力線。推動小球的力也由同一個解算出。</p>
+</header>
+
+<main>
+<section class="bbp-lab">
+  <div class="card frame-card">
+    <canvas id="field-canvas" class="bbp-canvas" aria-label="極板間小球的截面，以及它的表面電荷與電力線"></canvas>
+    <div class="legend">
+      <span><i class="sw bbp-pos"></i>\(\sigma > 0\)</span>
+      <span><i class="sw bbp-neg"></i>\(\sigma < 0\)</span>
+      <span><i class="sw bbp-line"></i>電力線</span>
+      <span><i class="sw bbp-force"></i>小球受的電力</span>
+    </div>
+    <canvas id="strip-canvas" class="bbp-strip" aria-label="小球在最近兩秒運動中的位置"></canvas>
+  </div>
+
+  <div class="side ctrl-stack">
+    <div class="card">
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="reset-plate">碰一下負極板</button>
+        <button type="button" class="btn" id="reset-push">不帶電，輕推一下</button>
+      </div>
+      <div class="ctrl"><label for="volt">電壓 \(V\)（kV）</label><input id="volt" type="range" min="0.1" max="8" step="0.1" value="3"><output id="volt-o" for="volt"></output></div>
+      <div class="ctrl"><label for="rest">恢復係數 \(e\)</label><input id="rest" type="range" min="0.5" max="0.95" step="0.01" value="0.8"><output id="rest-o" for="rest"></output></div>
+      <div class="row">
+        <span>播放速度</span>
+        <span class="seg" id="speed">
+          <button type="button" data-speed="1" aria-pressed="false">1×</button>
+          <button type="button" data-speed="0.3" aria-pressed="false">0.3×</button>
+          <button type="button" data-speed="0.1" aria-pressed="true">0.1×</button>
+          <button type="button" data-speed="0.03" aria-pressed="false">0.03×</button>
+        </span>
+      </div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="lines" checked>電力線</label>
+        <label class="chk"><input type="checkbox" id="arrow" checked>力的箭頭</label>
+      </div>
+      <p class="caption">小球半徑 \(a = 1\) cm，極板間距 \(d = 5a\)，質量 0.5 g，線長 30 cm。拖曳小球會暫停，並可用手移動它；小球的電荷保持不變。</p>
+    </div>
+
+    <div class="card">
+      <h3>讀數</h3>
+      <dl class="readout">
+        <dt>小球電荷 \(q\)</dt><dd id="o-q"></dd>
+        <dt>\(q/q_c\)</dt><dd id="o-qr"></dd>
+        <dt>接觸電荷 \(q_c\)</dt><dd id="o-qc"></dd>
+        <dt>電力 \(F_x\)</dt><dd id="o-F"></dd>
+        <dt>\(|F_x| / |qE|\)</dt><dd id="o-Fr"></dd>
+        <dt>細線的回復力 \(-mgx/L\)</dt><dd id="o-kx"></dd>
+        <dt>最大的 \(\sigma/\varepsilon_0E\)</dt><dd id="o-sig"></dd>
+        <dt>彈跳頻率 \(f\)</dt><dd id="o-f"></dd>
+        <dt>平均電流 \(2q_cf\)</dt><dd id="o-I"></dd>
+      </dl>
+      <p class="caption">\(F_x\) 為正表示指向正極板（右方）；\(E = V/d\) 是沒有小球時兩板間的電場。</p>
+    </div>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. 小球為什麼一直動</h3>
+    <p>小球碰到極板時，就成為該導體的一部分，帶上使它與極板等電位的電荷。對於在均勻電場 \(E\) 中接觸單一平面的球，Maxwell 得到</p>
+    \[q_c = \frac{\pi^2}{6}\,4\pi\varepsilon_0 a^2 E \approx 1.645\cdot 4\pi\varepsilon_0 a^2 E .\]
+    <p>另一片極板只在 \(5a\) 之外，係數提高到 1.706（這裡小球在間隙 \(0.02a\) 時離開極板）。與極板同號的電荷受到排斥，小球於是越過空隙；到了另一片極板，它的電荷不是被抵消，而是反轉：帶著 \(+q_c\) 抵達，帶著 \(-q_c\) 離開。因此每來回一趟，就把 \(2q_c\) 從正極板搬到負極板，平均電流 \(I = 2q_c f\)。常見的說法是小球會先變回中性，其實並非如此。</p>
+  </div>
+
+  <div class="step">
+    <h3>2. 表面電荷</h3>
+    <p>和電荷重新分布所需的時間相比，小球動得很慢，所以每一瞬間小球上的電荷都是靜電平衡的分布。小球外的電位可寫成以球心為中心的軸對稱多極展開；接地的極板則換成一整列無窮多的鏡像，就像兩面平行鏡子之間的影像：</p>
+    \[\phi = E x + \sum_{\text{ball and images}} \sum_{l} \frac{A_l\,P_l(\cos\theta)}{r^{l+1}}, \qquad \sigma(\theta) = \varepsilon_0 \sum_l (2l+1)\,\frac{A_l\,P_l(\cos\theta)}{a^{l+2}} .\]
+    <p>係數 \(A_l\) 由「球面為等位面、總電荷為 \(q\)」決定。遠離極板時，不帶電的小球有 \(\sigma = 3\varepsilon_0 E\cos\theta\)，\(\theta\) 從電場方向量起：面向正極板的一側為負，另一側為正。靠近極板時，電荷堆積在狹窄的間隙中；若 \(q\) 與該極板異號，峰值密度可達 \(\varepsilon_0 E\) 的數十倍。圓環的顏色在 \(|\sigma| = 8\varepsilon_0 E\) 時飽和，最大值見讀數。</p>
+  </div>
+
+  <div class="step">
+    <h3>3. 力不只是 \(qE\)</h3>
+    <p>力是 \(\sigma^2/2\varepsilon_0\) 在球面上的積分，對 \(q\) 與 \(E\) 是二次式：</p>
+    \[F_x = \frac{q^2}{\varepsilon_0 a^2}\,f_{QQ}(x) + qE\,f_{QE}(x) + \varepsilon_0 a^2E^2\,f_{EE}(x) .\]
+    <p>第一項是小球受自己鏡像的吸引；第三項即使小球不帶電，也會把它拉向較近的極板；中間一項就是熟悉的 \(qE\)，但被極板放大：在中央 \(|F_x|/|qE| = 1.07\)。剛接觸後，小球只受到 \(0.86\,|q|E\) 的推力，因為面向極板的狹窄間隙中幾乎沒有電荷。接近另一片極板時，吸引力增加到超過 \(9\,|q|E\)。可以一邊拖曳小球，一邊看讀數。</p>
+  </div>
+
+  <div class="step">
+    <h3>4. 電力線怎麼畫</h3>
+    <p>軸對稱的電場中，電力線是 Stokes 通量函數 \(\Psi(x,\rho)\) 的等值線，也就是通過半徑 \(\rho\) 的圓的電通量除以 \(2\pi\)。每個多極各貢獻一個簡單的項，均勻電場則貢獻 \(-E\rho^2/2\)。這裡畫的電力線從極板上等間距的點出發，所以線的疏密代表那裡的電場強度。電力線與小球、極板都垂直相交，導體表面本來就該如此。</p>
+  </div>
+
+  <div class="step">
+    <h3>5. 什麼時候會停？</h3>
+    <p>空氣阻力與非彈性碰撞（\(e < 1\)）帶走能量，電場則在每次穿越時補回能量。電壓低於幾百伏時，電場補不回來，小球停在中央。電壓較高時，穿越時間由電場決定，所以頻率大致與 \(V\) 成正比，電流則與 \(V^2\) 成正比。極板接在理想電源上時，電壓維持不變；若極板充電後斷開電源，則會經由小球放電，直到電壓低於這個門檻。</p>
+    <p class="caption">模型：極板無限大、長單擺（小角度）、Schiller–Naumann 空氣阻力、準靜態靜電學，多極展開到 \(l = 60\)。</p>
+  </div>
+
+  <p class="source">題材來自 PhysicsIsFun 的影片 <a href="https://www.youtube.com/shorts/dbAAR1mvQjo">“A fun way to visualize electric field lines!”</a>。接觸電荷是 Maxwell 對接觸平面之球的結果；鏡像法可參考 Jackson，<i>Classical Electrodynamics</i>，第 2 至 4 章。</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "播放",
+ "pause": "暫停",
+ "none": "—",
+ "stopped": "沒有在彈跳",
+ "stripLabel": "位置 x(t)，最近 2 秒的運動"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../data.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

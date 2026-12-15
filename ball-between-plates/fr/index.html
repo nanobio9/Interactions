@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Une balle rebondissant entre les plaques d’un condensateur — charge surfacique et lignes de champ</title>
+<meta name="description" content="Simulation interactive : une balle conductrice transporte des charges entre les deux plaques d’un condensateur. Observez sa charge surfacique quasi statique et les lignes de champ électrique évoluer pendant son mouvement.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="fr" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Une balle rebondissant entre les plaques d’un condensateur — charge surfacique et lignes de champ</h1>
+  <p class="lede">Une balle recouverte de métal est suspendue à un fil entre les deux plaques d’un condensateur. Mettez-la en contact avec une plaque et elle se met à faire la navette, transportant des charges d’une plaque à l’autre. Cette page résout l’électrostatique de la balle et des plaques à chaque instant (approximation quasi statique) : l’anneau coloré représente la charge surfacique sur la section de la balle, et les courbes sont les lignes de champ électrique. La force qui entraîne la balle est calculée à partir de la même solution.</p>
+</header>
+
+<main>
+<section class="bbp-lab">
+  <div class="card frame-card">
+    <canvas id="field-canvas" class="bbp-canvas" aria-label="Section de la balle entre les plaques, avec sa charge surfacique et les lignes de champ électrique"></canvas>
+    <div class="legend">
+      <span><i class="sw bbp-pos"></i>\(\sigma > 0\)</span>
+      <span><i class="sw bbp-neg"></i>\(\sigma < 0\)</span>
+      <span><i class="sw bbp-line"></i>ligne de champ</span>
+      <span><i class="sw bbp-force"></i>force électrique sur la balle</span>
+    </div>
+    <canvas id="strip-canvas" class="bbp-strip" aria-label="Position de la balle pendant les deux dernières secondes du mouvement"></canvas>
+  </div>
+
+  <div class="side ctrl-stack">
+    <div class="card">
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="reset-plate">Toucher la plaque −</button>
+        <button type="button" class="btn" id="reset-push">Neutre, petite poussée</button>
+      </div>
+      <div class="ctrl"><label for="volt">Tension \(V\) (kV)</label><input id="volt" type="range" min="0.1" max="8" step="0.1" value="3"><output id="volt-o" for="volt"></output></div>
+      <div class="ctrl"><label for="rest">Coefficient de restitution \(e\)</label><input id="rest" type="range" min="0.5" max="0.95" step="0.01" value="0.8"><output id="rest-o" for="rest"></output></div>
+      <div class="row">
+        <span>Vitesse</span>
+        <span class="seg" id="speed">
+          <button type="button" data-speed="1" aria-pressed="false">1×</button>
+          <button type="button" data-speed="0.3" aria-pressed="false">0.3×</button>
+          <button type="button" data-speed="0.1" aria-pressed="true">0.1×</button>
+          <button type="button" data-speed="0.03" aria-pressed="false">0.03×</button>
+        </span>
+      </div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="lines" checked>Lignes de champ</label>
+        <label class="chk"><input type="checkbox" id="arrow" checked>Flèche de force</label>
+      </div>
+      <p class="caption">Rayon de la balle \(a = 1\) cm, distance entre les plaques \(d = 5a\), masse 0,5 g, fil de 30 cm. Faites glisser la balle pour mettre en pause et la déplacer à la main ; elle conserve sa charge.</p>
+    </div>
+
+    <div class="card">
+      <h3>Mesures</h3>
+      <dl class="readout">
+        <dt>Charge de la balle \(q\)</dt><dd id="o-q"></dd>
+        <dt>\(q/q_c\)</dt><dd id="o-qr"></dd>
+        <dt>Charge de contact \(q_c\)</dt><dd id="o-qc"></dd>
+        <dt>Force électrique \(F_x\)</dt><dd id="o-F"></dd>
+        <dt>\(|F_x| / |qE|\)</dt><dd id="o-Fr"></dd>
+        <dt>Force du fil \(-mgx/L\)</dt><dd id="o-kx"></dd>
+        <dt>Plus grand \(\sigma/\varepsilon_0E\)</dt><dd id="o-sig"></dd>
+        <dt>Fréquence des rebonds \(f\)</dt><dd id="o-f"></dd>
+        <dt>Courant moyen \(2q_cf\)</dt><dd id="o-I"></dd>
+      </dl>
+      <p class="caption">\(F_x\) positive pointe vers la plaque + (à droite), où \(E = V/d\) est le champ que créeraient les plaques en l’absence de la balle.</p>
+    </div>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Pourquoi la balle ne s’arrête pas</h3>
+    <p>Quand la balle touche une plaque, elle fait partie de ce conducteur et prend la charge qui la porte au potentiel de la plaque. Pour une sphère en contact avec un seul plan dans un champ uniforme \(E\), Maxwell a trouvé</p>
+    \[q_c = \frac{\pi^2}{6}\,4\pi\varepsilon_0 a^2 E \approx 1.645\cdot 4\pi\varepsilon_0 a^2 E .\]
+    <p>Avec la seconde plaque à seulement \(5a\), le facteur monte à 1,706 (ici la balle quitte la plaque lorsque l’écart vaut \(0.02a\)). Une charge de même signe que la plaque est repoussée, si bien que la balle traverse l’intervalle, et sur l’autre plaque sa charge n’est pas annulée mais inversée : elle arrive avec \(+q_c\) et repart avec \(-q_c\). Chaque aller-retour transporte donc \(2q_c\) de la plaque + vers la plaque −, et le courant moyen vaut \(I = 2q_c f\). La balle ne devient pas d’abord neutre, contrairement à ce que l’on dit souvent.</p>
+  </div>
+
+  <div class="step">
+    <h3>2. La charge surfacique</h3>
+    <p>La balle se déplace lentement par rapport au temps dont ses charges ont besoin pour se réarranger, de sorte qu’à chaque instant sa charge est la charge électrostatique. À l’extérieur de la balle, le potentiel est une série multipolaire axiale centrée sur la balle, et les plaques mises à la terre sont remplacées par une rangée infinie d’images, comme entre deux miroirs parallèles :</p>
+    \[\phi = E x + \sum_{\text{ball and images}} \sum_{l} \frac{A_l\,P_l(\cos\theta)}{r^{l+1}}, \qquad \sigma(\theta) = \varepsilon_0 \sum_l (2l+1)\,\frac{A_l\,P_l(\cos\theta)}{a^{l+2}} .\]
+    <p>Les coefficients \(A_l\) s’obtiennent en imposant que la surface de la balle soit une équipotentielle de charge totale \(q\). Loin des plaques, une balle neutre a \(\sigma = 3\varepsilon_0 E\cos\theta\), où \(\theta\) est mesuré à partir de la direction du champ : négative du côté tourné vers la plaque +, positive de l’autre côté. Près d’une plaque, la charge s’accumule dans l’étroit intervalle ; avec \(q\) de signe opposé, la densité maximale atteint des dizaines de fois \(\varepsilon_0 E\). La couleur de l’anneau sature à \(|\sigma| = 8\varepsilon_0 E\) ; la plus grande valeur est indiquée dans les mesures.</p>
+  </div>
+
+  <div class="step">
+    <h3>3. La force n’est pas simplement \(qE\)</h3>
+    <p>La force est l’intégrale de \(\sigma^2/2\varepsilon_0\) sur la surface, et elle est quadratique en \(q\) et \(E\) :</p>
+    \[F_x = \frac{q^2}{\varepsilon_0 a^2}\,f_{QQ}(x) + qE\,f_{QE}(x) + \varepsilon_0 a^2E^2\,f_{EE}(x) .\]
+    <p>Le premier terme est l’attraction de la balle par ses propres images, le troisième attire même une balle neutre vers la plaque la plus proche, et celui du milieu est le \(qE\) habituel, renforcé par les plaques : \(|F_x|/|qE| = 1.07\) au centre. Juste après le contact, la balle n’est repoussée qu’avec \(0.86\,|q|E\), car presque aucune charge ne se trouve dans l’étroit intervalle face à la plaque. À l’approche de la plaque opposée, l’attraction dépasse \(9\,|q|E\). Observez les mesures en faisant glisser la balle.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. Tracer les lignes de champ</h3>
+    <p>Pour un champ à symétrie axiale, les lignes de champ sont les courbes de niveau de la fonction de flux de Stokes \(\Psi(x,\rho)\), le flux à travers un cercle de rayon \(\rho\) divisé par \(2\pi\). Chaque multipôle apporte un terme simple, et le champ uniforme apporte \(-E\rho^2/2\). Les lignes tracées ici partent de points régulièrement espacés sur les plaques, de sorte que leur densité indique l’intensité du champ à cet endroit. Elles rencontrent la balle et les plaques à angle droit, comme il se doit pour un conducteur.</p>
+  </div>
+
+  <div class="step">
+    <h3>5. Quand s’arrête-t-elle ?</h3>
+    <p>La traînée de l’air et les rebonds inélastiques (\(e < 1\)) dissipent de l’énergie, et le champ en restitue à chaque traversée. En dessous de quelques centaines de volts, le champ ne suffit plus et la balle s’immobilise au centre. À tension plus élevée, la durée de la traversée est fixée par le champ, de sorte que la fréquence croît à peu près proportionnellement à \(V\) et le courant comme \(V^2\). Lorsque les plaques sont reliées à une source idéale, la tension reste fixe. Une paire de plaques chargée puis déconnectée se déchargerait à travers la balle jusqu’à ce que la tension passe sous ce seuil.</p>
+    <p class="caption">Modèle : plaques d’étendue infinie, pendule long (petits angles), traînée de l’air de Schiller–Naumann, électrostatique quasi statique avec des multipôles jusqu’à \(l = 60\).</p>
+  </div>
+
+  <p class="source">Inspiré de la vidéo de PhysicsIsFun <a href="https://www.youtube.com/shorts/dbAAR1mvQjo">« A fun way to visualize electric field lines! »</a>. La charge de contact est le résultat de Maxwell pour une sphère en contact avec un plan ; comparer avec les méthodes des images de Jackson, <i>Classical Electrodynamics</i>, chapitres 2 à 4.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Lecture",
+ "pause": "Pause",
+ "none": "—",
+ "stopped": "pas de rebonds",
+ "stripLabel": "position x(t), 2 dernières s du mouvement"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../data.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

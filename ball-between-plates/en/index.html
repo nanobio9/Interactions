@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Ball Bouncing Between Capacitor Plates — Surface Charge and Field Lines</title>
+<meta name="description" content="Interactive simulation: a conducting ball shuttles charge between two capacitor plates. Watch its quasi-static surface charge and the electric field lines change as it moves.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="en">
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>A Ball Bouncing Between Capacitor Plates — Surface Charge and Field Lines</h1>
+  <p class="lede">A metal-coated ball hangs on a thread between two capacitor plates. Touch it to one plate and it starts to shuttle back and forth, carrying charge across the gap. This page solves the electrostatics of the ball and the plates at every instant (the quasi-static approximation): the colored ring is the surface charge on the ball's cross-section, and the curves are the electric field lines. The force that drives the ball is computed from the same solution.</p>
+</header>
+
+<main>
+<section class="bbp-lab">
+  <div class="card frame-card">
+    <canvas id="field-canvas" class="bbp-canvas" aria-label="Cross-section of the ball between the plates, with its surface charge and the electric field lines"></canvas>
+    <div class="legend">
+      <span><i class="sw bbp-pos"></i>\(\sigma > 0\)</span>
+      <span><i class="sw bbp-neg"></i>\(\sigma < 0\)</span>
+      <span><i class="sw bbp-line"></i>field line</span>
+      <span><i class="sw bbp-force"></i>electric force on the ball</span>
+    </div>
+    <canvas id="strip-canvas" class="bbp-strip" aria-label="Position of the ball over the last two seconds of motion"></canvas>
+  </div>
+
+  <div class="side ctrl-stack">
+    <div class="card">
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="reset-plate">Touch to the − plate</button>
+        <button type="button" class="btn" id="reset-push">Neutral, small push</button>
+      </div>
+      <div class="ctrl"><label for="volt">Voltage \(V\) (kV)</label><input id="volt" type="range" min="0.1" max="8" step="0.1" value="3"><output id="volt-o" for="volt"></output></div>
+      <div class="ctrl"><label for="rest">Restitution \(e\)</label><input id="rest" type="range" min="0.5" max="0.95" step="0.01" value="0.8"><output id="rest-o" for="rest"></output></div>
+      <div class="row">
+        <span>Speed</span>
+        <span class="seg" id="speed">
+          <button type="button" data-speed="1" aria-pressed="false">1×</button>
+          <button type="button" data-speed="0.3" aria-pressed="false">0.3×</button>
+          <button type="button" data-speed="0.1" aria-pressed="true">0.1×</button>
+          <button type="button" data-speed="0.03" aria-pressed="false">0.03×</button>
+        </span>
+      </div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="lines" checked>Field lines</label>
+        <label class="chk"><input type="checkbox" id="arrow" checked>Force arrow</label>
+      </div>
+      <p class="caption">Ball radius \(a = 1\) cm, plate separation \(d = 5a\), mass 0.5 g, thread 30 cm. Drag the ball to pause and move it by hand; it keeps its charge.</p>
+    </div>
+
+    <div class="card">
+      <h3>Readings</h3>
+      <dl class="readout">
+        <dt>Ball charge \(q\)</dt><dd id="o-q"></dd>
+        <dt>\(q/q_c\)</dt><dd id="o-qr"></dd>
+        <dt>Contact charge \(q_c\)</dt><dd id="o-qc"></dd>
+        <dt>Electric force \(F_x\)</dt><dd id="o-F"></dd>
+        <dt>\(|F_x| / |qE|\)</dt><dd id="o-Fr"></dd>
+        <dt>Thread force \(-mgx/L\)</dt><dd id="o-kx"></dd>
+        <dt>Largest \(\sigma/\varepsilon_0E\)</dt><dd id="o-sig"></dd>
+        <dt>Bounce frequency \(f\)</dt><dd id="o-f"></dd>
+        <dt>Mean current \(2q_cf\)</dt><dd id="o-I"></dd>
+      </dl>
+      <p class="caption">Positive \(F_x\) points toward the + plate (right), where \(E = V/d\) is the field the plates would have without the ball.</p>
+    </div>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Why the ball keeps moving</h3>
+    <p>When the ball touches a plate it becomes part of that conductor and takes the charge that puts it at the plate's potential. For a sphere touching a single plane in a uniform field \(E\), Maxwell found</p>
+    \[q_c = \frac{\pi^2}{6}\,4\pi\varepsilon_0 a^2 E \approx 1.645\cdot 4\pi\varepsilon_0 a^2 E .\]
+    <p>With the second plate only \(5a\) away the factor rises to 1.706 (here the ball leaves the plate at a gap of \(0.02a\)). A charge of the same sign as the plate is repelled, so the ball crosses the gap, and at the other plate its charge is not cancelled but reversed: it arrives with \(+q_c\) and leaves with \(-q_c\). Each round trip therefore carries \(2q_c\) from the + plate to the − plate, and the mean current is \(I = 2q_c f\). The ball does not first become neutral, as is often said.</p>
+  </div>
+
+  <div class="step">
+    <h3>2. The surface charge</h3>
+    <p>The ball is moving slowly compared with the time its charges need to rearrange, so at every instant the charge on it is the electrostatic one. Outside the ball the potential is an axial multipole series centred on the ball, and the grounded plates are replaced by an infinite row of images, as between two parallel mirrors:</p>
+    \[\phi = E x + \sum_{\text{ball and images}} \sum_{l} \frac{A_l\,P_l(\cos\theta)}{r^{l+1}}, \qquad \sigma(\theta) = \varepsilon_0 \sum_l (2l+1)\,\frac{A_l\,P_l(\cos\theta)}{a^{l+2}} .\]
+    <p>The coefficients \(A_l\) follow from requiring the ball's surface to be an equipotential with total charge \(q\). Far from the plates a neutral ball has \(\sigma = 3\varepsilon_0 E\cos\theta\), with \(\theta\) measured from the direction of the field: negative on the side facing the + plate, positive on the other side. Near a plate the charge piles up in the narrow gap; with \(q\) of the opposite sign the peak density reaches dozens of times \(\varepsilon_0 E\). The ring's colour saturates at \(|\sigma| = 8\varepsilon_0 E\); the largest value is shown in the readings.</p>
+  </div>
+
+  <div class="step">
+    <h3>3. The force is not just \(qE\)</h3>
+    <p>The force is the integral of \(\sigma^2/2\varepsilon_0\) over the surface, and it is quadratic in \(q\) and \(E\):</p>
+    \[F_x = \frac{q^2}{\varepsilon_0 a^2}\,f_{QQ}(x) + qE\,f_{QE}(x) + \varepsilon_0 a^2E^2\,f_{EE}(x) .\]
+    <p>The first term is the attraction of the ball to its own images, the third pulls even a neutral ball toward the nearer plate, and the middle one is the familiar \(qE\), enhanced by the plates: \(|F_x|/|qE| = 1.07\) at the centre. Just after contact the ball is pushed away with only \(0.86\,|q|E\), because almost no charge sits in the narrow gap facing the plate. As it approaches the opposite plate the attraction grows to more than \(9\,|q|E\). Try the readings while dragging the ball.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. Drawing the field lines</h3>
+    <p>For an axially symmetric field the lines are the contours of the Stokes flux function \(\Psi(x,\rho)\), the flux through a circle of radius \(\rho\) divided by \(2\pi\). Each multipole contributes a simple term, and the uniform field contributes \(-E\rho^2/2\). The lines drawn here start at evenly spaced points on the plates, so their density shows the field strength there. They meet the ball and the plates at right angles, as they must at a conductor.</p>
+  </div>
+
+  <div class="step">
+    <h3>5. When does it stop?</h3>
+    <p>Air drag and the inelastic bounces (\(e < 1\)) take energy away, and the field puts energy back on every crossing. Below a few hundred volts the field cannot keep up and the ball settles at the centre. At higher voltage the crossing time is set by the field, so the frequency grows roughly in proportion to \(V\) and the current as \(V^2\). With the plates connected to an ideal source the voltage stays fixed. A plate pair that is charged and then disconnected would discharge through the ball until the voltage fell below that threshold.</p>
+    <p class="caption">Model: plates of infinite extent, a long pendulum (small angles), Schiller–Naumann air drag, quasi-static electrostatics with multipoles up to \(l = 60\).</p>
+  </div>
+
+  <p class="source">Suggested by the PhysicsIsFun video <a href="https://www.youtube.com/shorts/dbAAR1mvQjo">“A fun way to visualize electric field lines!”</a>. The contact charge is Maxwell's result for a sphere touching a plane; compare the image methods of Jackson, <i>Classical Electrodynamics</i>, Chapters 2–4.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Play",
+ "pause": "Pause",
+ "none": "—",
+ "stopped": "not bouncing",
+ "stripLabel": "position x(t), last 2 s of motion"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../data.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

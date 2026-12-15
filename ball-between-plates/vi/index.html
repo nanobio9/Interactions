@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quả cầu nảy qua lại giữa hai bản tụ điện — Điện tích mặt và đường sức điện</title>
+<meta name="description" content="Mô phỏng tương tác: một quả cầu dẫn điện chuyển điện tích qua lại giữa hai bản tụ điện. Quan sát điện tích mặt chuẩn tĩnh trên quả cầu và các đường sức điện thay đổi khi nó chuyển động.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+</head>
+<body data-lang="vi" data-ai-translated>
+<header>
+  <nav class="topbar" id="topbar"></nav>
+  <div id="ai-notice"></div>
+  <h1>Quả cầu nảy qua lại giữa hai bản tụ điện — Điện tích mặt và đường sức điện</h1>
+  <p class="lede">Một quả cầu phủ kim loại treo bằng sợi chỉ giữa hai bản tụ điện. Chạm nó vào một bản, nó bắt đầu chạy qua chạy lại, mang điện tích qua khe hở. Trang này giải bài toán tĩnh điện của quả cầu và hai bản tại mọi thời điểm (gần đúng chuẩn tĩnh): vòng màu là điện tích mặt trên tiết diện của quả cầu, còn các đường cong là đường sức điện. Lực làm quả cầu chuyển động cũng được tính từ chính lời giải đó.</p>
+</header>
+
+<main>
+<section class="bbp-lab">
+  <div class="card frame-card">
+    <canvas id="field-canvas" class="bbp-canvas" aria-label="Tiết diện của quả cầu giữa hai bản, cùng điện tích mặt của nó và các đường sức điện"></canvas>
+    <div class="legend">
+      <span><i class="sw bbp-pos"></i>\(\sigma > 0\)</span>
+      <span><i class="sw bbp-neg"></i>\(\sigma < 0\)</span>
+      <span><i class="sw bbp-line"></i>đường sức</span>
+      <span><i class="sw bbp-force"></i>lực điện tác dụng lên quả cầu</span>
+    </div>
+    <canvas id="strip-canvas" class="bbp-strip" aria-label="Vị trí của quả cầu trong hai giây chuyển động gần nhất"></canvas>
+  </div>
+
+  <div class="side ctrl-stack">
+    <div class="card">
+      <div class="row">
+        <button type="button" class="btn" id="play"></button>
+        <button type="button" class="btn" id="reset-plate">Chạm vào bản −</button>
+        <button type="button" class="btn" id="reset-push">Trung hòa, đẩy nhẹ</button>
+      </div>
+      <div class="ctrl"><label for="volt">Hiệu điện thế \(V\) (kV)</label><input id="volt" type="range" min="0.1" max="8" step="0.1" value="3"><output id="volt-o" for="volt"></output></div>
+      <div class="ctrl"><label for="rest">Hệ số phục hồi \(e\)</label><input id="rest" type="range" min="0.5" max="0.95" step="0.01" value="0.8"><output id="rest-o" for="rest"></output></div>
+      <div class="row">
+        <span>Tốc độ</span>
+        <span class="seg" id="speed">
+          <button type="button" data-speed="1" aria-pressed="false">1×</button>
+          <button type="button" data-speed="0.3" aria-pressed="false">0.3×</button>
+          <button type="button" data-speed="0.1" aria-pressed="true">0.1×</button>
+          <button type="button" data-speed="0.03" aria-pressed="false">0.03×</button>
+        </span>
+      </div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="lines" checked>Đường sức</label>
+        <label class="chk"><input type="checkbox" id="arrow" checked>Mũi tên lực</label>
+      </div>
+      <p class="caption">Bán kính quả cầu \(a = 1\) cm, khoảng cách hai bản \(d = 5a\), khối lượng 0.5 g, sợi chỉ dài 30 cm. Kéo quả cầu để tạm dừng và di chuyển nó bằng tay; nó vẫn giữ điện tích.</p>
+    </div>
+
+    <div class="card">
+      <h3>Số đo</h3>
+      <dl class="readout">
+        <dt>Điện tích quả cầu \(q\)</dt><dd id="o-q"></dd>
+        <dt>\(q/q_c\)</dt><dd id="o-qr"></dd>
+        <dt>Điện tích tiếp xúc \(q_c\)</dt><dd id="o-qc"></dd>
+        <dt>Lực điện \(F_x\)</dt><dd id="o-F"></dd>
+        <dt>\(|F_x| / |qE|\)</dt><dd id="o-Fr"></dd>
+        <dt>Lực của sợi chỉ \(-mgx/L\)</dt><dd id="o-kx"></dd>
+        <dt>\(\sigma/\varepsilon_0E\) lớn nhất</dt><dd id="o-sig"></dd>
+        <dt>Tần số nảy \(f\)</dt><dd id="o-f"></dd>
+        <dt>Dòng điện trung bình \(2q_cf\)</dt><dd id="o-I"></dd>
+      </dl>
+      <p class="caption">\(F_x\) dương hướng về bản + (bên phải); \(E = V/d\) là điện trường mà hai bản tạo ra nếu không có quả cầu.</p>
+    </div>
+  </div>
+</section>
+
+<section class="explain">
+  <div class="step">
+    <h3>1. Vì sao quả cầu cứ chuyển động mãi</h3>
+    <p>Khi quả cầu chạm vào một bản, nó trở thành một phần của vật dẫn đó và nhận lượng điện tích đưa nó về cùng điện thế với bản. Với một quả cầu chạm vào một mặt phẳng duy nhất trong điện trường đều \(E\), Maxwell tìm được</p>
+    \[q_c = \frac{\pi^2}{6}\,4\pi\varepsilon_0 a^2 E \approx 1.645\cdot 4\pi\varepsilon_0 a^2 E .\]
+    <p>Khi bản thứ hai chỉ cách \(5a\), hệ số này tăng lên 1.706 (ở đây quả cầu rời bản khi khe hở còn \(0.02a\)). Điện tích cùng dấu với bản bị đẩy ra, nên quả cầu băng qua khe hở, và ở bản bên kia điện tích của nó không bị triệt tiêu mà bị đảo dấu: nó đến với \(+q_c\) và rời đi với \(-q_c\). Vì vậy mỗi chuyến đi về mang \(2q_c\) từ bản + sang bản −, và dòng điện trung bình là \(I = 2q_c f\). Quả cầu không trở nên trung hòa trước, như người ta thường nói.</p>
+  </div>
+
+  <div class="step">
+    <h3>2. Điện tích mặt</h3>
+    <p>Quả cầu chuyển động chậm so với thời gian các điện tích của nó cần để sắp xếp lại, nên tại mọi thời điểm điện tích trên nó là điện tích tĩnh điện. Bên ngoài quả cầu, điện thế là một chuỗi đa cực trục có tâm tại quả cầu, còn hai bản nối đất được thay bằng một dãy vô hạn các ảnh, như giữa hai gương song song:</p>
+    \[\phi = E x + \sum_{\text{ball and images}} \sum_{l} \frac{A_l\,P_l(\cos\theta)}{r^{l+1}}, \qquad \sigma(\theta) = \varepsilon_0 \sum_l (2l+1)\,\frac{A_l\,P_l(\cos\theta)}{a^{l+2}} .\]
+    <p>Các hệ số \(A_l\) được xác định từ điều kiện mặt quả cầu là mặt đẳng thế với tổng điện tích \(q\). Ở xa hai bản, một quả cầu trung hòa có \(\sigma = 3\varepsilon_0 E\cos\theta\), với \(\theta\) đo từ hướng của điện trường: âm ở phía đối diện bản +, dương ở phía kia. Gần một bản, điện tích dồn vào khe hẹp; khi \(q\) trái dấu, mật độ cực đại lên tới hàng chục lần \(\varepsilon_0 E\). Màu của vòng bão hòa tại \(|\sigma| = 8\varepsilon_0 E\); giá trị lớn nhất được hiển thị trong phần số đo.</p>
+  </div>
+
+  <div class="step">
+    <h3>3. Lực không chỉ là \(qE\)</h3>
+    <p>Lực là tích phân của \(\sigma^2/2\varepsilon_0\) trên bề mặt, và nó là hàm bậc hai theo \(q\) và \(E\):</p>
+    \[F_x = \frac{q^2}{\varepsilon_0 a^2}\,f_{QQ}(x) + qE\,f_{QE}(x) + \varepsilon_0 a^2E^2\,f_{EE}(x) .\]
+    <p>Số hạng thứ nhất là lực hút giữa quả cầu và các ảnh của chính nó, số hạng thứ ba kéo cả quả cầu trung hòa về phía bản gần hơn, còn số hạng ở giữa là \(qE\) quen thuộc, được hai bản khuếch đại: \(|F_x|/|qE| = 1.07\) ở chính giữa. Ngay sau khi tiếp xúc, quả cầu bị đẩy ra với lực chỉ \(0.86\,|q|E\), vì hầu như không có điện tích nào nằm trong khe hẹp đối diện bản. Khi tiến lại gần bản đối diện, lực hút tăng lên hơn \(9\,|q|E\). Hãy theo dõi số đo trong khi kéo quả cầu.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. Vẽ đường sức</h3>
+    <p>Với một trường đối xứng trục, các đường sức là các đường mức của hàm dòng thông lượng Stokes \(\Psi(x,\rho)\), tức thông lượng qua một vòng tròn bán kính \(\rho\) chia cho \(2\pi\). Mỗi đa cực đóng góp một số hạng đơn giản, còn điện trường đều đóng góp \(-E\rho^2/2\). Các đường vẽ ở đây xuất phát từ những điểm cách đều nhau trên hai bản, nên mật độ của chúng cho thấy cường độ điện trường tại đó. Chúng gặp quả cầu và hai bản theo góc vuông, đúng như phải xảy ra tại một vật dẫn.</p>
+  </div>
+
+  <div class="step">
+    <h3>5. Khi nào nó dừng lại?</h3>
+    <p>Lực cản của không khí và các va chạm không đàn hồi (\(e < 1\)) lấy đi năng lượng, còn điện trường bù lại năng lượng sau mỗi lần băng qua. Dưới vài trăm vôn, điện trường không bù kịp và quả cầu dừng lại ở chính giữa. Ở hiệu điện thế cao hơn, thời gian băng qua do điện trường quyết định, nên tần số tăng xấp xỉ tỉ lệ với \(V\) và dòng điện tỉ lệ với \(V^2\). Khi hai bản nối với một nguồn lý tưởng, hiệu điện thế được giữ cố định. Một cặp bản được tích điện rồi ngắt nguồn sẽ phóng điện qua quả cầu cho đến khi hiệu điện thế giảm xuống dưới ngưỡng đó.</p>
+    <p class="caption">Mô hình: hai bản rộng vô hạn, con lắc dài (góc nhỏ), lực cản không khí Schiller–Naumann, tĩnh điện chuẩn tĩnh với các đa cực đến \(l = 60\).</p>
+  </div>
+
+  <p class="source">Ý tưởng từ video của PhysicsIsFun <a href="https://www.youtube.com/shorts/dbAAR1mvQjo">“A fun way to visualize electric field lines!”</a>. Điện tích tiếp xúc là kết quả của Maxwell cho một quả cầu chạm vào một mặt phẳng; so sánh với các phương pháp ảnh trong Jackson, <i>Classical Electrodynamics</i>, chương 2–4.</p>
+</section>
+</main>
+
+<script id="strings" type="application/json">
+{
+ "play": "Phát",
+ "pause": "Tạm dừng",
+ "none": "—",
+ "stopped": "không nảy",
+ "stripLabel": "vị trí x(t), 2 s chuyển động gần nhất"
+}
+</script>
+<script src="../langs.js"></script>
+<script src="../../shared/site.js"></script>
+<script src="../data.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>
